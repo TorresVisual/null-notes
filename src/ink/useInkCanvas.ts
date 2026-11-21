@@ -711,9 +711,15 @@ export function useInkCanvas(
     (e: PointerEvent) => {
       if (!isDrawingPointer(e) || (e.pointerType === 'mouse' && e.button !== 0)) return
       capturePointer(canvasRef.current, e.pointerId)
-      const activeTool = toolFor(e, tool)
-      gestureTool.current = activeTool
       const at = toWorld(e)
+      // The barrel button is let go of to pick a selection up, so a press inside
+      // a live marquee is a move whatever the toolbar says — otherwise the pen
+      // would draw there and the selection would vanish. The eraser end still
+      // erases.
+      const insideMarquee =
+        lassoPolygon !== null && !isSelectionEmpty(selection) && pointInPolygon(at.x, at.y, lassoPolygon)
+      const activeTool = insideMarquee && !isEraserTip(e) ? 'lasso' : toolFor(e, tool)
+      gestureTool.current = activeTool
 
       // The straightedge is grabbed before any tool gets a look in — landing on
       // it always means "put it somewhere else", whatever is in your hand.

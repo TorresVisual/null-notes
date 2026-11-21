@@ -113,6 +113,20 @@ describe('barrel-button lasso', () => {
     expect(lastWrite().strokes).toHaveLength(2)
   })
 
+  // The barrel button is let go of to pick the selection up, so a marquee has to
+  // take a plain pen drag, or the pen would draw and the selection would vanish.
+  it('moves the selection with a plain pen drag inside the marquee', async () => {
+    const { canvas, queryByRole } = await mountCanvas()
+    lassoTheStroke(canvas)
+    at(canvas, 'pointerDown', 100, 120, 1)
+    at(canvas, 'pointerMove', 150, 170, 1)
+    at(canvas, 'pointerUp', 150, 170, 1)
+    expect(write).toHaveBeenCalledTimes(1)
+    expect(lastWrite().strokes).toHaveLength(1)
+    expect(lastWrite().strokes[0]?.points[0]).toMatchObject({ x: 60, y: 150 })
+    expect(queryByRole('button', { name: 'Duplicate selection' })).not.toBeNull()
+  })
+
   it('drops the marquee when the pen goes back to writing', async () => {
     const { canvas, queryByRole } = await mountCanvas()
     lassoTheStroke(canvas)
