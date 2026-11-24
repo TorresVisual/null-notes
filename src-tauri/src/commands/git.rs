@@ -830,13 +830,16 @@ pub fn checked_pull(workspace: &str) -> anyhow::Result<PullOutcome> {
         return Ok(PullOutcome::NoRemote);
     }
 
-    let fetch_status = no_window_command("git")
+    let fetch_output = no_window_command("git")
         .arg("-C")
         .arg(workspace)
         .arg("fetch")
-        .status()?;
-    if !fetch_status.success() {
-        anyhow::bail!("git fetch failed for {workspace}");
+        .output()?;
+    if !fetch_output.status.success() {
+        anyhow::bail!(
+            "git fetch failed for {workspace}: {}",
+            String::from_utf8_lossy(&fetch_output.stderr).trim()
+        );
     }
 
     if !has_upstream(workspace)? {
@@ -2511,6 +2514,31 @@ mod tests {
         let outcome = checked_pull(&tmp.path().to_string_lossy()).unwrap();
 
         assert_eq!(outcome, PullOutcome::NoRemote);
+    }
+
+    #[test]
+    fn failed_fetch_error_carries_gits_stderr() {
+        let tmp = tempdir().unwrap();
+        git_init(tmp.path());
+        commit_file(tmp.path(), "note.md", "# Note\n");
+        let missing = tmp.path().join("no-such-remote");
+        let status = no_window_command("git")
+            .arg("-C")
+            .arg(tmp.path())
+            .arg("remote")
+            .arg("add")
+            .arg("origin")
+            .arg(&missing)
+            .status()
+            .unwrap();
+        assert!(status.success());
+
+        let err = checked_pull(&tmp.path().to_string_lossy()).unwrap_err();
+
+        assert!(
+            err.to_string().contains("fatal"),
+            "error should explain why git failed, got: {err}"
+        );
     }
 
     #[test]
