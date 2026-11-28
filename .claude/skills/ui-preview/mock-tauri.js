@@ -29,6 +29,7 @@
   const handlers = {
     initial_workspace: () => WS,
     initial_select_file: () => null,
+    initial_single_note: () => false,
     recent_workspaces: () => [WS],
     remember_workspace: () => [WS],
     load_workspace: () => ({
