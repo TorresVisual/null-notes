@@ -11,7 +11,7 @@ const NO_VIEWPORT: Viewport = { width: 0, height: 0 }
 
 // A mouse wheel reports lines (Firefox) or pages, not pixels; left raw, one
 // notch would pan a single pixel.
-function wheelPixels(delta: number, mode: number, pageSize: number): number {
+export function wheelPixels(delta: number, mode: number, pageSize: number): number {
   if (mode === 1) return delta * LINE_HEIGHT
   if (mode === 2) return delta * pageSize
   return delta

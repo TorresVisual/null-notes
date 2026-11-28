@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { useLightboxStore } from '../store/lightbox'
+import { useImageZoom } from '../hooks/useImageZoom'
 
 interface ImageLightboxProps {
   src: string
@@ -10,7 +11,7 @@ interface ImageLightboxProps {
 }
 
 export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
-  const [actualSize, setActualSize] = useState(false)
+  const { zoomed, onKeyDown, stageProps, imageProps } = useImageZoom(onClose)
   // Read on the first render, before the dialog takes focus. Radix only returns
   // focus to a DialogTrigger, and there is none here.
   const [opener] = useState(() => document.activeElement)
@@ -26,6 +27,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
         className="image-lightbox"
         showCloseButton={false}
         aria-describedby={undefined}
+        onKeyDown={onKeyDown}
         // The frame around the image counts as outside it.
         onClick={(event) => event.target === event.currentTarget && onClose()}
         onCloseAutoFocus={() => {
@@ -33,17 +35,9 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
         }}
       >
         <DialogTitle className="sr-only">{alt || 'Image'}</DialogTitle>
-        <div className="image-lightbox-scroll">
-          <button
-            type="button"
-            className="image-lightbox-toggle"
-            aria-label="Actual size"
-            aria-pressed={actualSize}
-            onClick={() => setActualSize((on) => !on)}
-          >
-            <img src={src} alt={alt} />
-          </button>
-        </div>
+        <button type="button" className="image-lightbox-stage" aria-label="Zoom" aria-pressed={zoomed} {...stageProps}>
+          <img src={src} alt={alt} {...imageProps} />
+        </button>
         <button
           type="button"
           className="settings-panel-close image-lightbox-close"

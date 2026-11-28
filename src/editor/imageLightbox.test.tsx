@@ -128,16 +128,4 @@ describe('image lightbox', () => {
 
     expect(lightbox()).toBeNull()
   })
-
-  it('toggles between fitted and actual size when the enlarged image is clicked', async () => {
-    mount(`![diagram](${PIXEL})`)
-    await openLightbox()
-    const toggle = screen.getByRole('button', { name: 'Actual size' })
-    expect(toggle.getAttribute('aria-pressed')).toBe('false')
-
-    fireEvent.click(toggle)
-
-    expect(toggle.getAttribute('aria-pressed')).toBe('true')
-    expect(lightbox()).not.toBeNull()
-  })
 })
