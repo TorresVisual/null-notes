@@ -96,6 +96,20 @@ describe('NoteEmbed markdown', () => {
 })
 
 describe('NoteEmbedView', () => {
+  it('zooms an embedded image on a single click, past the embed stopping click propagation', async () => {
+    contents['/ws/b.md'] = '# B\n![figure](data:image/png;base64,iVBORw0KGgo=)'
+    const { container } = mount('![[B]]')
+    const image = await waitFor(() => {
+      const el = container.querySelector('.note-embed-body img[alt="figure"]')
+      if (!el) throw new Error('image not rendered')
+      return el
+    })
+
+    fireEvent.click(image)
+
+    await waitFor(() => expect(document.querySelector('.image-lightbox img')).toBeInTheDocument())
+  })
+
   it('renders the whole target minus its H1, under a header naming the note', async () => {
     contents['/ws/b.md'] = '# B\nhello world'
     const { container } = mount('![[B]]')

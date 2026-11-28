@@ -10,7 +10,8 @@ function atTop(target: EventTarget | null, root: Element): boolean {
     if (el.scrollTop > 0) return false
     if (el === root) return true
   }
-  return true
+  // Never passed `root`: React bubbled the touch out of a portal (a dialog).
+  return false
 }
 
 // Fires on release, so dragging back above the threshold cancels. Every

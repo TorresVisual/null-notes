@@ -8,6 +8,7 @@ import { discardIfUntouched } from '../hooks/useQuickNote'
 import { useBackButton } from '../hooks/useBackButton'
 import { usePullDown } from '../hooks/usePullDown'
 import { useEdgeSwipe } from '../hooks/useEdgeSwipe'
+import { useLightboxStore } from '../store/lightbox'
 import { isBasePath, isCanvasPath } from '../lib/canvasPath'
 import { useSettingsStore } from '../store/settings'
 import { clearNavigationHistory, goBack, goForward, useNavigationHistoryStore } from '../lib/navigationHistory'
@@ -90,10 +91,13 @@ export function MobileShell({
   const { canGoBack, canGoForward } = useNavigationHistoryStore()
   const actionSheetOpen = useActionSheetStore((s) => s.sheet !== null)
 
+  const closeLightbox = useLightboxStore((s) => s.close)
+
   useBackButton(
-    { overlayOpen: activeOverlay !== null, sheetOpen: moreOpen || actionSheetOpen || outlineOpen, onboardingStep: !hasWorkspace && onboardingStep, editorOpen, noteHistory: canGoBack, tab },
+    { overlayOpen: activeOverlay !== null || closeLightbox !== null, sheetOpen: moreOpen || actionSheetOpen || outlineOpen, onboardingStep: !hasWorkspace && onboardingStep, editorOpen, noteHistory: canGoBack, tab },
     {
       'close-overlay': () => {
+        if (closeLightbox) return closeLightbox()
         const nav = useSettingsNavStore.getState()
         if (activeOverlay === 'settings' && nav.section !== null) nav.setSection(null)
         else closeOverlay()

@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createPortal } from 'react-dom'
 import { platform } from '@tauri-apps/plugin-os'
 import { onBackButtonPress } from '@tauri-apps/api/app'
 import { MobileShell } from './MobileShell'
+import { ImageLightbox } from './ImageLightbox'
 import { api } from '../lib/tauri'
 import { useWorkspaceStore } from '../store/workspace'
 import { discardIfUntouched } from '../hooks/useQuickNote'
@@ -378,6 +380,42 @@ describe('MobileShell pull-down', () => {
     const { props } = setup({ activeOverlay: 'palette' })
     pull(screen.getByText('editor-screen').parentElement as Element, 100, 260)
     expect(props.runCommand).not.toHaveBeenCalled()
+  })
+})
+
+describe('MobileShell with something portalled over the editor', () => {
+  const portalled = () => createPortal(<div>portalled</div>, document.body)
+
+  beforeEach(() => {
+    useSettingsStore.setState({ settings: DEFAULT_SETTINGS })
+    useWorkspaceStore.setState({ activeTab: '/ws/a.md', openTabs: ['/ws/a.md'], path: '/ws' })
+  })
+
+  it('does not treat a downward drag on it as a pull-down', () => {
+    const { props } = setup({ editor: portalled() })
+    const el = screen.getByText('portalled')
+    fireEvent.touchStart(el, { touches: [{ clientX: 100, clientY: 100 }] })
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: 100, clientY: 260 }] })
+    expect(props.runCommand).not.toHaveBeenCalled()
+  })
+
+  it('does not treat a right-edge drag on it as the outline swipe', async () => {
+    setup({ editor: portalled() })
+    await act(async () => {})
+    const el = screen.getByText('portalled')
+    Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true })
+    fireEvent.touchStart(el, { touches: [{ clientX: 398, clientY: 300 }] })
+    fireEvent.touchEnd(el, { changedTouches: [{ clientX: 250, clientY: 300 }] })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes an open image lightbox on system Back, staying in the note', async () => {
+    const onClose = vi.fn()
+    setup({ editor: <ImageLightbox src="a.png" alt="a" onClose={onClose} /> })
+    await act(async () => {})
+    act(() => press())
+    expect(onClose).toHaveBeenCalled()
+    expect(useWorkspaceStore.getState().activeTab).toBe('/ws/a.md')
   })
 })
 

@@ -8,6 +8,7 @@ import type { ReactNodeViewProps } from '@tiptap/react'
 import { api } from '../../lib/tauri'
 import { useResolvedAssetSrc } from '../../hooks/useResolvedAssetSrc'
 import { FigureNumberInput } from '../../components/FigureNumberInput'
+import { ImageLightbox } from '../../components/ImageLightbox'
 import { OcclusionBox } from '../../components/OcclusionBox'
 import { OcclusionDialog } from '../../components/OcclusionDialog'
 import { parseOcclusionTitle } from '../../lib/occlusion'
@@ -51,9 +52,16 @@ function NoteImageView({ node, editor, getPos, updateAttributes }: ReactNodeView
   const notePath = editor.storage.noteContext.notePath
   const { resolved, failed } = useResolvedAssetSrc(notePath, src)
   const [authoring, setAuthoring] = useState(false)
+  const [enlarged, setEnlarged] = useState(false)
   // An occlusion card is itself an image line; it shows its own region and is
-  // not a source to author further cards from.
+  // not a source to author further cards from, nor to zoom: an enlarged copy
+  // without the mask would show the answer.
   const mark = parseOcclusionTitle(title)
+
+  // A linked image belongs to its link.
+  function enlarge(image: Element) {
+    if (!mark && !image.closest('a[href]')) setEnlarged(true)
+  }
 
   function createCards(rects: OcclusionRect[]) {
     const pos = getPos()
@@ -68,7 +76,18 @@ function NoteImageView({ node, editor, getPos, updateAttributes }: ReactNodeView
       className={`note-image${mark ? ' note-image--occlusion' : ''}`}
       data-number={number ?? undefined}
     >
-      {resolved && <img src={resolved} alt={alt ?? ''} title={title ?? undefined} />}
+      {resolved && (
+        <img
+          src={resolved}
+          alt={alt ?? ''}
+          title={title ?? undefined}
+          // Editability is read per event: toggling it (mobile edit mode) does
+          // not re-render node views.
+          onClick={(event) => !editor.isEditable && enlarge(event.currentTarget)}
+          onDoubleClick={(event) => enlarge(event.currentTarget)}
+        />
+      )}
+      {resolved && enlarged && <ImageLightbox src={resolved} alt={alt ?? ''} onClose={() => setEnlarged(false)} />}
       {resolved && mark && <OcclusionBox mark={mark} />}
       {/* Same posture as an unresolved wiki-link: say the target is missing
           rather than rendering a broken box the user can't interpret. */}

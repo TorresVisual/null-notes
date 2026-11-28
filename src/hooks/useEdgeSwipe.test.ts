@@ -6,7 +6,12 @@ import { useEdgeSwipe } from './useEdgeSwipe'
 const WIDTH = 400
 
 function touch(x: number, y: number) {
-  return { touches: [{ clientX: x, clientY: y }], changedTouches: [{ clientX: x, clientY: y }] } as unknown as TouchEvent<HTMLElement>
+  return {
+    target: document.body,
+    currentTarget: document.body,
+    touches: [{ clientX: x, clientY: y }],
+    changedTouches: [{ clientX: x, clientY: y }],
+  } as unknown as TouchEvent<HTMLElement>
 }
 
 function swipe(fromX: number, toX: number, dy = 0, enabled = true) {

@@ -14,7 +14,12 @@ export function useEdgeSwipe(onSwipe: () => void, enabled: boolean) {
   return {
     onTouchStart: (e: TouchEvent<HTMLElement>) => {
       const t = e.touches[0]
-      const inEdge = t !== undefined && e.touches.length === 1 && t.clientX >= window.innerWidth - EDGE_ZONE_PX
+      // React also bubbles touches here from portals (dialogs) outside this DOM.
+      const inEdge =
+        t !== undefined &&
+        e.touches.length === 1 &&
+        t.clientX >= window.innerWidth - EDGE_ZONE_PX &&
+        e.currentTarget.contains(e.target as Node)
       start.current = inEdge ? { x: t.clientX, y: t.clientY } : null
     },
     onTouchEnd: (e: TouchEvent<HTMLElement>) => {
