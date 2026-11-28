@@ -82,6 +82,9 @@ script outside the repo (no new dependency).
   unhandled `watch_workspace` leaves the sidebar on "Opening…" forever) — if a
   screen looks stuck, check `__mockMisses` before suspecting CSS.
 - `load_settings` is deliberately unhandled, so the app runs on defaults.
+- To show images in a note, use `http://localhost:1421/...` URLs in the Markdown
+  and fulfil them with `page.route`: the Markdown parser rejects
+  `data:image/svg+xml` URLs, so the note shows the source as literal text.
 
 ## Known gaps
 
