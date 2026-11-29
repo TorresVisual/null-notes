@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "dev:web": "vite --config vite.web.config.ts",
     "build:web": "tsc && vite build --config vite.web.config.ts",
+    "build:embed": "tsc && vite build --config vite.embed.config.ts",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

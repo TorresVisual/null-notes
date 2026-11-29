@@ -196,18 +196,20 @@ function findTaskItemStart($pos: ResolvedPos): number | null {
   return null
 }
 
+// StarterKit 3 bundles its own Link and Underline; leaving them on registers
+// the name twice and the app's own config is the one that loses.
+const BASE_KIT = StarterKit.configure({
+  code: false,
+  text: false,
+  codeBlock: false,
+  link: false,
+  underline: false,
+  horizontalRule: false,
+  dropcursor: { color: 'var(--accent)', width: 2 },
+})
+
 export const coreExtensions = [
-  // StarterKit 3 bundles its own Link and Underline; leaving them on registers
-  // the name twice and the app's own config is the one that loses.
-  StarterKit.configure({
-    code: false,
-    text: false,
-    codeBlock: false,
-    link: false,
-    underline: false,
-    horizontalRule: false,
-    dropcursor: { color: 'var(--accent)', width: 2 },
-  }),
+  BASE_KIT,
   PlainText,
   Divider,
   NodeRange.configure({ key: 'Shift' }),
@@ -276,6 +278,11 @@ export const coreExtensions = [
   SmartSymbols,
 ]
 
-export function extensionsFor(notePath: string) {
-  return coreExtensions.map((extension) => (extension === NoteContext ? NoteContext.configure({ notePath }) : extension))
+// `history: false` is for a host that undoes the document itself (src/embed/).
+export function extensionsFor(notePath: string, { history = true } = {}) {
+  return coreExtensions.map((extension) => {
+    if (extension === NoteContext) return NoteContext.configure({ notePath })
+    if (extension === BASE_KIT && !history) return BASE_KIT.configure({ undoRedo: false })
+    return extension
+  })
 }

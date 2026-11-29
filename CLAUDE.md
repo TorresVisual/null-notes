@@ -31,9 +31,12 @@ src/              React frontend
   store/          Global state (Zustand)
   lib/            Pure utilities (no React)
   web/            Browser shims for @tauri-apps/* (dev:web / build:web)
+  embed/          The editor without the app shell, for a host page (Null IDE)
 ```
 
 `vite.web.config.ts` aliases each `@tauri-apps/*` module the frontend imports to a shim in `src/web/`. Importing a Tauri module not aliased there breaks `build:web` — add the shim in the same change.
+
+`vite.embed.config.ts` builds `src/embed/` (`npm run build:embed`): `mountEditor(element, host, options)`, where the host supplies the backend commands and the dialogs. A host page building it from its own folder adds `embedPlugins()` to its Vite build. That config aliases the Tauri modules to `src/embed/tauri/` and swaps the app modules in its `CUT` table for the stand-ins in `src/embed/stubs/`; `src/embed/graph.test.ts` fails if a removed module or a real Tauri package gets back in. A backend command or Tauri export the editor newly needs has to be added there too, and a command the host does not handle fails visibly in the IDE.
 
 ---
 

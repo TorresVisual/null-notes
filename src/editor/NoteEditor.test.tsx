@@ -166,6 +166,20 @@ describe('NoteEditor accessible name', () => {
   })
 })
 
+describe('NoteEditor undo history', () => {
+  it('is on unless the caller turns it off', () => {
+    const { container } = render(
+      <NoteEditor content="hello" notePath="/note.md" spellcheck={false} spellcheckLanguage="en" onChange={() => {}} onFlashcardCommand={() => {}} />,
+    )
+    const { editor } = container.querySelector('.ProseMirror') as unknown as { editor: Editor }
+
+    editor.commands.insertContentAt(1, 'well ')
+    editor.commands.undo()
+
+    expect(editor.getText()).toBe('hello')
+  })
+})
+
 describe('NoteEditor content sync from another view of the same note', () => {
   const renderNote = (content: string) => (
     <NoteEditor

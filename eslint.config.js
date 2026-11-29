@@ -6,7 +6,7 @@ import noUnsanitized from 'eslint-plugin-no-unsanitized'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'src-tauri/**', 'node_modules/**', '.claude/**'] },
+  { ignores: ['dist/**', 'dist-embed/**', 'src-tauri/**', 'node_modules/**', '.claude/**'] },
   {
     files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

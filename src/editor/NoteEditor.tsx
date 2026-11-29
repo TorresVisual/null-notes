@@ -38,6 +38,8 @@ interface NoteEditorProps {
   // Optional — tests that don't exercise diagram insertion can omit it;
   // storage is only wired up when a caller (Layout) actually provides one.
   onDiagramCommand?: (editor: Editor, range: Range | null) => void
+  // False when the host owns undo. Read once, when the editor is created.
+  history?: boolean
 }
 
 // Native spellcheck stays off: the Spellcheck extension draws its own squiggles
@@ -70,6 +72,7 @@ export function NoteEditor({
   onChange,
   onFlashcardCommand,
   onDiagramCommand,
+  history,
 }: NoteEditorProps) {
   const isProgrammaticUpdate = useRef(false)
   const [, setEditorVersion] = useState(0)
@@ -87,7 +90,7 @@ export function NoteEditor({
   const lastEmitted = useRef<string | null>(null)
 
   const editor = useEditor({
-    extensions: extensionsFor(notePath),
+    extensions: extensionsFor(notePath, { history }),
     content,
     editorProps: buildEditorProps(spellcheckLanguage),
     onUpdate({ editor }) {

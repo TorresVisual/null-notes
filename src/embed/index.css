@@ -1,0 +1,5 @@
+@import '../index.css';
+
+/* Tailwind otherwise looks for class names only in the folder being built from,
+   which for a host page is not this repository. */
+@source '..';
