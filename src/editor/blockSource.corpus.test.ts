@@ -11,7 +11,8 @@ import MarkdownIt from 'markdown-it'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { afterEach, describe, expect, it } from 'vitest'
 import { splitFrontmatter } from '../lib/frontmatter'
-import { childrenOf, definitionsOf, openNote, type OpenNote } from './blockSource'
+import { childrenOf, definitionsOf, linesOf, mapBlocks, parseMarkdown, parseSlice, serializeNodes, type SourceBlock } from './blockMap'
+import { openNote as openSaved } from './blockSourceHarness'
 import { roundTrip } from './extensions/roundTripHarness'
 
 const CORPUS = process.env.NULL_NOTES_BLOCK_CORPUS
@@ -65,6 +66,29 @@ const LISTS = ['bulletList', 'orderedList', 'taskList']
 const NEIGHBOURS = 3
 // Plain markdown-it: an oracle that shares no code with the editor.
 const PLAIN = new MarkdownIt({ html: true })
+
+/** The saved note, with the source blocks the measurement compares against. */
+function openNote(content: string) {
+  const note = openSaved(content)
+  const { editor, body } = note
+  const reader = { editor, definitions: definitionsOf(editor, body) }
+  const lines = linesOf(body)
+  const parsed = parseMarkdown(editor, body)
+  const found = mapBlocks(reader, lines, parsed.tokens(), parsed.nodes)
+  const blocks: SourceBlock[] =
+    typeof found === 'number' ? [{ start: 0, end: lines.length, nodes: parsed.nodes }] : found
+  return {
+    ...note,
+    lines,
+    blocks,
+    definitions: reader.definitions,
+    unmappedAt: typeof found === 'number' ? found : null,
+    parseSlice: (markdown: string) => parseSlice(reader, markdown),
+    serialize: (nodes: PMNode[]) => serializeNodes(editor, nodes),
+  }
+}
+
+type OpenNote = ReturnType<typeof openNote>
 
 function offsetsOf(note: OpenNote): number[] {
   const offsets = [note.frontmatter.length]
@@ -201,7 +225,7 @@ async function measure(file: string, content: string) {
   const fail = (kind: Kind, line: number, block: string, detail = '') => failures.push({ file, line, kind, block, detail })
   try {
     const opened = note.save()
-    if (opened !== content) fail('open changes bytes', 0, 'file', difference(content, opened))
+    if (opened !== content) fail('open changes bytes', 0, 'file', difference(content, String(opened)))
     const initial = note.editor.state
     const units = unitsOf(note, content)
     totals.units += units.length
@@ -216,7 +240,7 @@ async function measure(file: string, content: string) {
 
     // What an edited block would lose, whatever the edit.
     totals.sourceBlocks += note.blocks.length
-    const definitions = definitionsOf(note.lines)
+    const { definitions } = note
     for (const block of note.blocks) {
       const source = note.lines.slice(block.start, block.end).join('')
       const before = rendered(definitions + source)
@@ -233,7 +257,7 @@ async function measure(file: string, content: string) {
     })
     focus(note, 'blur')
     const visited = note.save()
-    if (visited !== content) fail('caret visit changes bytes', 0, 'file', difference(content, visited))
+    if (visited !== content) fail('caret visit changes bytes', 0, 'file', difference(content, String(visited)))
 
     const offsets = offsetsOf(note)
     for (const unit of units) {
@@ -245,7 +269,7 @@ async function measure(file: string, content: string) {
         edit(note, unit)
         const saved = note.save()
         // Without this an edit that never reached the file would pass every check.
-        if (saved === content) {
+        if (saved === null || saved === content) {
           fail('edit not saved', unit.line, block)
           continue
         }

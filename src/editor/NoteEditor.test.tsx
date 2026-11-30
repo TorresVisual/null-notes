@@ -4,7 +4,7 @@ import { NoteEditor } from './NoteEditor'
 import { useSettingsStore, DEFAULT_SETTINGS } from '../store/settings'
 import { rememberPosition } from '../lib/notePositions'
 import type { Editor } from '@tiptap/core'
-import { confirm } from '@tauri-apps/plugin-dialog'
+import { confirm, message } from '@tauri-apps/plugin-dialog'
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({
   confirm: vi.fn().mockResolvedValue(false),
@@ -177,6 +177,84 @@ describe('NoteEditor undo history', () => {
     editor.commands.undo()
 
     expect(editor.getText()).toBe('hello')
+  })
+})
+
+describe('NoteEditor saving', () => {
+  // Wrapped lines and `>`, which a whole-note serialisation would both change.
+  const NOTE = 'a > b\nwrapped\n\nedit\n'
+  function open(content: string, onChange = vi.fn<(markdown: string) => void>()) {
+    const element = (text: string) => (
+      <NoteEditor content={text} notePath="/note.md" spellcheck={false} spellcheckLanguage="en" onChange={onChange} onFlashcardCommand={() => {}} />
+    )
+    const { container, rerender } = render(element(content))
+    const { editor } = container.querySelector('.ProseMirror') as unknown as { editor: Editor }
+    // Straight after the last text of the last block.
+    const type = (text: string) => editor.commands.insertContentAt(editor.state.doc.content.size - 1, text)
+    return { editor, onChange, type, receive: (text: string) => rerender(element(text)) }
+  }
+
+  it('writes nothing when a note is opened and visited by the caret', () => {
+    const { editor, onChange } = open('a > b [docs](https://example.com)\nwrapped\n\n```\ncode\n```\n')
+
+    editor.view.dom.dispatchEvent(new FocusEvent('focus'))
+    editor.commands.setTextSelection(2)
+    editor.view.dom.dispatchEvent(new FocusEvent('blur'))
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('reports an edit with every other byte as written', () => {
+    const { onChange, type } = open(NOTE)
+
+    type('!')
+
+    expect(onChange).toHaveBeenLastCalledWith('a > b\nwrapped\n\nedit!\n')
+  })
+
+  it('reports the original text again once an edit is taken back', () => {
+    const { editor, onChange, type } = open(NOTE)
+
+    type('!')
+    editor.commands.undo()
+
+    expect(onChange).toHaveBeenLastCalledWith(NOTE)
+  })
+
+  it('keeps the bytes of text that arrived from elsewhere', () => {
+    const { onChange, type, receive } = open(NOTE)
+    type('!')
+
+    receive('c > d\nwrapped\n\nedit\n')
+    type('?')
+
+    expect(onChange).toHaveBeenLastCalledWith('c > d\nwrapped\n\nedit?\n')
+  })
+
+  it('rewrites the whole note on Format Note and edits that from then on', () => {
+    const { editor, onChange, type, receive } = open(NOTE)
+    editor.view.dom.focus()
+
+    window.dispatchEvent(new Event('command:format-note'))
+    const formatted = onChange.mock.lastCall?.[0] as string
+    expect(formatted).toBe('a &gt; b wrapped\n\nedit')
+    receive(formatted)
+    type('!')
+
+    expect(onChange).toHaveBeenLastCalledWith('a &gt; b wrapped\n\nedit!')
+  })
+
+  it('writes nothing and says so once for a note it cannot save block by block', () => {
+    vi.mocked(message).mockClear()
+    // The editor drops everything after a bare <title> (null-ide#193).
+    const { onChange, type } = open('a <title> b\n\nlast\n')
+
+    type('!')
+    type('?')
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(message).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(message).mock.lastCall?.[0]).toContain('Source')
   })
 })
 

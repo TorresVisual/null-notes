@@ -1,380 +1,547 @@
-// Spike (TorresVisual/null-ide#159): save a note by keeping each block's
-// original source and re-serialising only the blocks that changed. Not wired
-// into the app.
-import { createDocument, Editor } from '@tiptap/core'
+// Saves a note by keeping each block's original source and re-serialising only
+// the blocks that changed. A block is a top-level block, or a single list item;
+// an item's content is a small document of its own and is saved the same way.
+import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model'
-import { splitFrontmatter } from '../lib/frontmatter'
-import { coreExtensions } from './extensions'
+import {
+  childrenOf,
+  closerOf,
+  definitionsOf,
+  isEmptyParagraph,
+  linesOf,
+  parseMarkdown,
+  readChunks,
+  serializeNodes,
+  unitsOf,
+  type Chunk,
+  type Reader,
+  type Unit,
+} from './blockMap'
 
-interface Token {
-  type: string
-  level: number
-  nesting: number
-  map: [number, number] | null
+export interface BlockSaver {
+  /** False if part of the source has no editor block: nothing can then be written. */
+  readonly mapped: boolean
+  /** The Markdown for `doc`, or null if it changed and the saver is not `mapped`. */
+  save: (doc: PMNode) => string | null
 }
 
-interface Parser {
-  parse: (markdown: string) => string
-  md: { parse: (markdown: string, env: object) => Token[] }
-}
-
-interface MarkdownStorage {
-  options: object
-  parser: { constructor: new (editor: Editor, options: object) => Parser }
-  serializer: { serialize: (content: Fragment) => string }
-}
-
-/** Lines `[start, end)` of the body, and the editor blocks they produced. */
-export interface SourceBlock {
-  start: number
-  end: number
-  nodes: PMNode[]
-}
-
-export interface OpenNote {
-  editor: Editor
-  frontmatter: string
-  /** Body lines, each with its own terminator. */
-  lines: string[]
-  blocks: SourceBlock[]
-  /** First body line that could not be matched to an editor block, if any. */
-  unmappedAt: number | null
-  /** The editor blocks a slice of this note produces on its own. */
-  parseSlice: (markdown: string) => PMNode[]
-  /** The serialiser's Markdown for these blocks. */
-  serialize: (nodes: PMNode[]) => string
-  save: () => string
-}
-
-interface Source {
-  lines: string[]
-  tokens: Token[]
+interface Context extends Reader {
   eol: string
-  serialize: (nodes: PMNode[]) => string
+  /** Link definitions from replaced source, which the serializer cannot write. */
+  rescued: string[]
 }
 
-type Range = [start: number, end: number]
-
-// `(?!:)`: PowerShell's `[Environment]::…` is not a definition.
-const LINK_DEFINITION = /^ {0,3}\[(?!\^)[^\]]+\]:(?!:)/
-const ITEM_PREFIX = /^([ \t]*(?:[-+*]|\d{1,9}[.)])[ \t]*)(\[[ xX]\][ \t]*)?/
-const LIST_NODES = new Set(['bulletList', 'orderedList', 'taskList'])
-const LIST_TOKENS = new Set(['bullet_list_open', 'ordered_list_open'])
-
-function markdownStorage(editor: Editor): MarkdownStorage {
-  return (editor.storage as unknown as { markdown: MarkdownStorage }).markdown
+/** The units now standing at one place, and the chunk they came from. */
+interface Entry {
+  chunk: number | null
+  units: Unit[]
+  mode: 'kept' | 'moved' | 'rewritten' | 'new'
 }
 
-export function childrenOf(node: PMNode): PMNode[] {
-  return Array.from({ length: node.childCount }, (_, i) => node.child(i))
+/** A line copied from the source, by index, or a new one. */
+type Line = number | string
+
+const ITEM_PREFIX = /^([ \t]*(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|(?=[\r\n]|$)))(\[[ xX]\](?:[ \t]+|(?=[\r\n]|$)))?/
+// markdown-it consumes a link definition without a token: its lines are the ones
+// no token other than a container covers.
+const CONTAINERS = new Set(['blockquote_open', 'bullet_list_open', 'ordered_list_open', 'list_item_open'])
+const CONTAINER_PREFIX = /^(?:[ \t]*(?:>|(?:[-+*]|\d{1,9}[.)])(?=[ \t])))*[ \t]*/
+const DEFINITION = /^\[(?!\^)(?:\\.|[^\]\\])+\]:/
+
+function range(start: number, end: number): number[] {
+  return Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i)
 }
 
-function isList(node: PMNode | undefined): boolean {
-  return !!node && LIST_NODES.has(node.type.name)
+const sameKind = (a: Unit, b: Unit | undefined) => a.list?.type === b?.list?.type
+
+function sameUnit(a: Unit, b: Unit | undefined): boolean {
+  return !!b && sameKind(a, b) && a.node.eq(b.node)
 }
 
-function isEmptyParagraph(node: PMNode | undefined): boolean {
-  return node?.type.name === 'paragraph' && node.childCount === 0
-}
-
-export function parseMarkdown(editor: Editor, markdown: string): { nodes: PMNode[]; tokens: () => Token[] } {
-  const storage = markdownStorage(editor)
-  // A parser of its own: tiptap-markdown re-registers every custom rule on each
-  // parse, so reusing one parser stacks them without limit.
-  const parser = new storage.parser.constructor(editor, storage.options)
-  const nodes = childrenOf(createDocument(parser.parse(markdown), editor.schema, editor.options.parseOptions))
-  return {
-    nodes: nodes.length === 1 && isEmptyParagraph(nodes[0]) ? [] : nodes,
-    tokens: () => parser.md.parse(markdown, {}),
-  }
-}
-
-function trimBlank(lines: string[], [start, end]: Range): Range {
-  while (end > start && !lines[end - 1]?.trim()) end--
-  return [start, end]
-}
-
-function text(lines: string[], start: number, end: number): string {
-  return lines.slice(start, end).join('')
-}
-
-function terminator(line: string | undefined): string {
-  return /\r?\n$|\r$/.exec(line ?? '')?.[0] ?? ''
-}
-
-const SENTINEL = 'blocksourcesentinel'
-// ponytail: an HTML wrapper spanning more source blocks than this stays unmapped,
-// which bounds a search that is otherwise quadratic.
-const MAX_RUN = 100
-
-/** Reference link definitions, which a slice needs wherever they were written. */
-export function definitionsOf(lines: string[]): string {
-  const definitions = lines.filter((line) => LINK_DEFINITION.test(line)).join('')
-  return definitions ? `${definitions}\n\n` : ''
-}
-
-/**
- * The editor blocks a slice of a note produces. Parsed with a paragraph after
- * it, so that "no blocks" and "one empty paragraph" (a bare anchor) differ.
- */
-function parseSlice(editor: Editor, markdown: string): PMNode[] {
-  const nodes = parseMarkdown(editor, `${markdown}\n\n${SENTINEL}`).nodes
-  // An unclosed fence or HTML wrapper swallows the sentinel.
-  return nodes.at(-1)?.textContent === SENTINEL ? nodes.slice(0, -1) : parseMarkdown(editor, markdown).nodes
-}
-
-/**
- * Pairs each run of source lines with the editor blocks it parses to on its own.
- * Runs grow until they do, which covers HTML wrappers spanning several tokens.
- */
-function mapBlocks(editor: Editor, lines: string[], tokens: Token[], nodes: PMNode[]): SourceBlock[] | number {
-  const ranges = tokens
-    .flatMap((token) => (token.level === 0 && token.nesting !== -1 && token.map ? [trimBlank(lines, token.map)] : []))
-    .filter(([start, end]) => end > start)
-  const prelude = definitionsOf(lines)
-  const blocks: SourceBlock[] = []
-  let node = 0
-  for (let first = 0; first < ranges.length; ) {
-    const limit = Math.min(ranges.length, first + MAX_RUN)
-    let last = first
-    for (; last < limit; last++) {
-      const start = ranges[first]?.[0] ?? 0
-      const end = ranges[last]?.[1] ?? 0
-      const own = parseSlice(editor, prelude + text(lines, start, end))
-      if (own.every((child, i) => nodes[node + i]?.eq(child))) {
-        // A run with no editor blocks (a bare anchor, say) stays part of the gap.
-        if (own.length) blocks.push({ start, end, nodes: nodes.slice(node, node + own.length) })
-        node += own.length
-        break
-      }
+/** The editor's Markdown for these units, list items regrouped into their lists. */
+function serialize(ctx: Context, units: Unit[]): string[] {
+  const nodes: PMNode[] = []
+  for (let i = 0; i < units.length; ) {
+    const { node, list } = units[i] as Unit
+    if (!list) {
+      nodes.push(node)
+      i++
+      continue
     }
-    if (last === limit) return ranges[first]?.[0] ?? 0
-    first = last + 1
+    const items: PMNode[] = []
+    while (units[i]?.list === list) items.push((units[i++] as Unit).node)
+    nodes.push(list.copy(Fragment.fromArray(items)))
   }
-  return node === nodes.length ? blocks : lines.length
+  // A table ends with a line break of its own.
+  const markdown = serializeNodes(ctx.editor, nodes).replace(/\n+$/, '')
+  return markdown ? markdown.split('\n').map((line) => line + ctx.eol) : []
 }
 
-/** For each node of `before`, its index in `after` along a longest common subsequence. */
-function matchNodes(before: PMNode[], after: PMNode[]): (number | undefined)[] {
+function rescue(ctx: Context, lines: string[]): void {
+  const covered = new Set(
+    parseMarkdown(ctx.editor, lines.join(''))
+      .tokens()
+      .flatMap((t) => (t.map && !CONTAINERS.has(t.type) ? range(...t.map) : [])),
+  )
+  let inside = false
+  lines.forEach((line, i) => {
+    const bare = line.replace(CONTAINER_PREFIX, '').trimEnd()
+    inside = !covered.has(i) && !!bare && (inside || DEFINITION.test(bare))
+    if (inside) ctx.rescued.push(bare + ctx.eol)
+  })
+}
+
+/** New Markdown for units that cannot keep the source of `chunk`. */
+function replace(ctx: Context, lines: string[], chunk: Chunk | undefined, units: Unit[]): string[] {
+  if (chunk) rescue(ctx, lines.slice(chunk.start, chunk.end))
+  return serialize(ctx, units)
+}
+
+// ponytail: quadratic in the blocks between the first and the last edit; use a
+// diff that scales with the number of changes if very large notes lag.
+/** For each of `before`, its index in `after` along a longest common subsequence. */
+function matchMiddle(before: Unit[], after: Unit[]): (number | undefined)[] {
   const length = Array.from({ length: before.length + 1 }, () => new Array<number>(after.length + 1).fill(0))
   const at = (i: number, j: number) => length[i]?.[j] ?? 0
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
       const row = length[i]
-      if (row) row[j] = before[i]?.eq(after[j] as PMNode) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1))
+      if (row) {
+        row[j] = sameUnit(before[i] as Unit, after[j]) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1))
+      }
     }
   }
   const matches = new Array<number | undefined>(before.length)
   for (let i = 0, j = 0; i < before.length && j < after.length; ) {
-    if (before[i]?.eq(after[j] as PMNode)) matches[i++] = j++
+    if (sameUnit(before[i] as Unit, after[j])) matches[i++] = j++
     else if (at(i + 1, j) >= at(i, j + 1)) i++
     else j++
   }
   return matches
 }
 
-/** `matchNodes`, without building the table for the unchanged start and end. */
-function matchBlocks(before: PMNode[], after: PMNode[]): (number | undefined)[] {
+/** `matchMiddle`, without building the table for the unchanged start and end. */
+function matchUnits(before: Unit[], after: Unit[]): (number | undefined)[] {
   const shortest = Math.min(before.length, after.length)
-  const same = (i: number, j: number) => before[i]?.eq(after[j] as PMNode)
   let head = 0
-  while (head < shortest && same(head, head)) head++
+  while (head < shortest && sameUnit(before[head] as Unit, after[head])) head++
   let tail = 0
-  while (tail < shortest - head && same(before.length - 1 - tail, after.length - 1 - tail)) tail++
-  const middle = matchNodes(before.slice(head, before.length - tail), after.slice(head, after.length - tail))
+  while (tail < shortest - head && sameUnit(before[before.length - 1 - tail] as Unit, after[after.length - 1 - tail])) {
+    tail++
+  }
+  const middle = matchMiddle(before.slice(head, before.length - tail), after.slice(head, after.length - tail))
   return [
-    ...Array.from({ length: head }, (_, i) => i),
+    ...range(0, head),
     ...Array.from(middle, (j) => (j === undefined ? undefined : j + head)),
-    ...Array.from({ length: tail }, (_, i) => after.length - tail + i),
+    ...range(after.length - tail, after.length),
   ]
 }
 
-function childTokens(source: Source, [start, end]: Range, wanted: (token: Token) => boolean): Token[] {
-  // By starting line: a token's map may run past its text into blank lines.
-  const inside = source.tokens.filter((t) => wanted(t) && t.map && t.map[0] >= start && t.map[0] < end)
-  const level = Math.min(...inside.map((t) => t.level))
-  return inside.filter((t) => t.level === level)
+/** Whether two list items hold a block in common, as the halves of a split do. */
+function shareContent(a: Unit, b: Unit): boolean {
+  if (!a.list || !b.list) return false
+  const own = childrenOf(a.node).filter((child) => !isEmptyParagraph(child))
+  return childrenOf(b.node).some((child) => own.some((other) => other.eq(child)))
 }
 
-function rangesOf(source: Source, tokens: Token[]): Range[] {
-  return tokens.flatMap((t) => (t.map ? [trimBlank(source.lines, t.map)] : []))
-}
-
-function sameNodes(a: PMNode[], b: PMNode[]): boolean {
-  return a.length === b.length && a.every((node, i) => node.eq(b[i] as PMNode))
-}
-
-/** One list item: the marker stays as written, nested lists are handled on their own. */
-function spliceItem(source: Source, range: Range, before: PMNode, after: PMNode): string | null {
-  const [start, end] = range
-  const prefix = ITEM_PREFIX.exec(source.lines[start] ?? '')
-  // A marker alone on its line has its text below: it needs a space once joined.
-  const marker = prefix?.[1]?.replace(/\S$/, '$& ')
-  if (!marker || before.type !== after.type) return null
-
-  // `head` precedes the first nested list and may be rewritten. In `rest`, only
-  // the lists may change: anything else there is kept as written.
-  const split = (item: PMNode) => {
-    const children = childrenOf(item)
-    const found = children.findIndex(isList)
-    const first = found === -1 ? children.length : found
-    const rest = children.slice(first)
-    return { head: children.slice(0, first), rest, lists: rest.filter(isList) }
+/**
+ * Says where every current unit comes from: a chunk left in place, one moved
+ * elsewhere, one rewritten where it stood, or nowhere.
+ */
+function align(chunks: Chunk[], units: Unit[]): Entry[] {
+  const entries = new Map<number, Entry>()
+  const taken = new Set<number>()
+  const used = new Set<number>()
+  const claim = (chunk: number, at: number[], mode: Entry['mode']) => {
+    entries.set(at[0] as number, { chunk, units: at.map((j) => units[j] as Unit), mode })
+    at.forEach((j) => taken.add(j))
+    used.add(chunk)
   }
-  const old = split(before)
-  const next = split(after)
-  const restHolds =
-    old.rest.length === next.rest.length &&
-    old.rest.every((node, i) => (isList(node) ? isList(next.rest[i]) : node.eq(next.rest[i] as PMNode)))
-  // Without a nested list of its own, any list in the source belongs to `head`
-  // (inside a quote, say) and is serialised with it.
-  const sublists = old.lists.length
-    ? rangesOf(source, childTokens(source, [start + 1, end], (t) => LIST_TOKENS.has(t.type)))
-    : []
-  // One Markdown list is several editor lists when it mixes tasks and bullets.
-  const group = (lists: PMNode[]) => (sublists.length === 1 ? [lists] : lists.map((list) => [list]))
-  if (group(old.lists).length !== sublists.length || !restHolds) return null
+  const sizeOf = (c: number) => chunks[c]?.units.length ?? 0
 
-  const headEnd = trimBlank(source.lines, [start, sublists[0]?.[0] ?? end])[1]
-  let out: string
-  if (sameNodes(old.head, next.head) && before.sameMarkup(after)) {
-    out = text(source.lines, start, headEnd)
-  } else {
-    const checkbox = after.type.name === 'taskItem' ? `[${after.attrs.checked ? 'x' : ' '}] ` : ''
-    const indent = ' '.repeat(marker.length)
-    out =
-      source
-        .serialize(next.head)
-        .split('\n')
-        .map((line, i) => (i === 0 ? marker + checkbox + line : line && indent + line))
-        .join(source.eol) + terminator(source.lines[headEnd - 1])
-  }
-
-  let line = headEnd
-  for (const [i, sublist] of sublists.entries()) {
-    const was = group(old.lists)[i] as PMNode[]
-    const now = group(next.lists)[i] as PMNode[]
-    const spliced = sameNodes(was, now) ? text(source.lines, ...sublist) : spliceList(source, sublist, was, now)
-    if (spliced === null) return null
-    out += text(source.lines, line, sublist[0]) + spliced
-    line = sublist[1]
-  }
-  return out + text(source.lines, line, end)
-}
-
-// ponytail: adding or removing an item rewrites the whole list; #170 can align
-// items the way top-level blocks are aligned.
-function spliceList(source: Source, range: Range, before: PMNode[], after: PMNode[]): string | null {
-  const items = rangesOf(source, childTokens(source, range, (t) => t.type === 'list_item_open'))
-  const sameShape =
-    before.length === after.length &&
-    before.every((list, i) => list.sameMarkup(after[i] as PMNode) && list.childCount === after[i]?.childCount)
-  const old = before.flatMap(childrenOf)
-  const next = after.flatMap(childrenOf)
-  if (!sameShape || items.length !== old.length) return null
-  let out = ''
-  let line = range[0]
-  for (const [i, item] of items.entries()) {
-    const was = old[i] as PMNode
-    const now = next[i] as PMNode
-    const spliced = was.eq(now) ? text(source.lines, ...item) : spliceItem(source, item, was, now)
-    if (spliced === null) return null
-    out += text(source.lines, line, item[0]) + spliced
-    line = item[1]
-  }
-  return out + text(source.lines, line, range[1])
-}
-
-function rewrite(source: Source, block: SourceBlock, nodes: PMNode[]): string {
-  if (block.nodes.every(isList) && nodes.every(isList)) {
-    const spliced = spliceList(source, [block.start, block.end], block.nodes, nodes)
-    if (spliced !== null) return spliced
-  }
-  return source.serialize(nodes).replace(/\n/g, source.eol) + terminator(source.lines[block.end - 1])
-}
-
-function splice(source: Source, blocks: SourceBlock[], after: PMNode[]): string {
-  const { lines, eol } = source
-  const matches = matchBlocks(
-    blocks.flatMap((block) => block.nodes),
-    after,
+  const matches = matchUnits(
+    chunks.flatMap((chunk) => chunk.units),
+    units,
   )
-  let out = ''
-  let line = 0
-  let node = 0
+  const anchors = [{ chunk: -1, from: 0, to: 0 }]
   let offset = 0
-  let changed: SourceBlock[] = []
-
-  const flush = (until: number) => {
-    const nodes = after.slice(node, until)
-    // Same count on both sides: pair them up, so the gaps between survive.
-    const paired = changed.length === nodes.length && changed.every((block) => block.nodes.length === 1)
-    for (const [i, block] of changed.entries()) {
-      const own = paired ? [nodes[i] as PMNode] : i === 0 ? nodes : []
-      out += text(lines, line, block.start) + (own.length ? rewrite(source, block, own) : '')
-      line = block.end
-    }
-    if (!changed.length && nodes.length) {
-      if (out && !/\n\r?\n$/.test(out)) out += out.endsWith('\n') ? eol : eol + eol
-      out += source.serialize(nodes).replace(/\n/g, eol) + eol + eol
-    }
-    changed = []
-  }
-
-  for (const block of blocks) {
+  chunks.forEach((chunk, c) => {
     const first = matches[offset]
-    const kept = first !== undefined && block.nodes.every((_, i) => matches[offset + i] === first + i)
-    offset += block.nodes.length
-    if (!kept) {
-      changed.push(block)
-      continue
+    if (first !== undefined && chunk.units.every((_, i) => matches[offset + i] === first + i)) {
+      claim(c, range(first, first + sizeOf(c)), 'kept')
+      anchors.push({ chunk: c, from: first, to: first + sizeOf(c) })
     }
-    flush(first)
-    out += text(lines, line, block.end)
-    line = block.end
-    node = first + block.nodes.length
-  }
-  flush(after.length)
-  return out + text(lines, line, lines.length)
+    offset += chunk.units.length
+  })
+  anchors.push({ chunk: chunks.length, from: units.length, to: units.length })
+
+  chunks.forEach((chunk, c) => {
+    if (used.has(c)) return
+    const found = units.findIndex((_, j) =>
+      chunk.units.every((unit, i) => !taken.has(j + i) && sameUnit(unit, units[j + i])),
+    )
+    if (found !== -1) claim(c, range(found, found + sizeOf(c)), 'moved')
+  })
+
+  anchors.slice(1).forEach((next, i) => {
+    const previous = anchors[i] as (typeof anchors)[number]
+    const old = range(previous.chunk + 1, next.chunk).filter((c) => !used.has(c))
+    const now = range(previous.to, next.from).filter((j) => !taken.has(j) && !isEmptyParagraph(units[j]?.node))
+    // A chunk holding several blocks is rewritten as a whole.
+    const [only] = old
+    if (old.length === 1 && only !== undefined && sizeOf(only) > 1 && now.length) {
+      claim(only, now, 'rewritten')
+      return
+    }
+    let o = 0
+    now.forEach((j, k) => {
+      const unit = units[j] as Unit
+      for (; o < old.length; o++) {
+        const c = old[o] as number
+        const [was] = (chunks[c] as Chunk).units
+        if (!was) continue
+        const later = now.slice(k + 1).map((n) => units[n] as Unit)
+        if (!shareContent(was, unit) && later.some((other) => shareContent(was, other))) return
+        if (sizeOf(c) === 1 && !!was.list === !!unit.list) {
+          claim(c, [j], 'rewritten')
+          o++
+          return
+        }
+        // Left for a later block of its own kind; without one it is gone.
+        if (later.some((other) => !!other.list === !!was.list)) return
+      }
+    })
+  })
+
+  return units.flatMap((unit, j): Entry[] => {
+    const entry = entries.get(j)
+    if (entry) return [entry]
+    return taken.has(j) || isEmptyParagraph(unit.node) ? [] : [{ chunk: null, units: [unit], mode: 'new' }]
+  })
 }
 
-export function openNote(content: string): OpenNote {
-  const { frontmatter, body } = splitFrontmatter(content)
-  const element = document.createElement('div')
-  document.body.appendChild(element)
-  const editor = new Editor({ element, extensions: coreExtensions, content: body })
-  editor.on('destroy', () => element.remove())
+/** The line without its first `columns` of indentation; a tab reaches the next stop of four. */
+function dedent(line: string, columns: number): string {
+  const space = /^[ \t]*/.exec(line)?.[0] ?? ''
+  if (!space.slice(0, columns).includes('\t')) return line.slice(Math.min(columns, space.length))
+  let width = 0
+  for (const char of space) width += char === '\t' ? 4 - (width % 4) : 1
+  return ' '.repeat(Math.max(0, width - columns)) + line.slice(space.length)
+}
 
-  const lines = body.split(/(?<=\n)|(?<=\r)(?!\n)/).filter(Boolean)
-  const all = childrenOf(editor.state.doc)
-  const loaded = all.length === 1 && isEmptyParagraph(all[0]) ? [] : all
-  const tokens = parseMarkdown(editor, body).tokens()
-  const found = mapBlocks(editor, lines, tokens, loaded)
-  // An unmapped note keeps one block, for measuring; `save` refuses to write it.
-  const blocks = typeof found === 'number' ? [{ start: 0, end: lines.length, nodes: loaded }] : found
-  const source: Source = {
-    lines,
-    tokens,
-    eol: body.includes('\r\n') ? '\r\n' : '\n',
-    serialize: (nodes) => markdownStorage(editor).serializer.serialize(Fragment.fromArray(nodes)),
+/** The column where an item's content starts. */
+const columnOf = (marker: string) => (/[ \t]$/.test(marker) ? marker.length : marker.length + 1)
+const markerOf = (line: string | undefined) => ITEM_PREFIX.exec(line ?? '')?.[1] ?? null
+/** The bullet of a marker, or the delimiter after its number. */
+const symbolOf = (marker: string) => marker.trim().replace(/^\d+/, '')
+const fitsList = (marker: string | null | undefined, list: PMNode): marker is string =>
+  !!marker && /\d/.test(marker) === (list.type.name === 'orderedList')
+
+/** An item's lines under another marker, its content moved to the new column. */
+function withMarker(lines: string[], marker: string): string[] {
+  const own = markerOf(lines[0])
+  if (own === null || own === marker) return lines
+  const [was, now] = [columnOf(own), columnOf(marker)]
+  return lines.map((line, i) => {
+    if (i === 0) {
+      const rest = line.slice(own.length)
+      return (rest.trim() ? marker.replace(/\S$/, '$& ') : marker) + rest
+    }
+    return was === now || !line.trim() ? line : ' '.repeat(now) + dedent(line, was)
+  })
+}
+
+/**
+ * The marker of an item that did not stand here before. It follows the items
+ * around it: their bullet or, in a numbered list, the next number (repeated
+ * where the list numbers every item the same). No other item is renumbered.
+ * `before` holds the markers of the items above it, `below` the one under it.
+ * Null where neither it nor they have a marker of this kind of list.
+ */
+function markerFor(list: PMNode, own: string | null, before: string[], below: string | null): string | null {
+  const fits = (marker: string | null | undefined): marker is string => fitsList(marker, list)
+  const numbered = (marker: string) => Number(/\d+/.exec(marker)?.[0])
+  const previous = before.at(-1)
+  const model = fits(previous) ? previous : fits(below) ? below : null
+  const keep = fits(own) && (!model || symbolOf(own) === symbolOf(model)) ? own : null
+  const style = keep ?? model
+  if (list.type.name !== 'orderedList' || !style) return style
+
+  const withNumber = (n: number) => style.replace(/\d+/, String(n))
+  if (!before.length) return withNumber((list.attrs['start'] as number | undefined) ?? 1)
+  if (keep || !fits(previous)) return style
+  const last = numbered(previous)
+  const above = before.at(-2)
+  return withNumber(fits(above) && numbered(above) === last ? last : last + 1)
+}
+
+/**
+ * A list item with its checkbox and the changed parts of its content rewritten,
+ * or null if its content cannot be read.
+ */
+function rewriteItem(ctx: Context, lines: string[], chunk: Chunk, unit: Unit): Line[] | null {
+  const [was] = chunk.units
+  const [, marker, box = ''] = ITEM_PREFIX.exec(lines[chunk.start] ?? '') ?? []
+  if (!was || marker === undefined) return null
+  const oldBox = was.node.type.name === 'taskItem' ? box : ''
+  const column = columnOf(marker)
+  const length = chunk.end - chunk.start
+  if (!chunk.content) {
+    // A fence left open at the end of the item holds the blank lines after it.
+    let end = chunk.end
+    while (end < lines.length && !lines[end]?.trim()) end++
+    const inner = lines
+      .slice(chunk.start, end)
+      .map((line, i) => (i === 0 ? line.slice(marker.length + oldBox.length) : dedent(line, column)))
+    chunk.content = { lines: inner, chunks: readChunks(ctx, inner, childrenOf(was.node)) }
   }
+  const { lines: inner, chunks } = chunk.content
+  if (!chunks) return null
+
+  // The blank lines after the item are the outer document's to write.
+  const out = splice(ctx, inner, chunks, unitsOf(childrenOf(unit.node)), unit.list?.attrs['tight'] === true).filter(
+    (line) => typeof line !== 'number' || line < length,
+  )
+  let checkbox = ''
+  if (unit.node.type.name === 'taskItem') {
+    const unchanged = oldBox && was.node.attrs['checked'] === unit.node.attrs['checked']
+    checkbox = unchanged ? oldBox.replace(/\]$/, '] ') : `[${unit.node.attrs['checked'] ? 'x' : ' '}] `
+  }
+  const head = marker.replace(/\S$/, '$& ') + checkbox
+  if (!out.length) return [head + ctx.eol]
+  return out.map((line, i) => {
+    const text = typeof line === 'number' ? (inner[line] ?? '') : line
+    // Unchanged lines stay copies, so that an item further out keeps them too.
+    if (i === 0) return line === 0 && head === marker + oldBox ? chunk.start : head + text
+    if (typeof line === 'number' && line > 0) return chunk.start + line
+    return text.trim() ? ' '.repeat(column) + text : text
+  })
+}
+
+/** The lines of one entry. `before` and `below` give its neighbours' list markers. */
+function render(
+  ctx: Context,
+  lines: string[],
+  chunks: Chunk[],
+  { chunk: c, units, mode }: Entry,
+  before: string[],
+  below: () => string | null,
+): Line[] {
+  const chunk = c === null ? undefined : chunks[c]
+  const [unit] = units
+  const list = units.length === 1 ? unit?.list : null
+  if (!list || !unit) {
+    if (chunk && (mode === 'kept' || mode === 'moved')) return range(chunk.start, chunk.end)
+    return replace(ctx, lines, chunk, units)
+  }
+
+  const was = chunk?.units.length === 1 ? chunk.units[0] : undefined
+  const item = chunk && was?.list ? chunk : undefined
+  let text: Line[] | null = null
+  if (item) text = mode === 'rewritten' ? rewriteItem(ctx, lines, item, unit) : range(item.start, item.end)
+  text ??= replace(ctx, lines, chunk, units)
+  const marker = item ? markerOf(lines[item.start]) : null
+  // Still first, or left in place with no number to take over: the marker stands.
+  const stillFirst = !before.length && was?.list?.firstChild === was?.node
+  const settled = mode === 'kept' && (before.length > 0 || list.type.name !== 'orderedList')
+  const wanted =
+    fitsList(marker, list) && (stillFirst || settled)
+      ? marker
+      : (markerFor(list, marker, before, below()) ?? markerOf(serialize(ctx, units)[0]))
+  const textOf = (line: Line | undefined) => (typeof line === 'number' ? lines[line] : line) ?? ''
+  if (!wanted || markerOf(textOf(text[0])) === wanted) return text
+  return withMarker(text.map(textOf), wanted)
+}
+
+const inPlace = (entry: Entry) => entry.mode === 'kept' || entry.mode === 'rewritten'
+
+/** Whether the two stand as they did in the source, so its gap still separates them. */
+function stillNeighbours(chunks: Chunk[], a: Entry, b: Entry): boolean {
+  const sameShape = ({ chunk, units }: Entry) => {
+    const old = chunks[chunk as number]?.units
+    return (
+      old?.length === units.length &&
+      old.every((unit, i) => unit.node.type === units[i]?.node.type && unit.list?.type === units[i]?.list?.type)
+    )
+  }
+  return inPlace(a) && inPlace(b) && b.chunk === (a.chunk as number) + 1 && sameShape(a) && sameShape(b)
+}
+
+/** A block as it will be written, for judging how it meets its neighbour. */
+interface Placed {
+  unit: Unit
+  firstLine: string
+  marker: string | null
+}
+
+/**
+ * Whether Markdown would read `b` as part of `a` with only blank lines between
+ * them. `oneList` says the source wrote their two editor lists as one.
+ */
+function wouldJoin(a: Placed, b: Placed, oneList: boolean): boolean {
+  const indented = (block: Placed) => /^[ \t]/.test(block.firstLine)
+  const { list } = a.unit
+  if (!list) return a.unit.node.type.name === 'codeBlock' && indented(a) && indented(b)
+  if (list === b.unit.list) return false
+  if (indented(b)) return true
+  return !oneList && !!a.marker && !!b.marker && symbolOf(a.marker) === symbolOf(b.marker)
+}
+
+/**
+ * What goes between two blocks that were not neighbours in the source, so that
+ * neither is read as part of the other.
+ */
+function separate(
+  ctx: Context,
+  between: Line[],
+  blank: (line: Line) => boolean,
+  a: Unit,
+  b: Unit,
+  joins: boolean,
+  tight: boolean,
+): Line[] {
+  if (!between.every(blank)) {
+    // Link definitions and other unshown source: keep them, set apart.
+    const first = between[0] as Line
+    const last = between.at(-1) as Line
+    return [...(blank(first) ? [] : [ctx.eol]), ...between, ...(blank(last) ? [] : [ctx.eol])]
+  }
+  // Only a block of its own keeps these apart, and an empty comment shows nothing.
+  if (joins) return [ctx.eol, `<!-- -->${ctx.eol}`, ctx.eol]
+  if (a.list && b.list) {
+    if (b.list.attrs['tight'] === true) return []
+    return between.length ? between : [ctx.eol]
+  }
+  // In a tight item, a list may follow its paragraph directly.
+  const interrupts = !!b.list && !!b.node.textContent && (b.list.attrs['start'] ?? 1) === 1
+  if (tight && a.node.type.name === 'paragraph' && interrupts) return []
+  return between.length ? between : [ctx.eol]
+}
+
+/**
+ * The new lines of a document whose source `lines` were read as `chunks`.
+ * `followed` says whether more text will be put after them.
+ */
+function splice(
+  ctx: Context,
+  lines: string[],
+  chunks: Chunk[],
+  units: Unit[],
+  tight: boolean,
+  followed: () => boolean = () => false,
+): Line[] {
+  const entries = align(chunks, units)
+  const present = new Set(entries.map((entry) => entry.chunk))
+  chunks.forEach((chunk, c) => {
+    if (!present.has(c)) rescue(ctx, lines.slice(chunk.start, chunk.end))
+  })
+  // Serialising the same as before is no change: a link showing its source, say.
+  for (const entry of entries) {
+    const old = chunks[entry.chunk ?? -1]?.units
+    if (entry.mode !== 'rewritten' || !old) continue
+    const sameLists = old.every((unit, i) => sameKind(unit, entry.units[i]))
+    if (sameLists && serialize(ctx, old).join('') === serialize(ctx, entry.units).join('')) entry.mode = 'kept'
+  }
+
+  const textOf = (line: Line | undefined) => (typeof line === 'number' ? lines[line] : line) ?? ''
+  const blank = (line: Line) => !textOf(line).trim()
+  const gap = (k: number) => range(chunks[k - 1]?.end ?? 0, chunks[k]?.start ?? lines.length)
+  const gaps = (from: number, to: number) => range(from, to + 1).flatMap(gap)
+  const chunksIn = (list: PMNode) =>
+    entries.flatMap((e) => (e.chunk !== null && e.units[0]?.list === list ? [e.chunk] : []))
+  // A list mixing tasks and bullets is one list in the source, two in the editor.
+  const oneList = (a: PMNode | null, b: PMNode | null) =>
+    !!a && !!b && a.type !== b.type && Math.min(...chunksIn(b)) === Math.max(...chunksIn(a)) + 1
+  // The source's last block may run to the end: whatever follows needs it closed.
+  const lastChunk = chunks.at(-1)
+  const closer = lastChunk ? closerOf(lines.slice(lastChunk.start, lastChunk.end)) : null
+  let open: { at: number; entry: number } | undefined
+  const markers = new Map<PMNode, string[]>()
+  const markerBelow = (list: PMNode, at: number) => {
+    const below = entries.find((e, i) => i > at && e.chunk !== null && e.units[0]?.list === list)
+    return markerOf(lines[chunks[below?.chunk ?? -1]?.start ?? -1])
+  }
+
+  const leading = gap(0)
+  const out: Line[] = chunks.length || !leading.every(blank) ? [...leading] : []
+  let unwritten = 1
+  let previous: { entry: Entry; placed: Placed } | undefined
+  entries.forEach((entry, i) => {
+    const list = entry.units[0]?.list
+    const before = (list && markers.get(list)) || []
+    const text = render(ctx, lines, chunks, entry, before, () => (list ? markerBelow(list, i) : null))
+    const firstLine = textOf(text[0])
+    const marker = markerOf(firstLine)
+
+    let between: Line[] = []
+    if (inPlace(entry)) {
+      const c = entry.chunk as number
+      if (c > 0) between = gaps(unwritten, c)
+      // A block moved from the top leaves no blank line behind there.
+      if (!previous && entries.some((e) => e.mode === 'moved')) between = between.filter((line) => !blank(line))
+      unwritten = c + 1
+    }
+    if (previous && !stillNeighbours(chunks, previous.entry, entry)) {
+      const a = previous.placed
+      const b = { unit: entry.units[0] as Unit, firstLine, marker }
+      const joins = wouldJoin(a, b, oneList(a.unit.list, b.unit.list))
+      between = separate(ctx, between, blank, a.unit, b.unit, joins, tight)
+    }
+    if (list && marker) {
+      before.push(marker)
+      markers.set(list, before)
+    }
+    out.push(...between, ...text)
+    if (closer && entry.chunk === chunks.length - 1 && typeof text[0] === 'number') open = { at: out.length, entry: i }
+    previous = { entry, placed: { unit: entry.units.at(-1) as Unit, firstLine, marker } }
+  })
+
+  if (chunks.length) {
+    // Blank lines of removed blocks do not pile up at the end.
+    const rest = gaps(unwritten, chunks.length)
+    const tail = rest.every(blank) ? gap(chunks.length) : rest
+    const settled = previous && inPlace(previous.entry) && previous.entry.chunk === chunks.length - 1
+    const [first] = tail
+    if (previous && !settled && first !== undefined && !blank(first)) out.push(ctx.eol)
+    out.push(...tail)
+  }
+  if (closer && open && (open.entry < entries.length - 1 || followed())) out.splice(open.at, 0, closer + ctx.eol)
+  return out
+}
+
+/**
+ * A saver for a note whose body is `source`, giving the Markdown for any later
+ * state of the document that was loaded from it.
+ */
+export function blockSaver(editor: Editor, source: string): BlockSaver {
+  const ctx: Context = {
+    editor,
+    definitions: definitionsOf(editor, source),
+    eol: source.includes('\r\n') ? '\r\n' : '\n',
+    rescued: [],
+  }
+  const lines = linesOf(source)
+  const loaded = parseMarkdown(editor, source).nodes
+  const chunks = readChunks(ctx, lines, loaded)
+  // The editor appends an empty paragraph after a trailing non-paragraph.
+  const markdown = (nodes: PMNode[]) =>
+    serializeNodes(editor, isEmptyParagraph(nodes.at(-1)) ? nodes.slice(0, -1) : nodes)
 
   return {
-    editor,
-    frontmatter,
-    lines,
-    blocks,
-    unmappedAt: typeof found === 'number' ? found : null,
-    parseSlice: (markdown) => parseSlice(editor, definitionsOf(lines) + markdown),
-    serialize: source.serialize,
-    save() {
-      const after = childrenOf(editor.state.doc)
-      // The editor appends an empty paragraph after a trailing non-paragraph.
-      if (isEmptyParagraph(after.at(-1)) && !isEmptyParagraph(loaded.at(-1))) after.pop()
-      if (sameNodes(loaded, after)) return content
+    mapped: chunks !== null,
+    save(doc) {
+      const after = childrenOf(doc)
       // The editor may have dropped text it could not place: never write that back.
-      if (typeof found === 'number') throw new Error(`Source only: no editor block for line ${found + 1}`)
-      return frontmatter + splice(source, blocks, after)
+      if (!chunks) return markdown(after) === markdown(loaded) ? source : null
+      ctx.rescued = []
+      const spliced = splice(ctx, lines, chunks, unitsOf(after), false, () => ctx.rescued.length > 0)
+      const out = spliced.map((line) => (typeof line === 'number' ? (lines[line] ?? '') : line))
+      if (ctx.rescued.length) out.push(ctx.eol, ...ctx.rescued)
+      const text = out
+        .map((line, i) => (i < out.length - 1 && !/[\r\n]$/.test(line) ? line + ctx.eol : line))
+        .join('')
+      if (!/[\r\n]$/.test(source)) return text.replace(/[\r\n]+$/, '')
+      return /[\r\n]$/.test(text) ? text : text + ctx.eol
     },
   }
 }

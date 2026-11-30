@@ -19,7 +19,7 @@ import { EditorToolbar } from './toolbar/EditorToolbar'
 import { useKeepCaretVisible, useKeyboardInset, caretScrollProps } from './useKeepCaretVisible'
 import { useMobileEditMode } from './useMobileEditMode'
 import { MobileEditToggle } from './MobileEditToggle'
-import { sameNoteText } from '../lib/sameNoteText'
+import { useNoteSaving } from '../hooks/useNoteSaving'
 import { isMobile } from '../lib/platform'
 import { useInkStore } from '../store/ink'
 import { configureSpellcheck, type SpellMenuTarget } from './extensions/Spellcheck'
@@ -83,25 +83,14 @@ export function NoteEditor({
   const spellcheckWords = useSettingsStore((s) => s.settings.spellcheckWords)
   const language = normaliseLanguage(spellcheckLanguage) ?? 'en'
   const [spellMenu, setSpellMenu] = useState<SpellMenuTarget | null>(null)
-  // Set alongside every onChange, so the content-sync effect below can tell
-  // "this update came back from our own typing" from "content changed out
-  // from under us" with a === check instead of re-serializing the whole
-  // document a second time on every keystroke.
-  const lastEmitted = useRef<string | null>(null)
+  const { saving, reportEdit } = useNoteSaving(content, onChange)
 
   const editor = useEditor({
     extensions: extensionsFor(notePath, { history }),
     content,
     editorProps: buildEditorProps(spellcheckLanguage),
     onUpdate({ editor }) {
-      // A first selection or focus transaction can append a trailing paragraph, which
-      // serializes to the text already on disk minus its final newline. That is not
-      // an edit, and saving it would rewrite an unchanged note.
-      if (isProgrammaticUpdate.current) return
-      const markdown = markdownOf(editor)
-      if (sameNoteText(markdown, lastEmitted.current ?? content)) return
-      lastEmitted.current = markdown
-      onChange(markdown)
+      if (!isProgrammaticUpdate.current) reportEdit(editor)
     },
   })
 
@@ -125,9 +114,8 @@ export function NoteEditor({
 
   useEffect(() => {
     if (!editor) return
-    if (content === lastEmitted.current) return
-    const current = markdownOf(editor)
-    if (content !== current) {
+    // Our own edit coming back is not a change; anything else is.
+    if (!saving.holds(content)) {
       isProgrammaticUpdate.current = true
       // A node view mounted by this setContent (e.g. a wiki-link) makes
       // tiptap's ReactRenderer flushSync, which React rejects from inside
@@ -149,9 +137,9 @@ export function NoteEditor({
       editor.commands.setTextSelection({ from: Math.min(anchor, size), to: Math.min(head, size) })
       withInitFlag.isEditorContentInitialized = wasInitialized
       isProgrammaticUpdate.current = false
-      lastEmitted.current = null
+      saving.load(content)
     }
-  }, [content, editor, notePath])
+  }, [content, editor, notePath, saving])
 
   useEffect(() => {
     if (!editor) return
@@ -239,7 +227,7 @@ export function NoteEditor({
           await message('No exercise structure found in this note — nothing was changed.')
           return
         }
-        onChange(markdownOf(editor))
+        reportEdit(editor)
       } catch (error) {
         report(error)
       }
@@ -248,21 +236,21 @@ export function NoteEditor({
     const handler = () => void onSplitTasks()
     window.addEventListener('command:split-tasks', handler)
     return () => window.removeEventListener('command:split-tasks', handler)
-  }, [editor, onChange])
+  }, [editor, reportEdit])
 
   // Only on this explicit command, never on save: a hand-edited or synced note
   // is not rewritten until the user asks. The editor's own serializer is the
   // canonical shape, and onChange carries it down the normal save path.
   useEffect(() => {
     const handler = () => {
-      if (!editor || !editor.isFocused) return
+      if (!editor || !editor.isFocused || !saving.allowRewrite(editor)) return
       const markdown = markdownOf(editor)
-      lastEmitted.current = markdown
+      saving.load(markdown)
       onChange(markdown)
     }
     window.addEventListener('command:format-note', handler)
     return () => window.removeEventListener('command:format-note', handler)
-  }, [editor, onChange])
+  }, [editor, onChange, saving])
 
   useEffect(() => {
     const handler = () => {
