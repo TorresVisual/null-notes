@@ -1,6 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import { roundTrip } from './roundTripHarness'
 
+describe('soft line break after formatting (null-ide#169)', () => {
+  it.each(['**bold**', '*italic*', '`code`', '[link](https://example.com)'])(
+    'keeps the words apart after %s',
+    (formatted) => {
+      expect([`${formatted} next`, `${formatted}\nnext`]).toContain(roundTrip(`${formatted}\nnext`))
+    },
+  )
+
+  it('keeps two formatted lines apart', () => {
+    expect(['**a** *b*', '**a**\n*b*']).toContain(roundTrip('**a**\n*b*'))
+  })
+
+  it('still ends a callout title at its line break', () => {
+    expect(roundTrip('> [!note] **Title**\n> body')).toBe('> [!note] Title\n> body')
+  })
+})
+
 describe('code fences (#167)', () => {
   it('keeps a longer fence around a block that contains a ``` fence', () => {
     const src = '````md\n```js\ninner\n```\n````'

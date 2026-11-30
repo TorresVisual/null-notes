@@ -110,6 +110,29 @@ const TaskBracketFix = Extension.create({
   },
 })
 
+// tiptap-markdown deletes one newline after every rendered element, meant for
+// the ones markdown-it adds after blocks. After `</strong>` or `</a>` that
+// newline is the soft line break, so `**bold**\nnext` saved as `**bold**next`.
+// Where the break follows something other than plain text, add a space for the
+// words to keep: TipTap also drops a text node that is a lone newline.
+const SoftBreakFix = Extension.create({
+  name: 'softBreakFix',
+  addStorage() {
+    return {
+      markdown: {
+        parse: {
+          setup(md: { renderer: { rules: Record<string, (tokens: { type: string; content: string }[], index: number) => string> } }) {
+            md.renderer.rules['softbreak'] = (tokens, index) => {
+              const previous = tokens[index - 1]
+              return previous?.type === 'text' && previous.content ? '\n' : '\n '
+            }
+          },
+        },
+      },
+    }
+  },
+})
+
 // tiptap-markdown's own MarkdownSerializer never forwards `tightLists`
 // (set below in Markdown.configure) to prosemirror-markdown's serializer
 // state — the option is silently dropped, so every task list round-trips
@@ -231,6 +254,7 @@ export const coreExtensions = [
   }),
   Placeholder.configure({ placeholder: 'Start writing…' }),
   TaskBracketFix,
+  SoftBreakFix,
   InkBlock,
   NoteImage,
   PdfPageBlock,
