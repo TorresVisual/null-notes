@@ -234,6 +234,7 @@ const columnOf = (marker: string) => (/[ \t]$/.test(marker) ? marker.length : ma
 const markerOf = (line: string | undefined) => ITEM_PREFIX.exec(line ?? '')?.[1] ?? null
 /** The bullet of a marker, or the delimiter after its number. */
 const symbolOf = (marker: string) => marker.trim().replace(/^\d+/, '')
+const numberOf = (marker: string) => Number(/\d+/.exec(marker)?.[0])
 const fitsList = (marker: string | null | undefined, list: PMNode): marker is string =>
   !!marker && /\d/.test(marker) === (list.type.name === 'orderedList')
 
@@ -251,28 +252,43 @@ function withMarker(lines: string[], marker: string): string[] {
   })
 }
 
+/** How far a numbered list counts from item to item; null if it follows no rule. */
+type Step = 0 | 1 | null
+
+function stepOf(sourceLists: string[][]): Step {
+  const steps = sourceLists.flatMap((markers) =>
+    markers.slice(1).map((marker, i) => numberOf(marker) - numberOf(markers[i] as string)),
+  )
+  if (steps.every((step) => step === 1)) return 1
+  return steps.every((step) => step === 0) ? 0 : null
+}
+
 /**
- * The marker of an item that did not stand here before. It follows the items
- * around it: their bullet or, in a numbered list, the next number (repeated
- * where the list numbers every item the same). No other item is renumbered.
+ * The marker of an item that may not stand as it did. It follows the items
+ * around it: their bullet or, in a numbered list, the number `step` makes due.
+ * Where the source counted by no rule, an item keeps its own number.
  * `before` holds the markers of the items above it, `below` the one under it.
  * Null where neither it nor they have a marker of this kind of list.
  */
-function markerFor(list: PMNode, own: string | null, before: string[], below: string | null): string | null {
+function markerFor(
+  list: PMNode,
+  own: string | null,
+  before: string[],
+  below: string | null,
+  step: Step,
+): string | null {
   const fits = (marker: string | null | undefined): marker is string => fitsList(marker, list)
-  const numbered = (marker: string) => Number(/\d+/.exec(marker)?.[0])
   const previous = before.at(-1)
   const model = fits(previous) ? previous : fits(below) ? below : null
   const keep = fits(own) && (!model || symbolOf(own) === symbolOf(model)) ? own : null
   const style = keep ?? model
   if (list.type.name !== 'orderedList' || !style) return style
 
-  const withNumber = (n: number) => style.replace(/\d+/, String(n))
+  // A number already due stays as written, leading zeros and all.
+  const withNumber = (n: number) => (numberOf(style) === n ? style : style.replace(/\d+/, String(n)))
   if (!before.length) return withNumber((list.attrs['start'] as number | undefined) ?? 1)
-  if (keep || !fits(previous)) return style
-  const last = numbered(previous)
-  const above = before.at(-2)
-  return withNumber(fits(above) && numbered(above) === last ? last : last + 1)
+  if (!fits(previous) || (keep && step === null)) return style
+  return withNumber(numberOf(previous) + (step ?? 1))
 }
 
 /**
@@ -318,7 +334,7 @@ function rewriteItem(ctx: Context, lines: string[], chunk: Chunk, unit: Unit): L
   })
 }
 
-/** The lines of one entry. `before` and `below` give its neighbours' list markers. */
+/** The lines of one entry. `before`, `below` and `step` describe the list it is in. */
 function render(
   ctx: Context,
   lines: string[],
@@ -326,6 +342,7 @@ function render(
   { chunk: c, units, mode }: Entry,
   before: string[],
   below: () => string | null,
+  step: () => Step,
 ): Line[] {
   const chunk = c === null ? undefined : chunks[c]
   const [unit] = units
@@ -341,13 +358,13 @@ function render(
   if (item) text = mode === 'rewritten' ? rewriteItem(ctx, lines, item, unit) : range(item.start, item.end)
   text ??= replace(ctx, lines, chunk, units)
   const marker = item ? markerOf(lines[item.start]) : null
-  // Still first, or left in place with no number to take over: the marker stands.
+  // Still first, or a bullet left in place: the marker stands.
   const stillFirst = !before.length && was?.list?.firstChild === was?.node
-  const settled = mode === 'kept' && (before.length > 0 || list.type.name !== 'orderedList')
+  const settled = mode === 'kept' && list.type.name !== 'orderedList'
   const wanted =
     fitsList(marker, list) && (stillFirst || settled)
       ? marker
-      : (markerFor(list, marker, before, below()) ?? markerOf(serialize(ctx, units)[0]))
+      : (markerFor(list, marker, before, below(), step()) ?? markerOf(serialize(ctx, units)[0]))
   const textOf = (line: Line | undefined) => (typeof line === 'number' ? lines[line] : line) ?? ''
   if (!wanted || markerOf(textOf(text[0])) === wanted) return text
   return withMarker(text.map(textOf), wanted)
@@ -462,6 +479,15 @@ function splice(
     return markerOf(lines[chunks[below?.chunk ?? -1]?.start ?? -1])
   }
 
+  // The numbers the source gave the lists this list's items come from.
+  const sourceNumbers = (list: PMNode) =>
+    [...new Set(chunksIn(list).map((c) => chunks[c]?.units[0]?.list))].map((source) =>
+      chunks.flatMap((chunk) => {
+        const marker = chunk.units[0]?.list === source ? markerOf(lines[chunk.start]) : null
+        return marker && /\d/.test(marker) ? [marker] : []
+      }),
+    )
+
   const leading = gap(0)
   const out: Line[] = chunks.length || !leading.every(blank) ? [...leading] : []
   let unwritten = 1
@@ -469,7 +495,15 @@ function splice(
   entries.forEach((entry, i) => {
     const list = entry.units[0]?.list
     const before = (list && markers.get(list)) || []
-    const text = render(ctx, lines, chunks, entry, before, () => (list ? markerBelow(list, i) : null))
+    const text = render(
+      ctx,
+      lines,
+      chunks,
+      entry,
+      before,
+      () => (list ? markerBelow(list, i) : null),
+      () => (list ? stepOf(sourceNumbers(list)) : null),
+    )
     const firstLine = textOf(text[0])
     const marker = markerOf(firstLine)
 

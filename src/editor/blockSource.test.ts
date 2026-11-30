@@ -181,10 +181,10 @@ describe('Enter in a list', () => {
     expect(note.save()).toBe('- one a > b\n\n- two\n\n- new\n\n- three a > b\n')
   })
 
-  it('numbers a new item after the one before it and renumbers nothing', () => {
+  it('numbers a new item and renumbers the ones after it', () => {
     const note = load('1. one a > b\n2. two\n3. three a > b\n')
     enter(note, 'two', 'new', 'listItem')
-    expect(note.save()).toBe('1. one a > b\n2. two\n3. new\n3. three a > b\n')
+    expect(note.save()).toBe('1. one a > b\n2. two\n3. new\n4. three a > b\n')
   })
 
   it('repeats the number in a list that numbers every item the same', () => {
@@ -203,6 +203,38 @@ describe('Enter in a list', () => {
     const note = load('- one,two\n    * child a > b\n- next a > b\n')
     enter(note, 'one,', '', 'listItem')
     expect(note.save()).toBe('- one,\n- two\n    * child a > b\n- next a > b\n')
+  })
+})
+
+describe('numbers after a list changes', () => {
+  it('move the lines of an item whose number grows a digit', () => {
+    const note = load('8. one\n9. two\n   more a > b\n')
+    enter(note, 'one', 'new', 'listItem')
+    expect(note.save()).toBe('8. one\n9. new\n10. two\n    more a > b\n')
+  })
+
+  it('follow along in a nested list', () => {
+    const note = load('- parent a > b\n  1. one\n  2. two a > b\n')
+    enter(note, 'one', 'new', 'listItem')
+    expect(note.save()).toBe('- parent a > b\n  1. one\n  2. new\n  3. two a > b\n')
+  })
+
+  it('count on from a start other than one', () => {
+    const note = load('5. one\n6. gone\n7. two a > b\n')
+    remove(note, 'gone', 'listItem')
+    expect(note.save()).toBe('5. one\n6. two a > b\n')
+  })
+
+  it('stay as written where the list counts by no rule', () => {
+    const note = load('1. one\n3. gone\n7. two a > b\n')
+    remove(note, 'gone', 'listItem')
+    expect(note.save()).toBe('1. one\n7. two a > b\n')
+  })
+
+  it('keep leading zeros that still count right', () => {
+    const note = load('01. one\n02. edit\n03. two a > b\n')
+    type(note, 'edit')
+    expect(note.save()).toBe('01. one\n02. edit!\n03. two a > b\n')
   })
 })
 
@@ -269,10 +301,10 @@ describe('deleting a block', () => {
     expect(note.save()).toBe('a > b\n')
   })
 
-  it('renumbers only the item that now starts the list', () => {
+  it('renumbers the items that remain', () => {
     const note = load('1. gone\n2. two a > b\n3. three a > b\n')
     remove(note, 'gone', 'listItem')
-    expect(note.save()).toBe('1. two a > b\n3. three a > b\n')
+    expect(note.save()).toBe('1. two a > b\n2. three a > b\n')
   })
 
   it('keeps a link definition that stood in a deleted item', () => {
@@ -295,10 +327,10 @@ describe('moving a block', () => {
     expect(note.save()).toBe('*  three a > b\n*  one a > b\n*  two a > b\n')
   })
 
-  it('gives the number the list starts with to an item moved to the top', () => {
+  it('renumbers a list from its start when an item moves to the top', () => {
     const note = load('1. one a > b\n2. two a > b\n3. three a > b\n')
     moveBefore(note, 'three', 'one', 'listItem')
-    expect(note.save()).toBe('1. three a > b\n1. one a > b\n2. two a > b\n')
+    expect(note.save()).toBe('1. three a > b\n2. one a > b\n3. two a > b\n')
   })
 })
 
