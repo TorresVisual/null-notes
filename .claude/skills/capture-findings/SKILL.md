@@ -1,6 +1,6 @@
 ---
 name: capture-findings
-description: While working on a task, when you notice an unrelated bug, missing feature, enhancement or technical debt that the current task doesn't need, hand it to /file-issue and carry on with the task. Use proactively mid-task; not for problems that must be fixed to finish the current task correctly.
+description: While working on a task, when you notice an unrelated bug, missing feature, enhancement or technical debt that the current task doesn't need, hand it to /exec:file-issue and carry on with the task. Use proactively mid-task; not for problems that must be fixed to finish the current task correctly.
 ---
 
 # Capture unrelated findings
@@ -18,12 +18,12 @@ Not for:
 ## Steps
 
 1. Finish the thought you're on; don't switch tasks.
-2. Invoke `/file-issue` with a short description of the finding, its impact or motivation, and the files or locations you already know about.
+2. Invoke `/exec:file-issue` with a short description of the finding, its impact or motivation, and the files or locations you already know about.
 3. Use only evidence from this session. Don't explore unrelated code to flesh out the issue.
-4. Leave duplicate checks, formatting, labels and creation to `/file-issue`. If it asks you to clarify or approve a draft, answer from what you know, relay to the user only what you can't answer, then go back to the task.
+4. Leave duplicate checks, formatting, labels and creation to `/exec:file-issue`. If it asks you to clarify or approve a draft, answer from what you know, relay to the user only what you can't answer, then go back to the task.
 5. Don't implement the finding unless the user explicitly asks.
 
-## If `/file-issue` fails
+## If `/exec:file-issue` fails
 
 Don't fall back to another way of creating issues (raw `gh`, editing `TODO.md`, etc.). Tell the user briefly what the finding was and that it was not filed.
 

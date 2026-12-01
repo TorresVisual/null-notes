@@ -1,6 +1,6 @@
 ---
 name: bug-hunter
-description: Hunt for bugs in null-notes by actually using the compiled app in adversarial ways (odd input, rapid actions, external file edits, awkward paths, lifecycle edge cases) and seeing whether it breaks. On a confirmed bug, files a GitHub issue via file-issue, then asks whether to fix it now or end the session. Keeps persistent notes (coverage, findings, harness learnings) so later sessions don't repeat themselves. Use when the user says "bug hunt", "hunt for bugs", "try to break the app", "find bugs by using it", "exploratory test", or "/bug-hunter" — even if they don't name a feature area.
+description: Hunt for bugs in null-notes by actually using the compiled app in adversarial ways (odd input, rapid actions, external file edits, awkward paths, lifecycle edge cases) and seeing whether it breaks. On a confirmed bug, files a GitHub issue via exec:file-issue, then asks whether to fix it now or end the session. Keeps persistent notes (coverage, findings, harness learnings) so later sessions don't repeat themselves. Use when the user says "bug hunt", "hunt for bugs", "try to break the app", "find bugs by using it", "exploratory test", or "/bug-hunter" — even if they don't name a feature area.
 ---
 
 # Bug hunter
@@ -56,7 +56,7 @@ Harness limits: `@tauri-apps/plugin-dialog` confirm/message dialogs can't be dri
 1. Minimize the repro to the fewest steps; note the exact commit (`git rev-parse --short HEAD`).
 2. Record it in FINDINGS.md (status `found`) so it survives even if the filing step is interrupted.
 3. Duplicate check: `gh issue list --repo TorresVisual/null-notes --search "<terms>" --state all`. If it's a duplicate, add the new repro detail as a comment only if the user okays it; don't file a second issue.
-4. File via the `file-issue` skill — it investigates the code, shows a draft, and waits for approval before `gh issue create`. Hand it: symptom, minimal repro steps, expected vs. actual, what disk/console showed, and a severity argument (data loss or crash = `high`). Update FINDINGS.md with the issue number when filed.
+4. File via the `exec:file-issue` skill — it investigates the code, shows a draft, and waits for approval before `gh issue create`. Hand it: symptom, minimal repro steps, expected vs. actual, what disk/console showed, and a severity argument (data loss or crash = `high`). Update FINDINGS.md with the issue number when filed.
 5. Then ask the user with AskUserQuestion, with these options:
    - **Fix it now** — switch to `superpowers:systematic-debugging` (root cause, not symptom), add a regression test (keep the hunt spec as an e2e test if it's the best regression guard), commit per the global commit rule referencing the issue (`Fixes #N`), mark FINDINGS.md `fixed`, then ask again.
    - **Keep hunting** — continue with the next charter.

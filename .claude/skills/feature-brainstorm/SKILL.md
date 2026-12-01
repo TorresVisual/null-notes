@@ -141,7 +141,7 @@ Quality and novelty are more important than quantity.
 
 For each surviving feature, create a separate GitHub Issue.
 
-Title: short and specific, no `Feature:`/`bug:` prefix — the `enhancement` label carries that, matching this repo's `file-issue` skill convention.
+Title: short and specific, no `Feature:`/`bug:` prefix — the `enhancement` label carries that, matching this repo's `exec:file-issue` skill convention.
 
 Each issue should contain:
 

@@ -11,7 +11,7 @@ Product gaps belong to `product-audit`; visual/a11y/consistency reviews already 
 
 ## Hard rule: read-only, one output file
 
-The only file this skill writes is the report. Do not modify source or config, install anything, create branches, file issues, commit, or push. Implementing a recommendation needs separate, explicit authorization. After the report, *offer* to turn chosen findings into issues via `file-issue`.
+The only file this skill writes is the report. Do not modify source or config, install anything, create branches, file issues, commit, or push. Implementing a recommendation needs separate, explicit authorization. After the report, *offer* to turn chosen findings into issues via `exec:file-issue`.
 
 The reason: an audit that also "fixes things" can't be trusted as an assessment, and the user decides what is worth the time.
 
@@ -60,4 +60,4 @@ Re-runs: read the latest prior audit, re-inspect the code, mark each earlier fin
 
 ## Final message
 
-Short: report path, top 3–5 findings, maturity scores in one line, and the offer to file chosen findings as issues via `file-issue`. Don't repeat the report.
+Short: report path, top 3–5 findings, maturity scores in one line, and the offer to file chosen findings as issues via `exec:file-issue`. Don't repeat the report.

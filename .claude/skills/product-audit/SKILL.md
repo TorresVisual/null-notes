@@ -71,7 +71,7 @@ Useful inventory sources: `src/editor/extensions/` (one file per node type), `sr
 
 Before filing anything: check `ISSUES.md`, search GitHub for duplicates (`gh issue list --repo TorresVisual/null-notes --search "<terms>" --state all`), check `docs/ROADMAP.md` (shipped, cut, or in §7/§8?) and the knowledge `ROADMAP.md`. Only file if the work isn't already represented.
 
-Use the `file-issue` skill to draft and file each issue — it investigates the code, asks the user to clarify ambiguity, shows drafts for approval, and files via `gh issue create`. Never call `gh issue create` before the user approves the drafts. Hand it the opportunity found during the audit; don't duplicate its drafting logic. Record the resulting issue number in `ISSUES.md` and the knowledge `ROADMAP.md` immediately after filing.
+Use the `exec:file-issue` skill to draft and file each issue — it investigates the code, asks the user to clarify ambiguity, shows drafts for approval, and files via `gh issue create`. Never call `gh issue create` before the user approves the drafts. Hand it the opportunity found during the audit; don't duplicate its drafting logic. Record the resulting issue number in `ISSUES.md` and the knowledge `ROADMAP.md` immediately after filing.
 
 Every issue should cover: **Problem** (the note-taking/study problem), **Current State** (what null-notes does today, with `file:line` pointers), **Proposed Solution**, **User Experience** (how the workflow should feel), **Scope** (in/out), **Acceptance Criteria** (concrete and testable), **Technical Considerations** (only those the architecture knowledge supports — mention the save path and storage boundary if the feature adds state; "pick the column before picking a file format"), **Dependencies**.
 
@@ -111,5 +111,5 @@ After each invocation, report concisely:
 - repository state checked against cached knowledge
 - only changed/relevant areas deeply inspected
 - GitHub issue state checked, duplicates and out-of-scope items avoided
-- meaningful new opportunities identified and filed (via `file-issue`, after user approval)
+- meaningful new opportunities identified and filed (via `exec:file-issue`, after user approval)
 - knowledge base updated so the next run starts cheaper

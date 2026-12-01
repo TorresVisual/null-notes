@@ -277,7 +277,11 @@ The plugin in `skills/` documents the CLI, the Markdown dialect, canvases and Ba
 
 ### Issue tracker
 
-Bugs and features are tracked as GitHub Issues on `TorresVisual/null-notes` (and `TorresVisual/null-ide` for IDE-side work) — not in `TODO.md`. Use the `file-issue` skill to turn a rough note into a filed issue. See `docs/agents/issue-tracker.md`.
+Bugs and features are tracked as GitHub Issues on `TorresVisual/null-notes` (and `TorresVisual/null-ide` for IDE-side work) — not in `TODO.md`. Use the `exec:file-issue` skill to turn a rough note into a filed issue. See `docs/agents/issue-tracker.md`.
+
+### Git
+
+Commit straight to `main` as `type(area): summary`. Push only when asked.
 
 ### Domain docs
 
