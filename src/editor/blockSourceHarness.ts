@@ -3,6 +3,7 @@ import { Editor } from '@tiptap/core'
 import { splitFrontmatter } from '../lib/frontmatter'
 import { blockSaver } from './blockSource'
 import { coreExtensions } from './extensions'
+import { lockBlocks } from './extensions/SourceOnly'
 
 export function openNote(content: string) {
   const { frontmatter, body } = splitFrontmatter(content)
@@ -11,6 +12,7 @@ export function openNote(content: string) {
   const editor = new Editor({ element, extensions: coreExtensions, content: body })
   editor.on('destroy', () => element.remove())
   const saver = blockSaver(editor, body)
+  lockBlocks(editor, saver.sourceOnly())
   return {
     editor,
     frontmatter,

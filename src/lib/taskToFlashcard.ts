@@ -15,6 +15,7 @@
 import type { Editor } from '@tiptap/core'
 import { TASK_HEADING_LINE } from './taskScaffold'
 import { decodeSrc, encodeSrc } from '../editor/extensions/NoteImage'
+import { refuseRewrite } from '../editor/noteSaving'
 import { markdownOf, notePathOf } from '../editor/splitIntoTasks'
 
 const SOLUTION_HEADING_LINE = /^###\s+Solution\s*$/
@@ -122,7 +123,8 @@ export function addFlashcardForLastTask(markdown: string, notePath: string): Fla
 
 /** Editor-facing wrapper: rewrites the open note in place, returning why not
  *  when there was nothing to insert. */
-export function insertFlashcardFromLastTask(editor: Editor): FlashcardOutcome['kind'] {
+export function insertFlashcardFromLastTask(editor: Editor): FlashcardOutcome['kind'] | 'refused' {
+  if (refuseRewrite(editor)) return 'refused'
   const outcome = addFlashcardForLastTask(markdownOf(editor), notePathOf(editor))
   if (outcome.kind === 'inserted') editor.commands.setContent(outcome.markdown)
   return outcome.kind

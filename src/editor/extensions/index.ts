@@ -1,5 +1,8 @@
 import StarterKit from '@tiptap/starter-kit'
 import { PlainText } from './PlainText'
+import { OrderedListFromZero } from './OrderedListFromZero'
+import { BareTags } from './BareTags'
+import { SourceOnly } from './SourceOnly'
 import { Code } from '@tiptap/extension-code'
 import { markInputRule, Extension, InputRule } from '@tiptap/core'
 import type { ResolvedPos } from '@tiptap/pm/model'
@@ -77,6 +80,9 @@ lowlight.registerAlias({ pseudocode: ['pseudo'] })
 const NO_SPELLCHECK = { spellcheck: 'false' }
 
 const CodeWithRegexpRule = Code.extend({
+  // The stock mark excludes every other, so a link or bold around code was lost.
+  // These are saved as HTML tags, which would land inside the backticks.
+  excludes: 'code highlight underline subscript superscript kbd spanStyle',
   addInputRules() {
     return [
       markInputRule({
@@ -228,11 +234,13 @@ const BASE_KIT = StarterKit.configure({
   link: false,
   underline: false,
   horizontalRule: false,
+  orderedList: false,
   dropcursor: { color: 'var(--accent)', width: 2 },
 })
 
 export const coreExtensions = [
   BASE_KIT,
+  OrderedListFromZero,
   PlainText,
   Divider,
   NodeRange.configure({ key: 'Shift' }),
@@ -255,6 +263,8 @@ export const coreExtensions = [
   Placeholder.configure({ placeholder: 'Start writing…' }),
   TaskBracketFix,
   SoftBreakFix,
+  BareTags,
+  SourceOnly,
   InkBlock,
   NoteImage,
   PdfPageBlock,

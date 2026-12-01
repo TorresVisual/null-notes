@@ -5,6 +5,7 @@
  */
 
 import type { Editor } from '@tiptap/core'
+import { refuseRewrite } from '../editor/noteSaving'
 import { markdownOf } from '../editor/splitIntoTasks'
 
 const NUMBERED_CALLOUT = /^>\s*\[!(THEOREM|LEMMA|COROLLARY|DEFINITION|EXAMPLE|ALGORITHM)\s+([\w.]+)\][+-]?/i
@@ -50,7 +51,8 @@ export function addFlashcardForLastCallout(markdown: string): CalloutFlashcardOu
   return { kind: 'inserted', markdown: out.join('\n') }
 }
 
-export function insertFlashcardFromLastCallout(editor: Editor): CalloutFlashcardOutcome['kind'] {
+export function insertFlashcardFromLastCallout(editor: Editor): CalloutFlashcardOutcome['kind'] | 'refused' {
+  if (refuseRewrite(editor)) return 'refused'
   const outcome = addFlashcardForLastCallout(markdownOf(editor))
   if (outcome.kind === 'inserted') editor.commands.setContent(outcome.markdown)
   return outcome.kind

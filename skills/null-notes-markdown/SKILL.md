@@ -52,7 +52,8 @@ Encode only when writing the Markdown; the file on disk keeps its real name. Wra
 - **Footnotes**: `text[^1]` and a line `[^1]: the note`.
 - **Tasks**: `- [ ] todo`, `- [x] done`.
 - **Details**: `<details><summary>Title</summary> … </details>`.
-- Inline HTML that renders: `<mark>highlight</mark>`, `<u>`, `<sub>`, `<sup>`, `<kbd>`.
+- Inline HTML that renders: `<mark>highlight</mark>`, `<u>`, `<sub>`, `<sup>`, `<kbd>`. These cannot wrap inline code in the rich editor.
+- **Source-only blocks**: a block the rich editor would lose content from (an `<a id>` anchor, `<p align>`, a comment inside text, an unknown or unclosed tag) is read-only there and kept byte for byte. It is edited as source.
 
 ## Tags
 

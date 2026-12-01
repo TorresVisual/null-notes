@@ -8,6 +8,7 @@ import { refreshTree } from '../hooks/useWorkspace'
 import { promptText } from '../store/promptDialog'
 import { showToast } from '../store/toast'
 import { markdownOf } from './splitIntoTasks'
+import { refuseRewrite } from './noteSaving'
 
 interface MarkdownStorage {
   markdown: { serializer: { serialize: (doc: ProseMirrorNode) => string } }
@@ -36,6 +37,7 @@ export async function extractSelection(editor: Editor, notePath: string, workspa
     await message('Select the blocks to extract first.')
     return
   }
+  if (refuseRewrite(editor, range.from, range.to)) return
   const title = (await promptText('Title of the new note:', range.heading))?.trim()
   if (!title) return
 

@@ -5,6 +5,7 @@ import type { EditorState, Transaction } from '@tiptap/pm/state'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { revealPos } from './Folding'
+import { touchesLocked } from './SourceOnly'
 
 /**
  * Note-wide find/replace (`Ctrl+F`), a sibling of `CodeBlockSearch.ts`'s
@@ -382,7 +383,8 @@ export const FindReplace = Extension.create({
               const matches = findDocMatches(view.state.doc, value.query, value)
               if (matches.length === 0) return
               const tr = view.state.tr
-              replaceAll(tr, matches, value.replacement)
+              // A match in a locked block would have the whole replacement refused.
+              replaceAll(tr, matches.filter((m) => !touchesLocked(view.state, m.from, m.to)), value.replacement)
               view.dispatch(tr)
             }
           }

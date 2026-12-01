@@ -244,10 +244,31 @@ describe('NoteEditor saving', () => {
     expect(onChange).toHaveBeenLastCalledWith('a &gt; b wrapped\n\nedit!')
   })
 
+  it('marks a source-only block on opening and again after new text arrives', () => {
+    const { editor, receive } = open('## <a id="x"></a>Title\n\nedit\n')
+    const marked = () => editor.view.dom.querySelectorAll('[data-source-only]').length
+    expect(marked()).toBe(1)
+
+    receive('## <a id="x"></a>Title\n\na <!-- c --> b\n')
+
+    expect(marked()).toBe(2)
+  })
+
+  it('refuses Format Note where a block can only be edited as text', () => {
+    vi.mocked(message).mockClear()
+    const { editor, onChange } = open('## <a id="x"></a>Title\n\nedit\n')
+    editor.view.dom.focus()
+
+    window.dispatchEvent(new Event('command:format-note'))
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(message).toHaveBeenCalledTimes(1)
+  })
+
   it('writes nothing and says so once for a note it cannot save block by block', () => {
     vi.mocked(message).mockClear()
-    // The editor drops everything after a bare <title> (null-ide#193).
-    const { onChange, type } = open('a <title> b\n\nlast\n')
+    // An HTML wrapper around more blocks than the saver searches stays unmatched.
+    const { onChange, type } = open(`<div class="x">\n\n${'p\n\n'.repeat(101)}</div>\n`)
 
     type('!')
     type('?')

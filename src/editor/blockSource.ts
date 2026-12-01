@@ -3,6 +3,7 @@
 // an item's content is a small document of its own and is saved the same way.
 import type { Editor } from '@tiptap/core'
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model'
+import MarkdownIt from 'markdown-it'
 import {
   childrenOf,
   closerOf,
@@ -23,12 +24,16 @@ export interface BlockSaver {
   readonly mapped: boolean
   /** The Markdown for `doc`, or null if it changed and the saver is not `mapped`. */
   save: (doc: PMNode) => string | null
+  /** The loaded blocks that rewriting would change, which must stay as they are. */
+  sourceOnly: () => Set<PMNode>
 }
 
 interface Context extends Reader {
   eol: string
   /** Link definitions from replaced source, which the serializer cannot write. */
   rescued: string[]
+  /** The nodes the source was read as, each of which stands for its own lines only. */
+  read: Set<PMNode>
 }
 
 /** The units now standing at one place, and the chunk they came from. */
@@ -47,6 +52,7 @@ const ITEM_PREFIX = /^([ \t]*(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|(?=[\r\n]|$)))(\[[ x
 const CONTAINERS = new Set(['blockquote_open', 'bullet_list_open', 'ordered_list_open', 'list_item_open'])
 const CONTAINER_PREFIX = /^(?:[ \t]*(?:>|(?:[-+*]|\d{1,9}[.)])(?=[ \t])))*[ \t]*/
 const DEFINITION = /^\[(?!\^)(?:\\.|[^\]\\])+\]:/
+const PLAIN = new MarkdownIt({ html: true })
 
 function range(start: number, end: number): number[] {
   return Array.from({ length: Math.max(0, end - start) }, (_, i) => start + i)
@@ -54,8 +60,14 @@ function range(start: number, end: number): number[] {
 
 const sameKind = (a: Unit, b: Unit | undefined) => a.list?.type === b?.list?.type
 
-function sameUnit(a: Unit, b: Unit | undefined): boolean {
-  return !!b && sameKind(a, b) && a.node.eq(b.node)
+/**
+ * Whether `now` is the block read as `was`, or a copy of it. Two blocks reading
+ * the same may come from different source (an anchor the editor does not hold),
+ * so a node that was read never stands in for another.
+ */
+function sameUnit(ctx: Context, was: Unit, now: Unit | undefined): boolean {
+  if (!now || !sameKind(was, now)) return false
+  return ctx.read.has(now.node) ? was.node === now.node : was.node.eq(now.node)
 }
 
 /** The editor's Markdown for these units, list items regrouped into their lists. */
@@ -100,20 +112,20 @@ function replace(ctx: Context, lines: string[], chunk: Chunk | undefined, units:
 // ponytail: quadratic in the blocks between the first and the last edit; use a
 // diff that scales with the number of changes if very large notes lag.
 /** For each of `before`, its index in `after` along a longest common subsequence. */
-function matchMiddle(before: Unit[], after: Unit[]): (number | undefined)[] {
+function matchMiddle(ctx: Context, before: Unit[], after: Unit[]): (number | undefined)[] {
   const length = Array.from({ length: before.length + 1 }, () => new Array<number>(after.length + 1).fill(0))
   const at = (i: number, j: number) => length[i]?.[j] ?? 0
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
       const row = length[i]
       if (row) {
-        row[j] = sameUnit(before[i] as Unit, after[j]) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1))
+        row[j] = sameUnit(ctx, before[i] as Unit, after[j]) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1))
       }
     }
   }
   const matches = new Array<number | undefined>(before.length)
   for (let i = 0, j = 0; i < before.length && j < after.length; ) {
-    if (sameUnit(before[i] as Unit, after[j])) matches[i++] = j++
+    if (sameUnit(ctx, before[i] as Unit, after[j])) matches[i++] = j++
     else if (at(i + 1, j) >= at(i, j + 1)) i++
     else j++
   }
@@ -121,15 +133,14 @@ function matchMiddle(before: Unit[], after: Unit[]): (number | undefined)[] {
 }
 
 /** `matchMiddle`, without building the table for the unchanged start and end. */
-function matchUnits(before: Unit[], after: Unit[]): (number | undefined)[] {
+function matchUnits(ctx: Context, before: Unit[], after: Unit[]): (number | undefined)[] {
   const shortest = Math.min(before.length, after.length)
+  const same = (i: number, j: number) => sameUnit(ctx, before[i] as Unit, after[j])
   let head = 0
-  while (head < shortest && sameUnit(before[head] as Unit, after[head])) head++
+  while (head < shortest && same(head, head)) head++
   let tail = 0
-  while (tail < shortest - head && sameUnit(before[before.length - 1 - tail] as Unit, after[after.length - 1 - tail])) {
-    tail++
-  }
-  const middle = matchMiddle(before.slice(head, before.length - tail), after.slice(head, after.length - tail))
+  while (tail < shortest - head && same(before.length - 1 - tail, after.length - 1 - tail)) tail++
+  const middle = matchMiddle(ctx, before.slice(head, before.length - tail), after.slice(head, after.length - tail))
   return [
     ...range(0, head),
     ...Array.from(middle, (j) => (j === undefined ? undefined : j + head)),
@@ -148,7 +159,7 @@ function shareContent(a: Unit, b: Unit): boolean {
  * Says where every current unit comes from: a chunk left in place, one moved
  * elsewhere, one rewritten where it stood, or nowhere.
  */
-function align(chunks: Chunk[], units: Unit[]): Entry[] {
+function align(ctx: Context, lines: string[], chunks: Chunk[], units: Unit[]): Entry[] {
   const entries = new Map<number, Entry>()
   const taken = new Set<number>()
   const used = new Set<number>()
@@ -160,6 +171,7 @@ function align(chunks: Chunk[], units: Unit[]): Entry[] {
   const sizeOf = (c: number) => chunks[c]?.units.length ?? 0
 
   const matches = matchUnits(
+    ctx,
     chunks.flatMap((chunk) => chunk.units),
     units,
   )
@@ -178,7 +190,7 @@ function align(chunks: Chunk[], units: Unit[]): Entry[] {
   chunks.forEach((chunk, c) => {
     if (used.has(c)) return
     const found = units.findIndex((_, j) =>
-      chunk.units.every((unit, i) => !taken.has(j + i) && sameUnit(unit, units[j + i])),
+      chunk.units.every((unit, i) => !taken.has(j + i) && sameUnit(ctx, unit, units[j + i])),
     )
     if (found !== -1) claim(c, range(found, found + sizeOf(c)), 'moved')
   })
@@ -213,10 +225,22 @@ function align(chunks: Chunk[], units: Unit[]): Entry[] {
     })
   })
 
+  // A block that serialising would change, in a place or list it did not come
+  // from (a copy, an item gone to another kind of list), takes its source along.
+  const sourceOf = (unit: Unit) =>
+    chunks.findIndex(
+      (chunk) => chunk.units.length === 1 && chunk.units[0]?.node.eq(unit.node) && !survivesRewrite(ctx, lines, chunk),
+    )
+
   return units.flatMap((unit, j): Entry[] => {
     const entry = entries.get(j)
+    if (!entry && taken.has(j)) return []
+    if (!entry || (entry.mode === 'rewritten' && entry.units.length === 1)) {
+      const source = isEmptyParagraph(unit.node) ? -1 : sourceOf(unit)
+      if (source !== -1) return [{ chunk: source, units: [unit], mode: 'moved' }]
+    }
     if (entry) return [entry]
-    return taken.has(j) || isEmptyParagraph(unit.node) ? [] : [{ chunk: null, units: [unit], mode: 'new' }]
+    return isEmptyParagraph(unit.node) ? [] : [{ chunk: null, units: [unit], mode: 'new' }]
   })
 }
 
@@ -291,17 +315,17 @@ function markerFor(
   return withNumber(numberOf(previous) + (step ?? 1))
 }
 
-/**
- * A list item with its checkbox and the changed parts of its content rewritten,
- * or null if its content cannot be read.
- */
-function rewriteItem(ctx: Context, lines: string[], chunk: Chunk, unit: Unit): Line[] | null {
+function markRead(ctx: Context, chunks: Chunk[] | null): void {
+  for (const chunk of chunks ?? []) for (const unit of chunk.units) ctx.read.add(unit.node)
+}
+
+/** A list item's marker, its checkbox, and its content read as a document of its own. */
+function itemOf(ctx: Context, lines: string[], chunk: Chunk) {
   const [was] = chunk.units
   const [, marker, box = ''] = ITEM_PREFIX.exec(lines[chunk.start] ?? '') ?? []
   if (!was || marker === undefined) return null
   const oldBox = was.node.type.name === 'taskItem' ? box : ''
   const column = columnOf(marker)
-  const length = chunk.end - chunk.start
   if (!chunk.content) {
     // A fence left open at the end of the item holds the blank lines after it.
     let end = chunk.end
@@ -310,9 +334,64 @@ function rewriteItem(ctx: Context, lines: string[], chunk: Chunk, unit: Unit): L
       .slice(chunk.start, end)
       .map((line, i) => (i === 0 ? line.slice(marker.length + oldBox.length) : dedent(line, column)))
     chunk.content = { lines: inner, chunks: readChunks(ctx, inner, childrenOf(was.node)) }
+    markRead(ctx, chunk.content.chunks)
   }
-  const { lines: inner, chunks } = chunk.content
-  if (!chunks) return null
+  return { was, marker, oldBox, column, content: chunk.content }
+}
+
+/**
+ * What Markdown renders to, differences of layout alone removed. Plain
+ * markdown-it shares no code with the editor, so it sees what the editor loses.
+ */
+function rendered(markdown: string): string {
+  const env = {}
+  const tokens = PLAIN.parse(markdown, env)
+  // A tight list and a loose one differ in layout alone.
+  for (const token of tokens) if (token.type.startsWith('paragraph_')) token.hidden = false
+  return (
+    PLAIN.renderer
+      .render(tokens, PLAIN.options, env)
+      // Spaces inside code are content.
+      .replace(/(<(pre|code)\b[\s\S]*?<\/\2>)|\s+/g, (_, code: string | undefined) => code ?? ' ')
+      // Only around block tags: a space between two inline elements is content.
+      .replace(/ ?(<\/?(?:p|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|div|pre|h[1-6]|hr)\b[^>]*>) ?/g, '$1')
+      .replace(/<li><p>\[X\]/g, '<li><p>[x]')
+      .trim()
+  )
+}
+
+/** Whether writing the chunk's units from the editor would render as its source does. */
+function survivesRewrite(ctx: Context, lines: string[], { start, end, units }: Chunk): boolean {
+  const read = (markdown: string) => {
+    const html = rendered(ctx.definitions + markdown)
+    // An item's number is the saver's to write, from its neighbours.
+    return units.length === 1 && units[0]?.list ? html.replace(/<ol start="\d+">/, '<ol>') : html
+  }
+  return read(lines.slice(start, end).join('')) === read(serialize(ctx, units).join(''))
+}
+
+/** Adds the innermost blocks of `chunks` that rewriting would change. */
+function findSourceOnly(ctx: Context, lines: string[], chunks: Chunk[], found: Set<PMNode>): void {
+  for (const chunk of chunks) {
+    if (survivesRewrite(ctx, lines, chunk)) continue
+    const before = found.size
+    const content = chunk.units.length === 1 && chunk.units[0]?.list ? itemOf(ctx, lines, chunk)?.content : null
+    if (content?.chunks) findSourceOnly(ctx, content.lines, content.chunks, found)
+    // Not traced to a block inside: the whole of it stays as written.
+    if (found.size === before) chunk.units.forEach((unit) => found.add(unit.node))
+  }
+}
+
+/**
+ * A list item with its checkbox and the changed parts of its content rewritten,
+ * or null if its content cannot be read.
+ */
+function rewriteItem(ctx: Context, lines: string[], chunk: Chunk, unit: Unit): Line[] | null {
+  const item = itemOf(ctx, lines, chunk)
+  if (!item?.content.chunks) return null
+  const { was, marker, oldBox, column } = item
+  const { lines: inner, chunks } = item.content
+  const length = chunk.end - chunk.start
 
   // The blank lines after the item are the outer document's to write.
   const out = splice(ctx, inner, chunks, unitsOf(childrenOf(unit.node)), unit.list?.attrs['tight'] === true).filter(
@@ -447,7 +526,7 @@ function splice(
   tight: boolean,
   followed: () => boolean = () => false,
 ): Line[] {
-  const entries = align(chunks, units)
+  const entries = align(ctx, lines, chunks, units)
   const present = new Set(entries.map((entry) => entry.chunk))
   chunks.forEach((chunk, c) => {
     if (!present.has(c)) rescue(ctx, lines.slice(chunk.start, chunk.end))
@@ -553,16 +632,26 @@ export function blockSaver(editor: Editor, source: string): BlockSaver {
     definitions: definitionsOf(editor, source),
     eol: source.includes('\r\n') ? '\r\n' : '\n',
     rescued: [],
+    read: new Set(),
   }
   const lines = linesOf(source)
-  const loaded = parseMarkdown(editor, source).nodes
+  const parsed = parseMarkdown(editor, source).nodes
+  // The editor's own blocks where it still holds the source: sourceOnly() names them.
+  const current = childrenOf(editor.state.doc)
+  const loaded = parsed.every((node, i) => current[i]?.eq(node)) ? current.slice(0, parsed.length) : parsed
   const chunks = readChunks(ctx, lines, loaded)
+  markRead(ctx, chunks)
   // The editor appends an empty paragraph after a trailing non-paragraph.
   const markdown = (nodes: PMNode[]) =>
     serializeNodes(editor, isEmptyParagraph(nodes.at(-1)) ? nodes.slice(0, -1) : nodes)
 
   return {
     mapped: chunks !== null,
+    sourceOnly() {
+      const found = new Set<PMNode>()
+      if (chunks) findSourceOnly(ctx, lines, chunks, found)
+      return found
+    },
     save(doc) {
       const after = childrenOf(doc)
       // The editor may have dropped text it could not place: never write that back.

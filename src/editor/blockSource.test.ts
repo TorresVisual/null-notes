@@ -88,14 +88,13 @@ describe('saving after an edit', () => {
     expect(note.save()).toBe(`# a > b\n\n${code}\nedit!\n`)
   })
 
-  it.each([
-    ['before other text', 'a <title> b\n\nlast paragraph\n'],
-    ['in the last block', 'first\n\na <title> b\n'],
-  ])('gives nothing to write for an edit to a note that lost text %s', (_, content) => {
+  it('gives nothing to write for an edit to a note whose blocks cannot be matched', () => {
+    // An HTML wrapper around more blocks than the saver searches stays unmatched.
+    const content = `<div class="x">\n\n${'p\n\n'.repeat(101)}</div>\n`
     const note = load(content)
     expect(note.mapped).toBe(false)
     expect(note.save()).toBe(content)
-    type(note, 'a')
+    type(note, 'p')
     expect(note.save()).toBeNull()
   })
 
@@ -495,6 +494,24 @@ describe('an HTML block as the app writes it', () => {
     const note = load(`${block}\n\nafter\n`)
     type(note, 'inside')
     expect(note.save()).toBe(`${block.replace('inside', 'inside!')}\n\nafter\n`)
+  })
+})
+
+describe('an edit beside formatting that the editor used to lose', () => {
+  it.each([
+    ['a link around inline code', '[`code`](https://e.com) edit\n'],
+    ['bold around inline code', '**bold `code` more** edit\n'],
+    ['italic around inline code', '*a `code` b* edit\n'],
+  ])('keeps %s', (_, content) => {
+    const note = load(content)
+    type(note, 'edit')
+    expect(note.save()).toBe(content.replace('edit', 'edit!'))
+  })
+
+  it('keeps a list that starts at 0', () => {
+    const note = load('0. edit\n1. one\n')
+    type(note, 'edit')
+    expect(note.save()).toBe('0. edit!\n1. one\n')
   })
 })
 

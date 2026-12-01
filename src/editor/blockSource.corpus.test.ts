@@ -24,6 +24,7 @@ type Kind =
   | 'open changes bytes'
   | 'caret visit changes bytes'
   | 'edit not saved'
+  | 'source-only block was changed'
   | 'file not mapped'
   | 'block shares its source with others'
   | 'list items not matched'
@@ -58,7 +59,7 @@ interface Unit {
 
 const failures: Failure[] = []
 const done: string[] = []
-const totals = { files: 0, roundTripChanged: 0, units: 0, listItems: 0, sourceBlocks: 0 }
+const totals = { files: 0, roundTripChanged: 0, units: 0, listItems: 0, sourceBlocks: 0, sourceOnly: 0 }
 
 const LISTS = ['bulletList', 'orderedList', 'taskList']
 // Source blocks re-parsed on each side of the edited one. Re-parsing the whole
@@ -171,6 +172,13 @@ function focus(note: OpenNote, type: 'focus' | 'blur') {
   note.editor.view.dom.dispatchEvent(new FocusEvent(type))
 }
 
+/** Whether the text an edit of the unit would go to is in a source-only block. */
+function sourceOnly(note: OpenNote, unit: Unit): boolean {
+  const dom = note.editor.view.nodeDOM(textblockIn(unit.node, unit.pos)?.pos ?? unit.pos)
+  const element = dom instanceof Element ? dom : dom?.parentElement
+  return !!element?.closest('[data-source-only]')
+}
+
 /** Click into the block, type an `x` at the end of its text (delete it if it has none), click away. */
 function edit(note: OpenNote, unit: Unit) {
   const { editor } = note
@@ -241,7 +249,16 @@ async function measure(file: string, content: string) {
     // What an edited block would lose, whatever the edit.
     totals.sourceBlocks += note.blocks.length
     const { definitions } = note
+    let top = 0
     for (const block of note.blocks) {
+      let locked = false
+      for (let i = 0; i < block.nodes.length; i++, top++) {
+        const pos = childrenOf(initial.doc).slice(0, top).reduce((sum, node) => sum + node.nodeSize, 0)
+        const dom = note.editor.view.nodeDOM(pos)
+        locked ||= dom instanceof Element && (dom.matches('[data-source-only]') || !!dom.querySelector('[data-source-only]'))
+      }
+      // The saver never rewrites a source-only block.
+      if (locked) continue
       const source = note.lines.slice(block.start, block.end).join('')
       const before = rendered(definitions + source)
       const after = rendered(definitions + note.serialize(block.nodes))
@@ -266,6 +283,13 @@ async function measure(file: string, content: string) {
       await new Promise((resolve) => setTimeout(resolve))
       note.editor.view.updateState(initial)
       try {
+        // A deletion is allowed there; typing must leave the file as it is.
+        if (textblockIn(unit.node, unit.pos) && sourceOnly(note, unit)) {
+          totals.sourceOnly++
+          edit(note, unit)
+          if (note.save() !== content) fail('source-only block was changed', unit.line, block)
+          continue
+        }
         edit(note, unit)
         const saved = note.save()
         // Without this an edit that never reached the file would pass every check.

@@ -8,9 +8,10 @@ import {
   SOLUTION_INK_WIDTH,
   SOLUTION_INK_HEIGHT,
 } from '../lib/solutionInk'
+import { refuseRewrite } from './noteSaving'
 import type { InkData } from '../ink/types'
 
-export type SplitOutcome = 'split' | 'no-structure'
+export type SplitOutcome = 'split' | 'no-structure' | 'refused'
 
 /**
  * Reports a failed command instead of letting it vanish.
@@ -89,6 +90,7 @@ async function blankCanvases(notePath: string, count: number): Promise<string[]>
  * make.
  */
 export async function splitIntoTasks(editor: Editor): Promise<SplitOutcome> {
+  if (refuseRewrite(editor)) return 'refused'
   const before = markdownOf(editor)
   const split = await api.notes.splitIntoTasks(before)
   if (split === before) return 'no-structure'

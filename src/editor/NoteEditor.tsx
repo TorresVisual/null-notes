@@ -5,6 +5,7 @@ import type { Editor, Range } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { confirm, message } from '@tauri-apps/plugin-dialog'
 import { extensionsFor } from './extensions'
+import { SOURCE_ONLY_RELOAD } from './extensions/SourceOnly'
 import { rememberPosition, recallPosition } from '../lib/notePositions'
 import { takePendingHighlight } from '../lib/pendingHighlight'
 import { highlightHeading, highlightImage, highlightPdfPage, highlightSearchMatch } from './extensions/SearchJumpHighlight'
@@ -132,14 +133,20 @@ export function NoteEditor({
       // typing done in the other group.
       const { anchor, head } = editor.state.selection
       const fromPeer = !editor.isFocused
-      editor.chain().setMeta('addToHistory', !fromPeer).setContent(content).run()
+      editor.chain().setMeta('addToHistory', !fromPeer).setMeta(SOURCE_ONLY_RELOAD, true).setContent(content).run()
       const size = editor.state.doc.content.size
       editor.commands.setTextSelection({ from: Math.min(anchor, size), to: Math.min(head, size) })
       withInitFlag.isEditorContentInitialized = wasInitialized
       isProgrammaticUpdate.current = false
       saving.load(content)
+      saving.lock(editor)
     }
   }, [content, editor, notePath, saving])
+
+  // Declared after the content effect: the note it was created with is in place.
+  useEffect(() => {
+    if (editor) saving.lock(editor)
+  }, [editor, saving])
 
   useEffect(() => {
     if (!editor) return
