@@ -12,6 +12,7 @@ import { MERMAID_TEMPLATES } from '../../lib/mermaidTemplates'
 import { DIAGRAM_TEMPLATES } from '../../lib/diagramTemplates'
 import { insertDiagram } from '../toolbar/insertDiagram'
 import { insertInk } from '../toolbar/insertInk'
+import { EMBEDDED } from '../../lib/embedded'
 
 interface Cmd {
   title: string
@@ -63,7 +64,9 @@ const TRAILING_CALLOUT_TYPES: CalloutType[] = [
   { title: 'Important', description: 'Important callout', calloutType: 'important' },
 ]
 
-const COMMANDS: Cmd[] = [
+const LEFT_OUT_OF_EMBED = new Set(['Ink Block', 'Split Into Tasks', 'Add Next Task', 'Expected Output'])
+
+const ALL_COMMANDS: Cmd[] = [
   {
     title: 'Heading 1',
     description: 'Large section heading',
@@ -312,6 +315,8 @@ const COMMANDS: Cmd[] = [
   },
   ...TRAILING_CALLOUT_TYPES.map(calloutCommand),
 ]
+
+const COMMANDS = ALL_COMMANDS.filter((command) => !(EMBEDDED && LEFT_OUT_OF_EMBED.has(command.title)))
 
 // ── Menu component ────────────────────────────────────────────────────────────
 

@@ -6,6 +6,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { writeToClipboard } from '../../lib/clipboard'
 import { FORMATTABLE_LANGUAGES, formatCode } from '../../lib/codeFormat'
+import { EMBEDDED } from '../../lib/embedded'
 import { isMobile, isWeb } from '../../lib/platform'
 import { useSettingsStore } from '../../store/settings'
 
@@ -171,7 +172,9 @@ function blockActions(pos: number, wrap: boolean, formattable: boolean): HTMLEle
 
 function canFormat(node: ProseMirrorNode): boolean {
   const language = node.attrs['language']
-  return typeof language === 'string' && FORMATTABLE_LANGUAGES.has(language) && !isMobile() && !isWeb()
+  if (typeof language !== 'string' || !FORMATTABLE_LANGUAGES.has(language) || isMobile() || isWeb()) return false
+  // The other formatters run in the app's backend, which the embed does not have.
+  return !EMBEDDED || language === 'json'
 }
 
 function decorate(state: EditorState, folded: Set<number>): DecorationSet {

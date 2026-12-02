@@ -17,6 +17,9 @@ const REMOVED = [
   'lib/spellClient.ts',
   'hooks/useCreateNote.ts',
   'store/bookmarks.ts',
+  'lib/embedded.ts',
+  'editor/extensions/CrossRef.ts',
+  'editor/extensions/CodeLink.ts',
 ]
 
 describe('embed bundle', () => {

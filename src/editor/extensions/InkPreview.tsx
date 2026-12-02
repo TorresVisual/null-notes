@@ -58,7 +58,7 @@ export function InkPreview({ src, width, height, editable }: InkPreviewProps) {
     <>
       <div className={`ink-preview${editable ? ' editable' : ''}`} onClick={open}>
         {isEmpty(data) ? (
-          <div className="ink-preview-empty">Empty drawing — click to draw</div>
+          <div className="ink-preview-empty">Empty drawing{open ? ' — click to draw' : ''}</div>
         ) : (
           <div
             className="ink-preview-page"

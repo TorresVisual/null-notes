@@ -1,6 +1,7 @@
 import { NodeViewWrapper } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
 import { InkPreview } from './InkPreview'
+import { EMBEDDED } from '../../lib/embedded'
 
 interface InkBlockAttrs {
   src: string
@@ -21,7 +22,7 @@ export function InkBlockView({ node, editor }: ReactNodeViewProps) {
   if (!src) return <NodeViewWrapper className="ink-block" />
   return (
     <NodeViewWrapper className="ink-block">
-      <InkPreview src={src} width={width} height={height} editable={editor.isEditable} />
+      <InkPreview src={src} width={width} height={height} editable={editor.isEditable && !EMBEDDED} />
     </NodeViewWrapper>
   )
 }

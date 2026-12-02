@@ -10,6 +10,7 @@ import { MobileToolbarItems } from './MobileToolbarItems'
 import { insertInk } from './insertInk'
 import { report } from '../splitIntoTasks'
 import { isMobile } from '../../lib/platform'
+import { EMBEDDED } from '../../lib/embedded'
 
 interface EditorToolbarProps {
   editor: Editor | null
@@ -86,7 +87,7 @@ export function EditorToolbar({ editor, notePath }: EditorToolbarProps) {
               </>
             )}
             {editor && !mobile && <InsertGroup editor={editor} notePath={notePath} />}
-            {editor && !mobile && (
+            {editor && !mobile && !EMBEDDED && (
               <>
                 <span className="toolbar-sep" aria-hidden />
                 <SheetGroup editor={editor} />

@@ -173,6 +173,55 @@ describe('mountEditor', () => {
     expect(host.message).not.toHaveBeenCalled()
   })
 
+  describe('left-out features', () => {
+    const FEATURES_NOTE = '# T\n\nSee Theorem 3.2 and src/main.cpp:58.\n\n```json\n{"a":1}\n```\n\n```python\nx = 1\n```\n'
+
+    it('offers no toolbar entry for ink or the exercise sheet', async () => {
+      const { element } = await mount(NOTE)
+
+      expect(element.querySelector('[aria-label="Insert ink canvas"]')).toBeNull()
+      expect(element.querySelector('[aria-label="Exercise sheet"]')).toBeNull()
+      expect(element.querySelector('[aria-label="Insert equation"]')).not.toBeNull()
+    })
+
+    it('offers no slash command for ink, tasks or expected output', async () => {
+      const { editor } = await mount(NOTE)
+
+      append(editor, '/')
+      act(() => editor.commands.focus('end'))
+
+      await waitFor(() => expect(document.querySelector('.slash-menu')).not.toBeNull())
+      const titles = [...document.querySelectorAll('.slash-item-title')].map((e) => e.textContent)
+      expect(titles).toContain('Table')
+      for (const gone of ['Ink Block', 'Split Into Tasks', 'Add Next Task', 'Expected Output']) {
+        expect(titles).not.toContain(gone)
+      }
+    })
+
+    it('formats JSON code blocks only', async () => {
+      const { element } = await mount(FEATURES_NOTE)
+
+      await waitFor(() => expect(element.querySelectorAll('.code-block-actions')).toHaveLength(2))
+      const [json, python] = [...element.querySelectorAll('.code-block-actions')]
+      expect(json?.querySelector('.code-block-format')).not.toBeNull()
+      expect(python?.querySelector('.code-block-format')).toBeNull()
+    })
+
+    it('looks up no cross-references, code links or backlinks and checks no spelling', async () => {
+      const backend = {
+        resolve_cross_refs: vi.fn().mockResolvedValue([]),
+        resolve_code_links: vi.fn().mockResolvedValue([]),
+        spell_check: vi.fn().mockResolvedValue([]),
+      }
+      const { host } = await mount(FEATURES_NOTE, fakeHost(backend))
+
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 300)))
+
+      for (const call of Object.values(backend)) expect(call).not.toHaveBeenCalled()
+      expect(host.showError).not.toHaveBeenCalled()
+    })
+  })
+
   it('says so when the flashcard command runs', async () => {
     const { editor, host } = await mount(NOTE)
 

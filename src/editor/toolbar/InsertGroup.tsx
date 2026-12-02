@@ -4,6 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { insertInk } from './insertInk'
 import { report } from '../splitIntoTasks'
 import { SymbolPaletteButton } from './SymbolPaletteButton'
+import { EMBEDDED } from '../../lib/embedded'
 
 interface InsertGroupProps {
   editor: Editor
@@ -13,10 +14,12 @@ interface InsertGroupProps {
 export function InsertGroup({ editor, notePath }: InsertGroupProps) {
   return (
     <div className="toolbar-group" role="group" aria-label="Insert">
-      <button className="toolbar-button" aria-label="Insert ink canvas" title="Insert ink canvas"
-        onClick={() => void insertInk(editor, notePath).catch(report)}>
-        <PenLine size={15} />
-      </button>
+      {!EMBEDDED && (
+        <button className="toolbar-button" aria-label="Insert ink canvas" title="Insert ink canvas"
+          onClick={() => void insertInk(editor, notePath).catch(report)}>
+          <PenLine size={15} />
+        </button>
+      )}
       <button className="toolbar-button" aria-label="Insert equation" title="Insert equation"
         onClick={() => editor.chain().focus().insertContent({ type: 'blockMath', attrs: { latex: '' } }).run()}>
         <Sigma size={15} />

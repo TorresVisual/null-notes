@@ -16,6 +16,9 @@ const CUT = new Map(
     'lib/spellClient.ts': 'spellClient.ts',
     'hooks/useCreateNote.ts': 'useCreateNote.ts',
     'store/bookmarks.ts': 'bookmarks.ts',
+    'lib/embedded.ts': 'embedded.ts',
+    'editor/extensions/CrossRef.ts': 'CrossRef.ts',
+    'editor/extensions/CodeLink.ts': 'CodeLink.ts',
   }).map(([module, standIn]) => [path(`./src/${module}`), path(`./src/embed/stubs/${standIn}`)]),
 )
 
