@@ -1,5 +1,7 @@
-// Spike measurement (TorresVisual/null-ide#159): edit every block of every
-// tracked `.md` file of a repository and count what changes outside it.
+// The gate for the safety rule (TorresVisual/null-ide#172, measured first in
+// #159): edit every block of every tracked `.md` file of a repository and fail
+// on any byte that changes outside it. There is no skip list: a file fails
+// until the editor is fixed.
 //   NULL_NOTES_BLOCK_CORPUS=<repo> NULL_NOTES_BLOCK_REPORT=<file.json> npx vitest run blockSource.corpus
 // NULL_NOTES_BLOCK_SHARD=2/8 measures every eighth file starting at the third:
 // a large corpus needs several processes. The report is rewritten after every
@@ -141,9 +143,12 @@ function unitsOf(note: OpenNote, content: string): Unit[] {
       const shared = { index, block: blockIndex, shared: allLists ? 1 : block.nodes.length }
       if (!LISTS.includes(node.type.name)) {
         // A block without text is deleted by the edit, line ending included.
+        // The last block takes the blank lines above it too, so no separator is left dangling.
+        let first = block.start
+        if (block.end >= note.lines.length) while (first > 0 && !note.lines[first - 1]?.trim()) first--
         const range: [number, number] = textblockIn(node, pos)
           ? rangeOf(block.start, block.end)
-          : [offsets[block.start] ?? 0, offsets[block.end] ?? content.length]
+          : [offsets[first] ?? 0, offsets[block.end] ?? content.length]
         units.push({ ...shared, pos, node, line: block.start + 1, range })
       } else {
         for (const item of itemsIn(node, pos)) {
@@ -212,6 +217,9 @@ function rendered(markdown: string): string {
     .replace(/\s+/g, ' ')
     // Only around block tags: a space between two inline elements is content.
     .replace(/ ?(<\/?(?:p|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|div|pre|h[1-6]|hr)\b[^>]*>) ?/g, '$1')
+    // A loose and a tight list differ only in these paragraph tags.
+    .replace(/<\/p>(<(?:ul|ol|pre|blockquote|table|div)\b)/g, '$1')
+    .replace(/(<\/(?:ul|ol|pre|blockquote|table|div)>)<p>/g, '$1')
     .replace(/<li><p>/g, '<li>')
     .replace(/<\/p><\/li>/g, '</li>')
     .trim()
@@ -372,7 +380,9 @@ describe.skipIf(!CORPUS)('block-preserving save over a repository (NULL_NOTES_BL
         failures.push({ file, line: 0, kind: 'crash', block: 'file', detail: String(error) })
       }
       done.push(file)
-      expect(done).toContain(file)
+      const own = failures.filter((f) => f.file === file)
+      const shown = own.slice(0, 5).map((f) => `line ${f.line} ${f.block}: ${f.kind} ${f.detail}`)
+      expect(own, `${own.length} failing edits\n${shown.join('\n')}`).toEqual([])
     },
     // A 200 kB note takes the better part of an hour.
     7_200_000,
