@@ -56,6 +56,9 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
 
+      - name: Check the Null IDE extension still builds against this editor
+        run: npm run check:extension
+
       - name: Upload coverage report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

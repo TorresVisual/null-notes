@@ -38,6 +38,8 @@ src/              React frontend
 
 `vite.embed.config.ts` builds `src/embed/` (`npm run build:embed`): `mountEditor(element, host, options)`, where the host supplies the backend commands and the dialogs. A host page building it from its own folder adds `embedPlugins()` to its Vite build. That config aliases the Tauri modules to `src/embed/tauri/` and swaps the app modules in its `CUT` table for the stand-ins in `src/embed/stubs/`; `src/embed/graph.test.ts` fails if a removed module or a real Tauri package gets back in. A backend command or Tauri export the editor newly needs has to be added there too, and a command the host does not handle fails visibly in the IDE.
 
+The Null IDE extension (`null-ide/extensions/null-notes`) builds this editor from a pinned commit, so a change here can break it unseen. Run `npm run check:extension` before pushing any change under `src/` that touches the editor, `src/embed/`, `src/lib/tauri.ts` or a backend command the editor calls: it fetches null-ide `main` (or `--ide <checkout>`), builds and tests the extension against this tree, and fails on a backend call the extension neither handles nor lists in `scripts/extension-disabled-commands.txt`. CI runs it only on pull requests, and this repo pushes straight to `main`.
+
 ---
 
 ## Rust Guidelines
@@ -257,6 +259,7 @@ npm run lint                 # eslint; CI gates on it
 npm run dev:web              # frontend in a plain browser (port 1422), Tauri calls shimmed
 npm test                     # vitest run (NULL_NOTES_MD_CORPUS=<dir> adds a .md round-trip idempotence check)
 npm run test:coverage        # vitest run --coverage; no enforced threshold
+npm run check:extension      # builds the Null IDE extension against this editor; slow, needs network
 npm audit                    # scan npm deps for known vulnerabilities
 
 # Full app
