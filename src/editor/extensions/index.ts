@@ -149,7 +149,15 @@ const SoftBreakFix = Extension.create({
 // stops parsing as a card. `renderList` (prosemirror-markdown) falls back to
 // the dropped option only when the node itself has no `tight` attr; giving
 // the node an explicit one bypasses the gap entirely.
+//
+// markdown-it-task-lists marks a list as a task list once any item is a task,
+// so `- plain` / `- [ ] task` parsed as a taskList whose first child was not a
+// taskItem; ProseMirror padded it with an empty task and split the list (#194).
+// Letting a taskList also hold plain items keeps such a list as written. It
+// still needs one task, so a bullet list is not a valid taskList and
+// toggleTaskList converts its items instead of just retyping the list.
 const TaskListTight = TaskList.extend({
+  content: 'listItem* taskItem (taskItem | listItem)*',
   addAttributes() {
     return {
       tight: {
