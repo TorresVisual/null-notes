@@ -8,8 +8,6 @@ Why the app is shaped the way it is: the original stack and scope, the roadmap r
 
 - [CLAUDE.md](../../../CLAUDE.md): the current stack and rules, which supersede anything below that differs.
 - [pdf-import/regression-policy.md](../pdf-import/regression-policy.md): the freeze that came from the roadmap reset.
-- [original.md](../../briefs/original.md): the original brief.
-- [study-system.md](../../briefs/study-system.md): the brief for the planned study system, not yet built.
 
 ## How it works
 
@@ -28,7 +26,7 @@ The first plan scaffolded Tauri 2 with a Rust backend for all file and SQLite wo
 
 The reset named the app's identity as Notion's editor on Obsidian's storage model plus CS-coursework features. It admitted that enjoyment and learning are real goals, so they can be budgeted. It also noted the maintainer was building, not using, so daily-use priorities were guesses. That led to the "dogfood slice": a scan ignore list so a code repo can be a workspace, the editor-launch setting, code deep links and the terminal. The product-completion pass then fixed four moments of rough edges (overlay stacking, missing acknowledgments, the home summary, the scaffold removal), rather than adding features. A visible note-history feature was held back until it had its own design pass.
 
-Sources: the design documents behind these decisions (foundation, tech stack, roadmap revision, product-completion pass, scaffold removal, file architecture), since folded into the wiki and deleted. `docs/briefs/original.md` is the original brief.
+Sources: the design documents behind these decisions (foundation, tech stack, roadmap revision, product-completion pass, scaffold removal, file architecture), since folded into the wiki and deleted.
 
 ## Tests
 

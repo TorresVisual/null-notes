@@ -31,7 +31,7 @@ One wiki that a new contributor (human or agent) can use to learn null-notes and
 
 ## Briefs
 
-`docs/briefs/<module>.md` holds the brief for a module before it is built. It is temporary: once the module ships and the wiki pages cover it, delete the brief. The wiki links to a brief only while its module is unbuilt (`original.md` stays as history). Briefs are outside the link check and the line cap.
+`docs/briefs/<module>.md` holds the brief for a module: the intent written before it is built. Briefs are kept, not deleted when the module ships, and the wiki does not link to them. The wiki describes what the code does now; a brief records what was meant. Briefs are outside the link check and the line cap.
 
 ## Approach
 
