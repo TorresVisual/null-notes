@@ -8,3 +8,4 @@ Covers the nullnotes CLI, the named-pipe server it talks to, the terminal browse
 - [Agent skills plugin](agent-skills.md): the four `null-notes` skills and the drift test that keeps them true.
 - [Embedded editor](embed.md): `mountEditor`, the host contract and the stand-ins the embed build uses.
 - [Null IDE extension and its check](ide-extension.md): `npm run check:extension`, and the commands the IDE does not handle.
+- [Agent canvas](agent-canvas.md): `.canvas` files an agent fills in one labelled pass at a time.

@@ -10,3 +10,4 @@ Covers the phone shell and mobile-specific behaviour on iOS and Android.
 - [Onboarding and sign-in](onboarding-and-credentials.md): device-flow sign-in, the repo picker, and the stored token.
 - [PDF pipeline on iOS](pdf-on-ios.md): the bundled pdfium library and the Simulator proof.
 - [Mobile builds and sideloading](builds-and-sideload.md): the generated iOS and Android projects, AltStore and CI.
+- [Android parity pass](android-parity.md): what the emulator proved and the delta left for iOS.

@@ -14,5 +14,6 @@ Look things up, don't read in order: pick the area below, open its index, then t
 | [Build and release](build-release/index.md) | building, packaging, CI and releasing the app |
 | [Design system](design-system/index.md) | Terminal Precision tokens, shadcn/ui bridge, dialogs and shared styling |
 | [Testing](testing/index.md) | unit, end-to-end and extension checks, and how to run them |
+| [Workspace and product](workspace/index.md) | the folder tree, Home, Bases, printing, the terminal, Git automation, the Explorer menu, product history |
 
 New page: copy [TEMPLATE.md](TEMPLATE.md).
