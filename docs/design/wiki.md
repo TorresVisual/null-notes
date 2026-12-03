@@ -29,6 +29,10 @@ One wiki that a new contributor (human or agent) can use to learn null-notes and
 
 `docs/wiki/` is the only place anyone edits. `scripts/sync-wiki.mjs` mirrors it to `null-notes.wiki.git` and builds `_Sidebar.md` from the indexes. The first wiki page is created once in the GitHub UI so the wiki repo exists.
 
+## Briefs
+
+`docs/briefs/<module>.md` holds the brief for a module before it is built. It is temporary: once the module ships and the wiki pages cover it, delete the brief. The wiki links to a brief only while its module is unbuilt (`original.md` stays as history). Briefs are outside the link check and the line cap.
+
 ## Approach
 
 Two-level routing, over a flat folder (index too big to read every lookup) or generation from code annotations (cannot capture rationale, adds tooling).
