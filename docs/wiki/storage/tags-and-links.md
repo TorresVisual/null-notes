@@ -22,6 +22,7 @@
 - `note_links` stores distinct targets without counts and without Markdown links, so it cannot answer the outgoing-links questions. The note's own text is the source.
 - Tags are flat: no nested tags.
 - Backlink data is only as fresh as the last reindex (2.5 s after a save).
+- The tag list and backlinks panel refresh when the active note changes, not on every save: the original plan found saves fired per keystroke, and a database round-trip each time would re-render the sidebar while typing.
 
 ## Why
 
