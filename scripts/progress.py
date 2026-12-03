@@ -4,7 +4,7 @@
   python scripts/progress.py --serve       serve http://localhost:8765; the open page updates itself when issues change
 Repo = the current git repo (or $GH_REPO). Milestones are titled "<code> <name>", e.g. "M1 Walking Skeleton".
 Labels read: area:*, priority:p0|p1|p2, type:*, blocked. `Depends on: #1, #2` in a body drives "ready" vs "waiting".
-Closed milestones show as done phases (collapsed, never "current"); milestones sort by the number in their code.
+Closed milestones are hidden from the phase list (their issues still count in the totals); milestones sort by the number in their code.
 Issues without a milestone and type:epic issues are not counted (an epic is just its milestone)."""
 import argparse, hashlib, html, json, re, subprocess
 from datetime import datetime, timezone
@@ -169,7 +169,7 @@ function model(){
   const ms=[...g.values()].sort((a,b)=>code(a.t)-code(b.t)||num(a.t,b.t));  // P0..P3 then M6..M9: order by the number, not the letter
   for(const m of ms){m.closed=m.items.some(i=>i.msc);m.done=m.items.filter(i=>!i.open).length;m.total=m.items.length}
   const cur=ms.find(m=>!m.closed&&m.done<m.total);if(cur)cur.cur=true;
-  return{iss,ms,cur};
+  return{iss,ms:ms.filter(m=>!m.closed),cur};  // closed milestones stay in the totals but get no row
 }
 const cmp=(a,b)=>(!a.open-!b.open)||rank(a.pri)-rank(b.pri)||a.n-b.n;
 function row(i,msCode){
