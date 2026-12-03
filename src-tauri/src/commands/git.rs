@@ -8,8 +8,6 @@
 //! than ever trying to repair one. Shells out to `git` rather than linking
 //! `git2`/`gix`: that inherits the user's credential helpers, SSH agent,
 //! commit signing and `.gitconfig` for free.
-//!
-//! Design: `docs/ROADMAP.md` §Phase 5.
 
 use crate::models::RepoMode;
 use serde::{Deserialize, Serialize};
@@ -212,7 +210,7 @@ pub async fn detect_prior_automation(workspace: String) -> Result<bool, String> 
 }
 
 /// The pieces of Git state that make committing unsafe to attempt right
-/// now. "Back off, never repair" (ROADMAP.md §Phase 5) — this only reads
+/// now. "Back off, never repair" — this only reads
 /// state, never fixes it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UnsafeRepoState {

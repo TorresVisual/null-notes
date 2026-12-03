@@ -75,8 +75,7 @@ describe('P6-6: outline panel', () => {
   it('does not freeze the app when toggled on a note with only its title heading', async () => {
     // create_note seeds "# {title}\n" — this is the shape that originally
     // froze the app: MutationObserver on the live ProseMirror DOM fed back
-    // into ProseMirror's own trailing-<br> housekeeping. See the P6-6
-    // postmortem in docs/ROADMAP.md.
+    // into ProseMirror's own trailing-<br> housekeeping.
     await createNote('P6-6 Freeze Regression')
 
     // Outline is on by default now, so it's already mounted — exercise the

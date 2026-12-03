@@ -19,8 +19,8 @@ async function focusElement(selector: string): Promise<void> {
 // test, not the pixels.
 const ONE_PX_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
 
-// tauri.conf.json's app.security.csp was `null` until this change (H-1,
-// docs/security-audit-2026-09-07.md) — a real policy risks silently breaking
+// tauri.conf.json's app.security.csp was `null` until this change (H-1)
+// — a real policy risks silently breaking
 // KaTeX/Mermaid/remote-image rendering or the Tailwind/shadcn dialog chrome,
 // which a unit test can't see because CSP is only enforced by the actual
 // WebView, not jsdom. This drives the real compiled app and listens for

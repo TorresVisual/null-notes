@@ -50,7 +50,7 @@ export function withPen(pens: Pen[], updated: Pen): Pen[] {
 }
 
 // Presets belong to the person, not the note, so they cannot live in the .md or
-// the sidecar. Until the settings surface (ROADMAP P2-1) exists they live in
+// the sidecar. Until the settings surface exists they live in
 // webview storage — every read and write of them goes through this pair, so
 // moving them to the config file later is a change to these four functions.
 const PENS_KEY = 'null-notes.ink.pens'

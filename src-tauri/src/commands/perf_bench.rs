@@ -2,7 +2,7 @@
 //! `cargo test --release perf_bench -- --ignored --nocapture` (set
 //! `NULL_NOTES_BENCH_NOTES` to change the 2,000-note default). Nothing asserts
 //! on the numbers — CI runners are too noisy for thresholds — so read the
-//! output against ROADMAP's "search and tree refresh sub-100 ms" budget.
+//! output against the "search and tree refresh sub-100 ms" budget.
 
 use super::notes::{index_note_at, scan_dir_recursive};
 use crate::db::{self, fts_query::build_fts_query};

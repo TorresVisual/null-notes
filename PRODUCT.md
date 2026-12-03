@@ -14,7 +14,7 @@ daily-driver note app for coursework. Not currently aimed at public
 distribution — but the maintainer has explicitly overruled treating that as
 license to skip polish: "wanting the app to feel finished regardless of
 audience size is a legitimate preference," not a call the roadmap gets to
-make on the maintainer's behalf (`docs/ROADMAP.md` §1, P9.5 entry). Design
+make on the maintainer's behalf. Design
 and craft work should hold a real-stranger-opening-it-cold bar even though
 the maintainer is currently the only user.
 
@@ -27,7 +27,7 @@ locked into a proprietary format.
 
 ## Positioning
 
-"Notion's editor on Obsidian's storage model" (`docs/ROADMAP.md` §1) — a
+"Notion's editor on Obsidian's storage model" — a
 WYSIWYG block editor with Notion-level editing feel, but files-on-disk
 storage a neighboring product with a proprietary format or cloud lock-in
 could not truthfully claim. The concretely rare differentiator: a PDF import
@@ -46,7 +46,7 @@ Markdown editors.
   folder (`.md` files, ink/PDF/asset sidecars, `.workspace.json`) travels
   with the notes and syncs via Git/Syncthing/etc.; the OS app-data dir
   (`index.db`, `settings.json`) stays machine-local and is fully rebuildable.
-- **Frozen PDF pipeline** (`docs/ROADMAP.md` §Phase 4 completion criteria):
+- **Frozen PDF pipeline**:
   ten exercise-sheet fixtures in `notes/exercise_sheets/` are the regression
   suite; new work there is a deliberate, high-bar decision, not routine.
   Applies to the pipeline's correctness, not its surrounding UI chrome.
@@ -103,9 +103,6 @@ generic defaults, as incumbent design authority for any refinement work.
 
 - `notes/exercise_sheets/`: ten real exercise-sheet PDFs, the PDF pipeline's
   regression suite. Real product content, not synthetic fixtures.
-- `docs/ui-consistency-audit.md`: a per-screen, per-category hierarchy and
-  consistency table already completed (P9.5-3) across 15 screens — read
-  before re-deriving hierarchy judgments from scratch.
 - `docs/design-tokens.md`: complete token reference including a named Motion
   section (one curve, two durations, `prefers-reduced-motion` guard).
 - No user testimonials, benchmarks, or pricing exist or should be fabricated

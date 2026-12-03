@@ -1,6 +1,6 @@
 // P6-6's outline panel. Parses headings from the note's own markdown text
-// rather than the live ProseMirror DOM — see the postmortem in
-// docs/ROADMAP.md: observing the editor's contentEditable with a
+// rather than the live ProseMirror DOM:
+// observing the editor's contentEditable with a
 // MutationObserver fed back into ProseMirror's own internal DOM housekeeping
 // (a trailing-<br> placeholder it adds and removes for cursor placement) and
 // froze the app. The note's content is already available on every keystroke

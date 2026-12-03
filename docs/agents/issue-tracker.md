@@ -1,8 +1,7 @@
 # Issue tracker: GitHub Issues
 
 Bugs and features are tracked as GitHub Issues on `TorresVisual/null-notes`
-(IDE-side items on `TorresVisual/null-ide`). `docs/ROADMAP.md` holds the
-reasoning and Definitions of Done.
+(IDE-side items on `TorresVisual/null-ide`). Decisions are recorded as ADRs in `docs/adr/`.
 
 ## When a skill says "publish to the issue tracker"
 

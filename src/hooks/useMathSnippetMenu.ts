@@ -42,8 +42,8 @@ interface MathSnippetMenuState {
 }
 
 // Shared by InlineMath's <input> and BlockMath's <textarea> — both are plain
-// HTML form controls living outside ProseMirror's document (see
-// docs/ROADMAP.md P6-4), so the editor-wide SlashCommands suggestion plugin,
+// HTML form controls living outside ProseMirror's document, so the editor-wide
+// SlashCommands suggestion plugin,
 // which only sees PM transactions, structurally cannot reach typing inside
 // either one. This re-implements the same "/" trigger for the one context
 // that plugin can't cover: editing LaTeX source — and carries the rest of the

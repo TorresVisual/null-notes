@@ -101,7 +101,7 @@ Where a file lives decides whether it syncs. That is the whole contract between 
 
 Sidecar directories are named after the note (`Lecture 7.assets/`), so their paths routinely contain spaces. A path that reaches a `.md` file has to be URL-encoded, because a bare space ends a Markdown link destination. Encode at the Markdown boundary only — the in-memory attribute holds the raw path, since `encodeURI` escapes `%` and so is not idempotent.
 
-**Adding new state?** Pick the column before picking a file format. Anything inside the workspace is content that other machines will merge, so its format has to survive that. Anything that is neither note content nor rebuildable from note content needs the decision recorded in `docs/ROADMAP.md` §1.
+**Adding new state?** Pick the column before picking a file format. Anything inside the workspace is content that other machines will merge, so its format has to survive that. Anything that is neither note content nor rebuildable from note content needs the decision recorded as an ADR in `docs/adr/`.
 
 ---
 

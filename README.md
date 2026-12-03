@@ -247,7 +247,6 @@ Use one of the `marketplace add` lines, not both. To try the skills without inst
 - [`CLAUDE.md`](CLAUDE.md) — architecture, save-path invariants, and coding
   conventions
 - [`PRODUCT.md`](PRODUCT.md) — product purpose, positioning, and brand
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — what's built and what's next
 - [`docs/installing.md`](docs/installing.md) — installing, updating, and
   cutting a release
 - [`docs/cli.md`](docs/cli.md) — the `nullnotes` CLI contract

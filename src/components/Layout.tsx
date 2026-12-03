@@ -546,8 +546,8 @@ export function Layout() {
 
   // WebDriver automates the WebView, not the native menu bar, so a
   // menu-only action (this one, graph-view, toggle-terminal, …) has no path
-  // e2e can reach — which is exactly how the outline panel's freeze (P6-6
-  // postmortem, docs/ROADMAP.md) shipped with zero coverage. This is the
+  // e2e can reach — which is exactly how the outline panel's freeze (P6-6 freeze
+  // regression) shipped with zero coverage. This is the
   // same dispatcher a real menu click uses, just reachable from a test.
   useEffect(() => {
     ;(window as unknown as { __e2eRunCommand?: (id: string) => void }).__e2eRunCommand = runCommand

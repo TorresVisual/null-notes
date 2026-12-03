@@ -10,7 +10,7 @@ interface OutlinePanelProps {
   // The active note's markdown — the list itself is derived from this, not
   // the DOM. See lib/outlineHeadings.ts for why: watching ProseMirror's own
   // contentEditable with a MutationObserver used to be how this worked, and
-  // it froze the app (P6-6 postmortem, docs/ROADMAP.md).
+  // it froze the app.
   content: string
   // The DOM node the rendered note lives in (`.editor-pane`) — read only at
   // click/cursor time to find and jump to a heading element, never observed.
