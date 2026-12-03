@@ -12,7 +12,7 @@ Fenced code gets syntax highlighting, a toolbar (language, copy, run, format, op
 
 ## How it works
 
-Highlighting is `lowlight` with a registered `pseudocode` language. **Run** sends the block to the backend: each run gets a UUID and its own temp dir, streams output chunks as events, accepts stdin and can be stopped. **Format** shells out with note text on stdin only: `clang-format` for C/C++/Java, `black` for Python; JSON is formatted in the frontend. A result is applied in one transaction only if the block is unchanged since the click.
+Highlighting is `lowlight` with a registered `pseudocode` language. **Run** sends the block to the backend: each run gets a client-generated run ID and its own temp dir (the first run in a note asks for confirmation, remembered per note), streams output chunks as events, accepts stdin and can be stopped. **Format** shells out with note text on stdin only: `clang-format` for C/C++/Java, `black` for Python; JSON is formatted in the frontend. A result is applied in one transaction only if the block is unchanged since the click.
 
 Code links need two forms (`path:line`, `path#Lstart-Lend`); a path needs a separator and an extension. Existence is checked by the backend, batched and cached; a link to a missing file is inert, one whose line text has drifted since indexing shows an amber dashed underline.
 

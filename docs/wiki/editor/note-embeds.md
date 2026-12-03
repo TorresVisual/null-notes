@@ -18,6 +18,7 @@ A block atom node with `title` and `heading` attrs. Its markdown parse rule runs
 
 - Only recognised when `![[…]]` is the whole paragraph; inline mid-sentence it stays text.
 - Cycles: a visited-path chain travels through React context; a target already in the chain, or depth past a small cap, renders "circular embed".
+- The nested editor is keyed on the markdown, so changed source remounts it; calling `setContent` from an effect hit the flushSync-from-effect problem.
 - The wrapper has `spellcheck="false"`.
 - Backlinks count an embed and renames keep the `!`; the backend `extract_links` handles it.
 - Nothing new is stored on disk.

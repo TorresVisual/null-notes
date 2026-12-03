@@ -22,6 +22,8 @@ Canvas and Bases tabs are not note-backed, keep their own state and cannot be mo
 - One buffer per note path. `noteBuffers.ts` owns content, timers, `recentWrites` and the watcher listener, ref-counted; `useNote` only subscribes. A second view with its own copy means two writers racing on one file.
 - Typing in one group must not raise a false conflict in the other: the own-write check covers both.
 - `useInkStore.activeCanvasId` is a single global slot, so a note open in both groups makes interrupted ink edits somewhat likelier (known limitation).
+- Menu commands reach editors as global window events (`command:insert-ink`, `command:split-tasks`). With two editors mounted each listener must act only on the focused one, or the command fires in both groups.
+- Edge drops: with one group the outer 25% of each edge splits (nearest edge wins in corners); with two groups a drop always lands in the centre of a group (`dropZoneAt`).
 - Layout is UI state: gitignored `.workspace.json`, never in a note.
 
 ## Why

@@ -22,6 +22,7 @@ Every block type must be reachable from the slash menu. `SmartSymbols` turns `->
 - A slash command that needs input and is cancelled must leave the typed `/text` untouched.
 - Each new block type needs a `COMMANDS` entry, or it is unreachable from the UI.
 - Smart symbols must not fire in code or maths: `!=`, `<=` are literal there and the LaTeX pipeline reads them.
+- "Am I the active canvas" cannot be a sticky ref: with several canvases mounted each would stay active. The active canvas is cleared when the text selection moves into prose (`selectionUpdate`).
 - Zoom is per canvas and deliberately not persisted.
 
 ## Why
