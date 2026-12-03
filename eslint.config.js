@@ -6,7 +6,7 @@ import noUnsanitized from 'eslint-plugin-no-unsanitized'
 import globals from 'globals'
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'dist-embed/**', 'src-tauri/**', 'node_modules/**', '.claude/**'] },
+  { ignores: ['dist/**', 'dist-embed/**', 'dist-web/**', 'coverage/**', 'src-tauri/**', 'node_modules/**', '.claude/**'] },
   {
     files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -30,7 +30,7 @@ export default tseslint.config(
       // requiring React in scope, but jsx-runtime config above already
       // covers that.
       'react/prop-types': 'off',
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
     },
   },
 )

@@ -39,9 +39,7 @@ describe('inkBounds', () => {
   })
 })
 
-const page = { originX: 0, originY: 0, width: 800, height: 600 }
 const bounds = (minX: number, minY: number, maxX: number, maxY: number) => ({ minX, minY, maxX, maxY })
-const inside = bounds(300, 300, 400, 400)
 
 describe('extentOf', () => {
   const dot: InkData = {
