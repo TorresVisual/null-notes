@@ -1,5 +1,7 @@
 # Windows 11 top-level Explorer context menu for null-notes — primary-source research
 
+> **Snapshot from before the release pipeline.** Statements below that the repo has no signing or release workflow were true when written. Since then `release-windows.yml` signs the identity package with a pinned cert (see [installing.md](../installing.md)). The Windows mechanics and the section numbers cited from code stay valid.
+
 Research only — no code changes. Compiled from Microsoft Learn, the `microsoft/AppModelSamples` repo (`Samples/PackageWithExternalLocation`, the modern name for what used to be called the "SparsePackages" sample), the `windows-rs` project, and real-world implementer reports (Microsoft Q&A, GitHub issues, blogs). Every claim below is either a verbatim quote with its source, or explicitly marked `COULD NOT CONFIRM`.
 
 Local repo facts checked directly (not web sources):
