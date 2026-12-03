@@ -16,6 +16,8 @@
 
 ---
 
+![The Null Notes editor with the sidebar, formatting toolbar, a task list and a code block](docs/screenshot-editor.png)
+
 Desktop-primary (Tauri, Windows first), local-first, and offline. Notes are
 plain `.md` files on disk, never locked into a proprietary format — see
 [Storage model](#storage-model).
