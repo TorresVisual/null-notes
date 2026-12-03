@@ -31,7 +31,7 @@ One wiki that a new contributor (human or agent) can use to learn null-notes and
 
 ## Briefs
 
-`docs/briefs/<module>.md` holds the brief for a module: the intent written before it is built. Briefs are kept, not deleted when the module ships, and the wiki does not link to them. The wiki describes what the code does now; a brief records what was meant. Briefs are outside the link check and the line cap.
+`docs/briefs/<module>.md` is where a big module starts: what it is for and what it should do, written before it is built. A brief is the product owner's statement of intent. It stays after the module ships and is not kept up to date, so it can drift from the code. The wiki is the only description of what the app does now, and it does not link to briefs. Briefs sit outside the link check and the line cap.
 
 ## Approach
 
