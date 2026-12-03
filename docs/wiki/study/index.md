@@ -2,4 +2,10 @@
 
 Covers flashcards, tasks and study-system features.
 
-No feature pages yet.
+- [Spaced repetition](spaced-repetition.md): card syntax, the schedule comment, the review session and undo.
+- [Card types and the slash picker](card-types.md): question and answer, cloze, multiple choice (auto-graded) and `/flashcard`.
+- [Image occlusion cards](image-occlusion.md): one region per card, drawn over an image or diagram.
+- [Cram mode](cram-mode.md): drilling a streak group or the struggling group, regardless of due date.
+- [Deck view](deck-view.md): every card with its status, grouping, forecast and tag review.
+- [Schedulers: SM-2 and FSRS](schedulers.md): the per-workspace choice and how cards move between them.
+- [One-click cards from tasks and callouts](one-click-cards.md): turning a worked task or theorem into a card.
