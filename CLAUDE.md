@@ -48,18 +48,7 @@ The Null IDE extension (`null-ide/extensions/null-notes`) builds this editor fro
 
 ### Error handling
 
-Use `anyhow` for Tauri command errors. Use `thiserror` for domain-specific error types.
-
-```rust
-// commands return Result<T, String> for Tauri serialization
-#[tauri::command]
-pub async fn import_pdf(path: String) -> Result<Document, String> {
-    pdf::import(&path).await.map_err(|e| e.to_string())
-}
-
-// internal functions return anyhow::Result
-async fn import(path: &str) -> anyhow::Result<Document> { ... }
-```
+Tauri commands return `Result<T, String>` (`.map_err(|e| e.to_string())`); internal functions return `anyhow::Result`; domain-specific errors use `thiserror`.
 
 Never use `.unwrap()` or `.expect()` outside of tests. Use `?` to propagate errors.
 
@@ -69,9 +58,6 @@ Use `tokio` for all async. Long-running operations (PDF render, code execution) 
 
 ### Style
 
-- Prefer `impl Trait` return types for iterators and closures
-- Avoid unnecessary `.clone()` — pass references where possible
-- Derive `Debug` on all structs
 - Keep Tauri commands thin: parse input, delegate to a domain module, return result
 - No clippy warnings — `.github/workflows/ci.yml` checks this (`cargo clippy -- -D warnings`), but only on `pull_request` or manual `workflow_dispatch`, not on push. This repo commits straight to `main`, so a bad push isn't caught automatically — run `cargo clippy -- -D warnings` locally before pushing
 - Formatting is checked, not auto-fixed, on that same trigger (`cargo fmt --check`). The auto-fix-and-commit step lives in the separate `format.yml` workflow, which is manual-dispatch only — it does not run on push. Run `cargo fmt` locally before pushing rather than relying on CI to catch or fix it
@@ -135,34 +121,9 @@ Strict mode is on. These are errors, not warnings:
 - Non-null assertions (`!`) — only when the null case is structurally impossible
 - Implicit `any` from missing type annotations on public APIs
 
-### Naming
-
-- Components: `PascalCase` (file and export)
-- Hooks: `useCamelCase`
-- Utilities and plain functions: `camelCase`
-- Types and interfaces: `PascalCase`
-- Constants: `SCREAMING_SNAKE_CASE` for module-level, `camelCase` for local
-
 ### Exports
 
-- Named exports everywhere except route/page-level components
-- No barrel `index.ts` files unless the directory has 5+ exports
-
-### Types
-
-Prefer `interface` for object shapes that may be extended. Use `type` for unions, intersections, and aliases.
-
-```ts
-// good
-interface NoteMetadata {
-  id: string
-  title: string
-  path: string
-}
-
-// good
-type EditorMode = 'text' | 'ink' | 'select'
-```
+Named exports everywhere except route/page-level components. No barrel `index.ts` unless the directory has 5+ exports.
 
 ---
 
@@ -170,38 +131,7 @@ type EditorMode = 'text' | 'ink' | 'select'
 
 ### Components
 
-- Functional components only — no class components
-- One component per file
-- Keep components focused: if a component needs more than ~150 lines, split it
-- Props typed inline with `interface`, not imported from another file unless shared
-
-```tsx
-interface InkBlockProps {
-  src: string
-  width: number
-  height: number
-  locked: boolean
-}
-
-export function InkBlock({ src, width, height, locked }: InkBlockProps) { ... }
-```
-
-### State
-
-- Local state: `useState` / `useReducer`
-- Shared state: Zustand store in `src/store/`
-- No prop drilling past 2 levels — lift to store or context
-
-### Hooks
-
-Extract any stateful logic longer than ~5 lines into a custom hook in `src/hooks/`.
-
-```ts
-// good — logic lives in the hook
-const { strokes, addStroke, undo } = useInkCanvas(canvasRef)
-
-// bad — logic lives in the component
-```
+Functional components only, one per file; props typed inline with an `interface`. Shared state goes in a Zustand store in `src/store/`; stateful logic longer than ~5 lines goes in a hook in `src/hooks/`.
 
 ### Styling
 
@@ -219,7 +149,7 @@ Each custom node type lives in its own file under `src/editor/extensions/`. Expo
 
 Markdown conversion has no central serializer — `tiptap-markdown` drives it, and each node carries its own `addStorage().markdown.serialize/parse`. A node without one serializes as escaped plain text.
 
-Spellcheck is not the WebView's: native checking is forced off on the rich editor and the `Spellcheck` extension draws its own squiggles from the Hunspell dictionaries bundled in the Rust backend (`src-tauri/dictionaries/`, `spell.rs`; `de` and `en`, plus `tech.txt` for CS terms). A note's `lang` frontmatter property picks the dictionary, falling back to `spellcheckLanguage`; the personal dictionary is `spellcheckWords` in `settings.json`. A new node that renders non-prose text must be added to `NON_PROSE_NODES` (or `NON_PROSE_MARKS`) in `Spellcheck.ts`, or it gets underlined. The raw Markdown `<textarea>` still uses native checking. `de.*` is GPL-2.0/3.0 (igerman98), `en.*` MIT/BSD — licence texts sit beside them.
+Spellcheck is not the WebView's: the `Spellcheck` extension draws its own squiggles from bundled Hunspell dictionaries (see `docs/wiki/editor/spellcheck.md`). A new node that renders non-prose text must be added to `NON_PROSE_NODES` (or `NON_PROSE_MARKS`) in `Spellcheck.ts`, or it gets underlined.
 
 Key handling that must run *before* the keymap plugins (and so before StarterKit's `ListKeymap`) lives in `NoteEditor`'s `editorProps`, not in an extension — ProseMirror checks direct props first. Any test of key behaviour has to mount with those same `editorProps`, or it exercises an editor the app never builds.
 
