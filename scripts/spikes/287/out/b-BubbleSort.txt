@@ -1,0 +1,7 @@
+```steplang
+proc BubbleSort(A):
+  for i = 1 to n - 1:  # 2
+    for j = 1 to n - i:  # 3
+      if A[j] > A[j + 1]:  # 4
+        swap(A, j, j + 1)  # 5
+```

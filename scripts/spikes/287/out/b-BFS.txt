@@ -1,0 +1,15 @@
+```steplang
+proc BFS(G, s):  # 1
+  dist = newlist(n, inf)  # 2
+  for v = 1 to n:  # 2
+    dist[v] = inf  # 3
+  dist[s] = 0  # 4
+  Q = []  # 5
+  enqueue(Q, s)  # 6
+  while len(Q) > 0:  # 7
+    u = dequeue(Q)  # 8
+    for v in Adj[u]:  # 9
+      if dist[v] == inf:  # 10
+        dist[v] = dist[u] + 1  # 11
+        enqueue(Q, v)  # 12
+```

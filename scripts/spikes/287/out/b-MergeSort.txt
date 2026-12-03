@@ -1,0 +1,21 @@
+```steplang
+proc MergeSort(A, lo, hi):  # 1
+  if lo < hi:  # 2
+    mid = floor((lo + hi) / 2)  # 3
+    MergeSort(A, lo, mid)  # 4
+    MergeSort(A, mid + 1, hi)  # 5
+    Merge(A, lo, mid, hi)  # 6
+
+proc Merge(A, lo, mid, hi):  # 8
+  L = copy(A, lo, mid)  # 9
+  R = copy(A, mid + 1, hi)  # 10
+  i = 1  # 11
+  j = 1  # 12
+  for k = lo to hi:  # 13
+    if j > len(R) or (i <= len(L) and L[i] <= R[j]):  # 14
+      A[k] = L[i]  # 15
+      i = i + 1  # 16
+    else:
+      A[k] = R[j]  # 18
+      j = j + 1  # 19
+```

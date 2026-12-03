@@ -1,0 +1,15 @@
+```steplang
+proc DFS(G, s):
+  global visited, order  # 2
+  visited = newlist(n, false)  # 2
+  order = []  # 3
+  Visit(s)  # 4
+
+proc Visit(u):
+  global visited, order  # 7
+  visited[u] = true  # 7
+  append(order, u)  # 8
+  for v in Adj[u]:  # 9
+    if not visited[v]:  # 10
+      Visit(v)  # 11
+```

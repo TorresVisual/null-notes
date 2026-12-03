@@ -1,0 +1,17 @@
+```steplang
+proc QuickSort(A, lo, hi):
+  if lo < hi:  # 2
+    p = Partition(A, lo, hi)  # 3
+    QuickSort(A, lo, p - 1)  # 4
+    QuickSort(A, p + 1, hi)  # 5
+
+proc Partition(A, lo, hi):
+  pivot = A[hi]  # 8
+  i = lo - 1  # 9
+  for j = lo to hi - 1:  # 10
+    if A[j] <= pivot:  # 11
+      i = i + 1  # 12
+      swap(A, i, j)  # 13
+  swap(A, i + 1, hi)  # 14
+  return i + 1  # 15
+```
