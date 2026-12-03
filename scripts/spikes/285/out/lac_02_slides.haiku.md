@@ -1,312 +1,127 @@
-## Learning Outcomes <!-- slide 3 -->
+## Logic and Computability – Lecture 1: Propositional Logic <!-- slide 1 -->
 
-# Learning Outcomes
+**Course:** Logic and Computability
+**Lecture:** 1
+**Topic:** Propositional Logic
+**Lecturer:** Bettina Könighofer (bettina.koenighofer@isec.at)
 
-After this lecture, students can:
+*Image source: https://xkcd.com/2497/*
 
-1. Model declarative sentences as formulas in propositional logic.
-2. Explain the syntax of propositional logic formulas.
-3. Draw the parse tree of a formula in propositional logic.
+The slide's image shows a comic-style chart titled "Common Logic Gate Symbols" with twelve invented gate symbols in three rows of four: AND Gate, OR Gate, NOT Gate, NOR Gate; XOR Gate, NAND Gate, NORX Gate, GAND Gate; XAND Gort, NORG XORT, ANDORX GANT, NORXNDOR GORGONAX.
 
-## Learning Outcomes <!-- slide 4 -->
+## Why are we interested in Logic? <!-- slides 6-11 -->
 
-# Learning Outcomes
+**Logic in CS** aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.
 
-After this lecture, students can:
+### Ambiguous natural language
 
-1. Model declarative sentences as formulas in propositional logic.
-2. Explain the syntax of propositional logic formulas.
-3. Draw the parse tree of a formula in propositional logic.
-4. Explain the semantics of propositional logic formulas.
-5. Construct a truth table of a formula in propositional logic.
-6. Check for validity, satisfiability, semantic entailment, and semantic equivalence using truth tables.
-
-## Summary
-
-- **Modelling:** declarative sentences → formulas in propositional logic
-- **Syntax:** explain it; draw parse trees
-- **Semantics:** explain it; construct truth tables
-- **Truth-table checks:** validity, satisfiability, semantic entailment, semantic equivalence
-
-
-## Learning Outcomes <!-- slide 5 -->
-
-# Learning Outcomes
-
-After this lecture, students can:
-
-## Modelling and syntax
-1. Model declarative sentences as formulas in propositional logic.
-2. Explain the syntax of propositional logic formulas.
-3. Draw the parse tree of a formula in propositional logic.
-
-## Semantics and truth tables
-4. Explain the semantics of propositional logic formulas.
-5. Construct a truth table of a formula in propositional logic.
-6. Check for validity, satisfiability, semantic entailment, and semantic equivalence using truth tables.
-
-## Application
-7. Model problems via propositional logic such that solving the formula provides a solution for the original problem.
-
-
-## Why are we interested in Logic? <!-- slide 6 -->
-
-# Why are we interested in Logic?
-
-- Logic in CS aims to develop **languages for formulating specifications**.
-- These specifications **unambiguously capture desired system behavior**.
-
-**Key point:** Logic provides precise languages so that the behavior a system should have can be stated without ambiguity.
-
-## Why are we interested in Logic? <!-- slide 7 -->
-
-## Why are we interested in Logic?
-
-- Logic in CS aims to develop **languages for formulating specifications**.
-- These specifications are meant to **unambiguously capture desired system behavior**.
-
-**Key idea:** Logic provides precise languages so that the behavior a system should have can be stated without ambiguity.
-
-## Why are we interested in Logic? <!-- slide 8 -->
-
-## Why are we interested in Logic?
-
-- Logic in CS aims to develop **languages for formulating specifications** in order to **unambiguously capture desired system behavior**.
-
-### Example of an ambiguous sentence
+Ambiguous sentences show why a precise language is needed:
 
 - "We are looking for teachers of Norwegian and Swedish."
-  - *Question:* What is the meaning of this sentence?
+  - What is the meaning of this sentence?
 
-### Key takeaway
+The slide illustrates the sentence with two numbered pictures:
 
-- Natural language can be ambiguous, so specifications need a precise, unambiguous language.
+- **Panel 1:** two teachers. One holds a Norwegian flag and the other holds a Swedish flag.
+- **Panel 2:** four teachers, each shown with a Norwegian flag and a Swedish flag stacked together.
 
+Both panels are labelled (1 and 2) so that the two possible readings of the sentence can be compared.
 
-## Why are we interested in Logic? <!-- slide 9 -->
+### Ambiguous specification
 
-## Why are we interested in Logic?
+- "The system should give a $grant_1$ or a $grant_2$."
+  - What is the meaning of this sentence?
 
-- Logic in CS aims to develop **languages for formulating specifications**.
-- The purpose of these specification languages is to **unambiguously capture desired system behavior**.
+The accompanying figure is an arbiter with two request inputs and two grant outputs:
 
-### Ambiguity example
+```mermaid
+flowchart LR
+    request1 --> Arbiter
+    request2 --> Arbiter
+    Arbiter --> grant1
+    Arbiter --> grant2
+```
 
-Ambiguous sentence:
+### Formal specifications
 
-> "We are looking for teachers of Norwegian and Swedish."
+Given a **formal specification** expressed in logic, one can:
 
-- Open question: What is the meaning of this sentence?
+- automatically **prove** that the system satisfies the specification;
+- use techniques such as model checking, theorem proving, and SMT solving.
 
-**Takeaway:** Natural language can be ambiguous. Logic provides languages that avoid this ambiguity when specifying system behavior.
+## Logic and valid argumentation <!-- slides 12-17 -->
 
-## Why are we interested in Logic? <!-- slide 10 -->
-
-## Why are we interested in Logic?
-
-- Logic in CS aims to develop languages for formulating specifications to unambiguously capture desired system behavior.
-- Example of an ambiguous sentence:
-  - "The system should give a $grant_1$ or a $grant_2$."
-  - Question: What is the meaning of this sentence?
-
-**Diagram (as shown on the slide):** $request_1$ and $request_2$ are inputs to an *Arbiter*, which produces $grant_1$ and $grant_2$ as outputs.
-
-## Why are we interested in Logic? <!-- slide 11 -->
-
-## Why are we interested in Logic?
-
-- Logic in CS aims to develop languages for formulating specifications to unambiguously capture desired system behavior.
-- Given a formal specification expressed in logic:
-  - Automatically prove that the system satisfies the specification.
-  - Techniques for this include:
-    - Model checking
-    - Theorem proving
-    - SMT solving
-
-
-## Why are we interested in Logic? <!-- slide 12 -->
-
-# Why are we interested in Logic?
-
-**Key point:** With logic, we can prove that an argumentation is valid.
-
-## Example argument
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. Therefore, there were taxis at the airport.
-
-## Notes
-
-- The argument has four statements: three premises (1–3) and one conclusion (4), marked by "Therefore".
-- Premise 1 is a conditional: if the plane arrives late **and** there are no taxis at the airport, then Alice is late.
-- The slide presents this as an example of an argumentation whose validity logic can be used to prove.
-
-
-## Why are we interested in Logic? <!-- slide 13 -->
-
-## Why are we interested in Logic?
-
-- With logic, we can prove that an argumentation is valid.
-- Annotation on slide: *Knowledge that we have.* / *Facts that we know are true.*
-
-### Example argument
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. **Therefore**, there were taxis at the airport.
-
-**Structure:** Statements 1–3 are the premises; statement 4 is the conclusion.
-
-## Why are we interested in Logic? <!-- slide 14 -->
-
-## Why are we interested in Logic?
-
-**Key idea**
-- With logic, we can prove that an argumentation is valid.
-
-**Labels on the slide**
-- Knowledge that we have.
-- Facts that we know are true.
+**Why logic?** With logic, we can prove that an argumentation is valid.
 
 **Example argument**
 
 1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
 2. Alice is not late for her appointment.
 3. The plane did arrive late.
+
+---
+
 4. Therefore, there were taxis at the airport.
 
-**Task: Deduce new knowledge**
-- Prove that sentence 4 follows from sentences 1, 2, and 3.
+On the slide, a horizontal rule separates premises 1–3 from conclusion 4. The keywords *If*, *and*, *then*, *not*, *Therefore*, *no* and the phrases *plane did arrive late* and *were taxis* are highlighted in colour.
 
-## Why are we interested in Logic? <!-- slide 15 -->
+**Annotations on the argument**
 
-## Why are we interested in Logic?
+- A yellow outline encloses premises 1–3, with an arrow pointing to it labelled: "Knowledge that we have. Facts that we know are true."
+- A blue outline encloses conclusion 4, with an arrow pointing to it from the label: "Deduce new knowledge: Prove that sentence 4 follows from the sentences 1, 2, and 3."
 
-- With logic, we can prove that an argumentation is valid.
+**Intuitive reasoning**
 
-### Example argument
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. **Therefore**, there were taxis at the airport.
-
-### Open question
-
-- Intuitive Reasoning?
-
-## Why are we interested in Logic? <!-- slide 16 -->
-
-## Why are we interested in Logic?
-
-- With logic, we can **prove that an argumentation is valid**.
-
-### Argument
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. **Therefore**, there were taxis at the airport.
-
-### Intuitive reasoning
-
-- If there were no taxis, Alice would have been late for her appointment, since the plane was delayed.
+- If there were no taxis, Alice would have been late for her appointment since the plane was delayed.
 - However, since she was not late, there must have been available taxis at the airport.
 
-## Why are we interested in Logic? <!-- slide 17 -->
+**Symbolic notation**
 
-# Why are we interested in Logic?
+- $planeLate$: The plane arrives late.
+- $taxi$: There are taxis at the airport.
+- $appLate$: Alice is late for the appointment.
 
-- With logic, we can prove that an argumentation is valid.
+## Logic: proving that an argument is valid <!-- slides 18-20 -->
 
-## Example argument
+With logic, we can prove that an argumentation is valid.
+
+**Example 1: plane, taxis and Alice**
+
+An argument with three premises and a conclusion:
 
 1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
 2. Alice is not late for her appointment.
 3. The plane did arrive late.
 4. Therefore, there were taxis at the airport.
 
-## Symbols used
+On the slide, a horizontal line separates premises 1–3 from the conclusion 4.
 
-- $planeLate$: The plane arrives late.
-- $taxi$: There are taxis at the airport.
+Symbolisation used on the slide:
+
+- $planeLate$: the plane arrives late.
+- $taxi$: there are taxis at the airport.
 - $appLate$: Alice is late for the appointment.
 
+The same argument in formal notation (a horizontal line separates premises 1–3 from conclusion 4):
 
-## Why are we interested in Logic? <!-- slide 18 -->
-
-# Why are we interested in Logic?
-
-**Key point:** With logic, we can prove that an argumentation is valid.
-
-## Example argument (natural language)
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. Therefore, there were taxis at the airport.
-
-## Symbolic translation
-
-Propositions:
-
-- $planeLate$: The plane arrives late.
-- $taxi$: There are taxis at the airport.
-- $appLate$: Alice is late for the appointment.
-
-Formalized argument:
-
-1. $planeLate \wedge \neg taxi \rightarrow appLate$
+1. $(planeLate \land \neg taxi) \rightarrow appLate$
 2. $\neg appLate$
 3. $planeLate$
-4. $taxi$ (conclusion)
+4. $taxi$
 
-Symbols used: $\wedge$ (and), $\neg$ (not), $\rightarrow$ (if … then).
+**How can we prove that?**
 
+The slide poses the question "How can we prove that?" and gives these points:
 
-## Why are we interested in Logic? <!-- slide 19 -->
+- Natural Deduction, to be covered next week
+- Defines a fixed set of rewriting rules
+- Creates proofs that can be checked automatically
 
-## Why are we interested in Logic?
-
-- With logic, we can prove that an argumentation is valid.
-
-### Example argument
-
-1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
-2. Alice is not late for her appointment.
-3. The plane did arrive late.
-4. Therefore, there were taxis at the airport.
-
-### Formalised (as on the slide)
-
-1. $\text{planeLate} \land \neg\text{taxi} \rightarrow \text{appLate}$
-2. $\neg\text{appLate}$
-3. $\text{planeLate}$
-4. $\text{taxi}$
-
-### Open question
-
-- How can we prove that?
-
-### Natural Deduction (next week)
-
-- Defines a fixed set of rewriting rules.
-- Creates proofs that can be checked automatically.
-
-## Why are we interested in Logic? <!-- slide 20 -->
-
-# Why are we interested in Logic?
-
-**Key point**
-
-- With logic, we can prove that an argumentation is valid.
-
-**Example argument**
+**Example 2: sunscreen and sunburn**
 
 1. If the sun is shining and John has no sunscreen, then John gets a sunburn.
 2. John has no sunburn.
 3. The sun was shining.
 4. Therefore, John had sunscreen with him.
+
+No symbolisation is given for this example on the slide.

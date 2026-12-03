@@ -24,3 +24,15 @@ About $0.0025 per slide for note plus check. German stayed German, LaTeX maths c
 ## Verdict (pending your ratings)
 
 Haiku is good enough for text-heavy slides, German included, at negligible cost. Go on the fidelity comparison with the slide image attached for slides whose text is short or figure-heavy. No-go on text-only for diagram slides. Rate the three `.md` files and say if a stronger tier is needed.
+
+## Run 2 (Haiku, slide images in, grouped, language fixed)
+
+Changes after your feedback: slides with the same title are one block (max 6 slides, one call each); slide PNGs go in beside the text and figures are redrawn as Mermaid or a table; the language is detected once per PDF and stated in the prompt. The German switch in run 1 was on the sparse con2026 slides 16-18, where the prompt gave no language.
+
+| PDF | language | slides | blocks | flagged | cost |
+|---|---|---|---|---|---|
+| WTH2 | German | 20 | 6 | 0 | $0.024 |
+| con2026 | English | 20 | 19 | 11 | $0.072 |
+| lac_02 | English | 20 | 6 | 3 | $0.024 |
+
+Open: lac slides 3-5 ("Learning Outcomes") were skipped as agenda though they carry content; "Slide 3" became a heading; ring figures come out as a linear Mermaid chain, not a circle; con2026 slide 20 is flagged for wrong/distorted content.
