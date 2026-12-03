@@ -1,0 +1,297 @@
+[
+  {
+    "tag": "text:dijkstra-en",
+    "status": 0,
+    "wall_ms": 3838,
+    "api_ms": 4909,
+    "cost": 0.0007552800000000001,
+    "turns": 2,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 670,
+    "input_tokens": 2,
+    "output_tokens": 676,
+    "structured": {
+      "title": "Dijkstra",
+      "summary": "Dijkstra solves single-source shortest paths when all edge weights are >= 0. It keeps dist[v] estimates in a priority queue Q ordered by dist, repeatedly extracts the vertex u with minimal dist and relaxes every edge (u,v), and runs in O((V+E) log V) with a binary heap, but it fails with negative edges because a settled vertex may later improve.",
+      "key_terms": [
+        "Single-source shortest paths",
+        "Edge weights >= 0",
+        "dist[v]",
+        "Priority queue Q",
+        "Extract u with minimal dist",
+        "Relax edge (u,v)",
+        "dist[v] = min(dist[v], dist[u]+w(u,v))",
+        "Binary heap",
+        "Runtime O((V+E) log V)",
+        "Negative edges",
+        "Settled vertex"
+      ],
+      "quiz": [
+        {
+          "q": "Why does Dijkstra's algorithm fail with negative edges?",
+          "a": "Because a settled vertex may later improve, so the distance found for it can change after it was settled."
+        },
+        {
+          "q": "What is the runtime of Dijkstra's algorithm with a binary heap?",
+          "a": "O((V+E) log V)."
+        }
+      ]
+    },
+    "result": "{\"title\":\"Dijkstra\",\"summary\":\"Dijkstra solves single-source shortest paths when all edge weights are >= 0. It keeps dist[v] estimates in a priority queue Q ordered by dist, repeatedly extracts the vertex u with minimal dist and relaxes every edge (u,v), and runs in O((V+E) log V) with a binary heap, but it fails with negative edges because a settled vertex may later improve.\",\"key_terms\":[\"Single-source shortest paths\",\"Edge weights >= 0\",\"dist[v]\",\"Priority queue Q\",\"Extract u with minimal dist\",\"Relax edge (u,v)\",\"dist[v] = min(dist[v], dist[u]+w(u,v))\",\"Binary heap\",\"Runtime O((V+E) log V)\",\"Negative edges\",\"Settled vertex\"],\"quiz\":[{\"q\":\"Why does Dijkstra's algorithm fail with negative edges?\",\"a\":\"Because a settled vertex may later improve, so the distance found for it can change after it was settled.\"},{\"q\":\"What is the runtime of Dijkstra's algorithm with a binary heap?\",\"a\":\"O((V+E) log V).\"}]}",
+    "stderr": "",
+    "valid": true
+  },
+  {
+    "tag": "text:mergesort-en",
+    "status": 0,
+    "wall_ms": 4597,
+    "api_ms": 4536,
+    "cost": 0.00074741,
+    "turns": 2,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 663,
+    "input_tokens": 2,
+    "output_tokens": 880,
+    "structured": {
+      "title": "Merge Sort",
+      "summary": "Merge Sort divides the array A[1..n] into two halves, sorts both halves recursively, and then combines them by merging the two sorted halves in Theta(n). Its recurrence T(n) = 2T(n/2) + Theta(n) gives a running time of Theta(n log n), at the cost of Theta(n) extra memory, and the algorithm is stable.",
+      "key_terms": [
+        "Merge Sort",
+        "Divide: split array A[1..n] in two halves",
+        "Conquer: sort both halves recursively",
+        "Combine: merge two sorted halves in Theta(n)",
+        "Recurrence T(n) = 2T(n/2) + Theta(n)",
+        "Theta(n log n)",
+        "Theta(n) extra memory",
+        "Stable"
+      ],
+      "quiz": [
+        {
+          "q": "What are the three steps of Merge Sort?",
+          "a": "Divide (split array A[1..n] in two halves), Conquer (sort both halves recursively), and Combine (merge two sorted halves in Theta(n))."
+        },
+        {
+          "q": "What recurrence does Merge Sort have, and what running time does it give?",
+          "a": "T(n) = 2T(n/2) + Theta(n), which gives T(n) = Theta(n log n)."
+        }
+      ]
+    },
+    "result": "{\"title\":\"Merge Sort\",\"summary\":\"Merge Sort divides the array A[1..n] into two halves, sorts both halves recursively, and then combines them by merging the two sorted halves in Theta(n). Its recurrence T(n) = 2T(n/2) + Theta(n) gives a running time of Theta(n log n), at the cost of Theta(n) extra memory, and the algorithm is stable.\",\"key_terms\":[\"Merge Sort\",\"Divide: split array A[1..n] in two halves\",\"Conquer: sort both halves recursively\",\"Combine: merge two sorted halves in Theta(n)\",\"Recurrence T(n) = 2T(n/2) + Theta(n)\",\"Theta(n log n)\",\"Theta(n) extra memory\",\"Stable\"],\"quiz\":[{\"q\":\"What are the three steps of Merge Sort?\",\"a\":\"Divide (split array A[1..n] in two halves), Conquer (sort both halves recursively), and Combine (merge two sorted halves in Theta(n)).\"},{\"q\":\"What recurrence does Merge Sort have, and what running time does it give?\",\"a\":\"T(n) = 2T(n/2) + Theta(n), which gives T(n) = Theta(n log n).\"}]}",
+    "stderr": "",
+    "valid": true
+  },
+  {
+    "tag": "text:hashing-de",
+    "status": 0,
+    "wall_ms": 6460,
+    "api_ms": 7496,
+    "cost": 0.00113364,
+    "turns": 2,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 667,
+    "input_tokens": 2,
+    "output_tokens": 1425,
+    "structured": {
+      "title": "Hashtabellen",
+      "summary": "Ein Schlüssel k wird mit der Hashfunktion h(k) auf einen Index in T[0..m-1] abgebildet, und Kollisionen werden durch Verkettung (Liste pro Slot) oder offene Adressierung behandelt. Bei einfachem uniformem Hashing beträgt die erwartete Suchzeit Θ(1 + α) mit dem Lastfaktor α = n/m, und die Divisionsmethode h(k) = k mod m funktioniert gut, wenn m eine Primzahl ist, die nicht nahe einer 2er-Potenz liegt.",
+      "key_terms": [
+        "Hashtabelle",
+        "Schlüssel k",
+        "Hashfunktion h(k)",
+        "Index T[0..m-1]",
+        "Kollision",
+        "Verkettung (Liste pro Slot)",
+        "offene Adressierung",
+        "Lastfaktor α = n/m",
+        "einfaches uniformes Hashing",
+        "erwartete Suchzeit Θ(1 + α)",
+        "Divisionsmethode h(k) = k mod m",
+        "Primzahl m"
+      ],
+      "quiz": [
+        {
+          "q": "Wie wird der Lastfaktor α berechnet, und welche erwartete Suchzeit gibt der Slide bei einfachem uniformem Hashing an?",
+          "a": "α = n/m. Die erwartete Suchzeit ist Θ(1 + α)."
+        },
+        {
+          "q": "Wie lautet die Divisionsmethode, und welche Bedingung stellt der Slide an m?",
+          "a": "h(k) = k mod m. m sollte eine Primzahl sein und nicht nahe einer 2er-Potenz liegen."
+        }
+      ]
+    },
+    "result": "{\"title\":\"Hashtabellen\",\"summary\":\"Ein Schlüssel k wird mit der Hashfunktion h(k) auf einen Index in T[0..m-1] abgebildet, und Kollisionen werden durch Verkettung (Liste pro Slot) oder offene Adressierung behandelt. Bei einfachem uniformem Hashing beträgt die erwartete Suchzeit Θ(1 + α) mit dem Lastfaktor α = n/m, und die Divisionsmethode h(k) = k mod m funktioniert gut, wenn m eine Primzahl ist, die nicht nahe einer 2er-Potenz liegt.\",\"key_terms\":[\"Hashtabelle\",\"Schlüssel k\",\"Hashfunktion h(k)\",\"Index T[0..m-1]\",\"Kollision\",\"Verkettung (Liste pro Slot)\",\"offene Adressierung\",\"Lastfaktor α = n/m\",\"einfaches uniformes Hashing\",\"erwartete Suchzeit Θ(1 + α)\",\"Divisionsmethode h(k) = k mod m\",\"Primzahl m\"],\"quiz\":[{\"q\":\"Wie wird der Lastfaktor α berechnet, und welche erwartete Suchzeit gibt der Slide bei einfachem uniformem Hashing an?\",\"a\":\"α = n/m. Die erwartete Suchzeit ist Θ(1 + α).\"},{\"q\":\"Wie lautet die Divisionsmethode, und welche Bedingung stellt der Slide an m?\",\"a\":\"h(k) = k mod m. m sollte eine Primzahl sein und nicht nahe einer 2er-Potenz liegen.\"}]}",
+    "stderr": "",
+    "valid": true
+  },
+  {
+    "tag": "text:tcp-en",
+    "status": 0,
+    "wall_ms": 4283,
+    "api_ms": 4236,
+    "cost": 0.0007297800000000001,
+    "turns": 2,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 665,
+    "input_tokens": 2,
+    "output_tokens": 840,
+    "structured": {
+      "title": "TCP congestion control",
+      "summary": "The slide describes how TCP changes its congestion window (cwnd) in slow start and congestion avoidance. It also covers how cwnd and ssthresh are reduced after a triple duplicate ACK (fast recovery) or a timeout (back to slow start).",
+      "key_terms": [
+        "cwnd",
+        "MSS",
+        "slow start",
+        "ssthresh",
+        "congestion avoidance",
+        "RTT",
+        "ACK",
+        "triple duplicate ACK",
+        "fast recovery",
+        "timeout"
+      ],
+      "quiz": [
+        {
+          "q": "How does cwnd grow in congestion avoidance?",
+          "a": "+1 MSS per RTT."
+        },
+        {
+          "q": "What happens to ssthresh and cwnd on a timeout?",
+          "a": "ssthresh = cwnd/2, cwnd = 1 MSS, and TCP goes back to slow start."
+        }
+      ]
+    },
+    "result": "{\"title\":\"TCP congestion control\",\"summary\":\"The slide describes how TCP changes its congestion window (cwnd) in slow start and congestion avoidance. It also covers how cwnd and ssthresh are reduced after a triple duplicate ACK (fast recovery) or a timeout (back to slow start).\",\"key_terms\":[\"cwnd\",\"MSS\",\"slow start\",\"ssthresh\",\"congestion avoidance\",\"RTT\",\"ACK\",\"triple duplicate ACK\",\"fast recovery\",\"timeout\"],\"quiz\":[{\"q\":\"How does cwnd grow in congestion avoidance?\",\"a\":\"+1 MSS per RTT.\"},{\"q\":\"What happens to ssthresh and cwnd on a timeout?\",\"a\":\"ssthresh = cwnd/2, cwnd = 1 MSS, and TCP goes back to slow start.\"}]}",
+    "stderr": "",
+    "valid": true
+  },
+  {
+    "tag": "text:bayes-de",
+    "status": 0,
+    "wall_ms": 5876,
+    "api_ms": 6537,
+    "cost": 0.0009841199999999998,
+    "turns": 2,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 666,
+    "input_tokens": 2,
+    "output_tokens": 1223,
+    "structured": {
+      "title": "Satz von Bayes",
+      "summary": "Der Satz von Bayes beschreibt die Berechnung von P(A|B) als P(B|A) · P(A) / P(B). Die totale Wahrscheinlichkeit P(B) = Summe_i P(B|A_i) · P(A_i) wird im Nenner verwendet, und das Beispiel eines Tests mit Sensitivität 0.99, Spezifität 0.95 und Prävalenz 1% ergibt P(krank | positiv) ≈ 0.167.",
+      "key_terms": [
+        "Satz von Bayes: P(A|B) = P(B|A) P(A) / P(B)",
+        "Totale Wahrscheinlichkeit: P(B) = sum_i P(B|A_i) P(A_i)",
+        "Bedingte Wahrscheinlichkeit P(A|B)",
+        "Sensitivität (im Beispiel 0.99)",
+        "Spezifität (im Beispiel 0.95)",
+        "Prävalenz (im Beispiel 1%)",
+        "Posterior-Wahrscheinlichkeit P(krank | positiv) ≈ 0.167 (Beispielergebnis)"
+      ],
+      "quiz": [
+        {
+          "q": "Wie lautet die Formel des Satzes von Bayes für P(A|B)?",
+          "a": "P(A|B) = P(B|A) P(A) / P(B)"
+        },
+        {
+          "q": "Wie hoch ist im Beispiel P(krank | positiv) bei Sensitivität 0.99, Spezifität 0.95 und Prävalenz 1%?",
+          "a": "ca. 0.167 (aus 0.99*0.01 / (0.99*0.01 + 0.05*0.99))"
+        }
+      ]
+    },
+    "result": "{\"title\":\"Satz von Bayes\",\"summary\":\"Der Satz von Bayes beschreibt die Berechnung von P(A|B) als P(B|A) · P(A) / P(B). Die totale Wahrscheinlichkeit P(B) = Summe_i P(B|A_i) · P(A_i) wird im Nenner verwendet, und das Beispiel eines Tests mit Sensitivität 0.99, Spezifität 0.95 und Prävalenz 1% ergibt P(krank | positiv) ≈ 0.167.\",\"key_terms\":[\"Satz von Bayes: P(A|B) = P(B|A) P(A) / P(B)\",\"Totale Wahrscheinlichkeit: P(B) = sum_i P(B|A_i) P(A_i)\",\"Bedingte Wahrscheinlichkeit P(A|B)\",\"Sensitivität (im Beispiel 0.99)\",\"Spezifität (im Beispiel 0.95)\",\"Prävalenz (im Beispiel 1%)\",\"Posterior-Wahrscheinlichkeit P(krank | positiv) ≈ 0.167 (Beispielergebnis)\"],\"quiz\":[{\"q\":\"Wie lautet die Formel des Satzes von Bayes für P(A|B)?\",\"a\":\"P(A|B) = P(B|A) P(A) / P(B)\"},{\"q\":\"Wie hoch ist im Beispiel P(krank | positiv) bei Sensitivität 0.99, Spezifität 0.95 und Prävalenz 1%?\",\"a\":\"ca. 0.167 (aus 0.99*0.01 / (0.99*0.01 + 0.05*0.99))\"}]}",
+    "stderr": "",
+    "valid": true
+  },
+  {
+    "tag": "image-stream:graph",
+    "status": 0,
+    "wall_ms": 2279,
+    "api_ms": 2378,
+    "cost": 0.0010965,
+    "is_error": false,
+    "structured": {
+      "mermaid": "flowchart LR\n    s -- 4 --> a\n    s -- 2 --> b\n    b -- 1 --> a\n    a -- 5 --> c\n    b -- 8 --> c\n    c -- 3 --> t",
+      "nodes": [
+        "s",
+        "a",
+        "b",
+        "c",
+        "t"
+      ],
+      "confidence": "high"
+    },
+    "result": "{\"mermaid\":\"flowchart LR\\n    s -- 4 --> a\\n    s -- 2 --> b\\n    b -- 1 --> a\\n    a -- 5 --> c\\n    b -- 8 --> c\\n    c -- 3 --> t\",\"nodes\":[\"s\",\"a\",\"b\",\"c\",\"t\"],\"confidence\":\"high\"}",
+    "stderr": ""
+  },
+  {
+    "tag": "image-stream:sheet",
+    "status": 0,
+    "wall_ms": 8229,
+    "api_ms": 8259,
+    "cost": 0.0021525000000000003,
+    "is_error": false,
+    "structured": {
+      "language": "German",
+      "text": "Analysis 2 für Informatikstudien\n10. Übungsblatt\n\n1. Teilen Sie die folgenden Funktionen $f : \\mathbb{C} \\to \\mathbb{C}$ in Real- und Imaginärteil, also\n$$f(z) = f(x+iy) = u(x,y) + i \\cdot v(x,y).$$\n(a) $f(z) = z^3$.\n(b) $f(z) = e^{iz}$.\n(c) $f(z) = \\bar{z}$.\n(d) $f(z) = |z|$.\n(e) $f(z) = \\frac{1}{z}$, $z \\neq 0$.\n(f) $f(z) = \\sin(z)$.\n\n(Erinnerung 1: $\\bar{z}$ ist die zu $z$ konjugiert komplexe Zahl. Erinnerung 2: per Definition ist $\\sin z := \\frac{e^{iz}-e^{-iz}}{2i}$.)\n\n2. Verwenden Sie die Cauchy–Riemannschen Differentialgleichungen, um die Funktionen aus Aufgabe 1 auf Holomorphie zu überprüfen.\n\n3. Berechnen Sie das komplexe Kurvenintegral\n$$\\int_{\\mathcal{C}} 6z^2 - 2iz\\,dz$$\nentlang der geraden Verbindungsstrecke $\\mathcal{C}$ vom Startpunkt $z_0 = 1$ zum Endpunkt $z_1 = 2 - 2i$ auf drei verschiedene Arten:\n\n(a) Indem Sie die Funktion $f(z) = f(x+iy)$ in Realteil $u(x,y)$ und Imaginärteil $v(x,y)$ zerlegen und das Integral mithilfe zweier reeller Kurvenintegrale zweiter Art über die Formel\n$$\\int_{\\mathcal{C}} f(z)\\,dz = \\int_{\\mathcal{C}} (u\\,dx - v\\,dy) + i \\int_{\\mathcal{C}} (v\\,dx + u\\,dy)$$\nberechnen.\n\n(b) Indem Sie den Weg in der komplexen Zahlenebene als $z(t)$ parametrisieren und das Integral direkt über die Definition $\\int_a^b f(z(t)) \\cdot z'(t)\\,dt$ berechnen.\n\n(c) Indem Sie die Stammfunktion $F(z) = \\int f(z)\\,dz$ bestimmen und das Integral als „Stammfunktion am Endpunkt minus Stammfunktion am Anfangspunkt“ berechnen.\n\n4. Gegeben sei die Funktion $u : \\mathbb{R}^2 \\to \\mathbb{R}$ mit\n$$u(x,y) = x^3 - 3xy^2 + 4xy + x.$$\n\n(a) Zeigen Sie, dass $u$ eine harmonische Funktion ist, indem Sie nachweisen, dass sie die Laplace-Gleichung $\\Delta u = 0$ erfüllt.\n\n1"
+    },
+    "result": "{\"language\":\"German\",\"text\":\"Analysis 2 für Informatikstudien\\n10. Übungsblatt\\n\\n1. Teilen Sie die folgenden Funktionen $f : \\\\mathbb{C} \\\\to \\\\mathbb{C}$ in Real- und Imaginärteil, also\\n$$f(z) = f(x+iy) = u(x,y) + i \\\\cdot v(x,y).$$\\n(a) $f(z) = z^3$.\\n(b) $f(z) = e^{iz}$.\\n(c) $f(z) = \\\\bar{z}$.\\n(d) $f(z) = |z|$.\\n(e) $f(z) = \\\\frac{1}{z}$, $z \\\\neq 0$.\\n(f) $f(z) = \\\\sin(z)$.\\n\\n(Erinnerung 1: $\\\\bar{z}$ ist die zu $z$ konjugiert komplexe Zahl. Erinnerung 2: per Definition ist $\\\\sin z := \\\\frac{e^{iz}-e^{-iz}}{2i}$.)\\n\\n2. Verwenden Sie die Cauchy–Riemannschen Differentialgleichungen, um die Funktionen aus Aufgabe 1 auf Holomorphie zu überprüfen.\\n\\n3. Berechnen Sie das komplexe Kurvenintegral\\n$$\\\\int_{\\\\mathcal{C}} 6z^2 - 2iz\\\\,dz$$\\nentlang der geraden Verbindungsstrecke $\\\\mathcal{C}$ vom Startpunkt $z_0 = 1$ zum Endpunkt $z_1 = 2 - 2i$ auf drei verschiedene Arten:\\n\\n(a) Indem Sie die Funktion $f(z) = f(x+iy)$ in Realteil $u(x,y)$ und Imaginärteil $v(x,y)$ zerlegen und das Integral mithilfe zweier reeller Kurvenintegrale zweiter Art über die Formel\\n$$\\\\int_{\\\\mathcal{C}} f(z)\\\\,dz = \\\\int_{\\\\mathcal{C}} (u\\\\,dx - v\\\\,dy) + i \\\\int_{\\\\mathcal{C}} (v\\\\,dx + u\\\\,dy)$$\\nberechnen.\\n\\n(b) Indem Sie den Weg in der komplexen Zahlenebene als $z(t)$ parametrisieren und das Integral direkt über die Definition $\\\\int_a^b f(z(t)) \\\\cdot z'(t)\\\\,dt$ berechnen.\\n\\n(c) Indem Sie die Stammfunktion $F(z) = \\\\int f(z)\\\\,dz$ bestimmen und das Integral als „Stammfunktion am Endpunkt minus Stammfunktion am Anfangspunkt“ berechnen.\\n\\n4. Gegeben sei die Funktion $u : \\\\mathbb{R}^2 \\\\to \\\\mathbb{R}$ mit\\n$$u(x,y) = x^3 - 3xy^2 + 4xy + x.$$\\n\\n(a) Zeigen Sie, dass $u$ eine harmonische Funktion ist, indem Sie nachweisen, dass sie die Laplace-Gleichung $\\\\Delta u = 0$ erfüllt.\\n\\n1\"}",
+    "stderr": ""
+  },
+  {
+    "tag": "image-read:graph",
+    "status": 0,
+    "wall_ms": 3580,
+    "api_ms": 3371,
+    "cost": 0.00415423,
+    "turns": 3,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 18887,
+    "input_tokens": 4,
+    "output_tokens": 390,
+    "structured": {
+      "mermaid": "graph LR\n    s -->|4| a\n    s -->|2| b\n    b -->|1| a\n    a -->|5| c\n    b -->|8| c\n    c -->|3| t",
+      "nodes": [
+        "s",
+        "a",
+        "b",
+        "c",
+        "t"
+      ],
+      "confidence": "high"
+    },
+    "result": "{\"mermaid\":\"graph LR\\n    s -->|4| a\\n    s -->|2| b\\n    b -->|1| a\\n    a -->|5| c\\n    b -->|8| c\\n    c -->|3| t\",\"nodes\":[\"s\",\"a\",\"b\",\"c\",\"t\"],\"confidence\":\"high\"}",
+    "stderr": ""
+  },
+  {
+    "tag": "image-read:sheet",
+    "status": 0,
+    "wall_ms": 11238,
+    "api_ms": 11114,
+    "cost": 0.00541172,
+    "turns": 3,
+    "is_error": false,
+    "subtype": "success",
+    "denials": 0,
+    "cache_create": 19161,
+    "input_tokens": 4,
+    "output_tokens": 2797,
+    "structured": {
+      "language": "German",
+      "text": "# Analysis 2 für Informatikstudien\n10. Übungsblatt\n\n1. Teilen Sie die folgenden Funktionen $f : \\mathbb{C} \\to \\mathbb{C}$ in Real- und Imaginärteil, also\n$$f(z) = f(x+iy) = u(x,y) + i \\cdot v(x,y).$$\n(a) $f(z) = z^3$.\n(b) $f(z) = e^{iz}$.\n(c) $f(z) = \\bar{z}$.\n(d) $f(z) = |z|$.\n(e) $f(z) = \\frac{1}{z}$, $z \\neq 0$.\n(f) $f(z) = \\sin(z)$.\n\n(Erinnerung 1: $\\bar{z}$ ist die zu $z$ konjugiert komplexe Zahl. Erinnerung 2: per Definition ist $\\sin z := \\frac{e^{iz}-e^{-iz}}{2i}$.)\n\n2. Verwenden Sie die Cauchy–Riemannschen Differentialgleichungen, um die Funktionen aus Aufgabe 1 auf Holomorphie zu überprüfen.\n\n3. Berechnen Sie das komplexe Kurvenintegral\n$$\\int_{\\mathcal{C}} 6z^2 - 2iz \\, dz$$\nentlang der geraden Verbindungsstrecke $\\mathcal{C}$ vom Startpunkt $z_0 = 1$ zum Endpunkt $z_1 = 2 - 2i$ auf drei verschiedene Arten:\n\n(a) Indem Sie die Funktion $f(z) = f(x+iy)$ in Realteil $u(x,y)$ und Imaginärteil $v(x,y)$ zerlegen und das Integral mithilfe zweier reeller Kurvenintegrale zweiter Art über die Formel\n$$\\int_{\\mathcal{C}} f(z)\\,dz = \\int_{\\mathcal{C}} (u\\,dx - v\\,dy) + i \\int_{\\mathcal{C}} (v\\,dx + u\\,dy)$$\nberechnen.\n\n(b) Indem Sie den Weg in der komplexen Zahlenebene als $z(t)$ parametrisieren und das Integral direkt über die Definition $\\int_a^b f(z(t)) \\cdot z'(t)\\,dt$ berechnen.\n\n(c) Indem Sie die Stammfunktion $F(z) = \\int f(z)\\,dz$ bestimmen und das Integral als „Stammfunktion am Endpunkt minus Stammfunktion am Anfangspunkt“ berechnen.\n\n4. Gegeben sei die Funktion $u : \\mathbb{R}^2 \\to \\mathbb{R}$ mit\n$$u(x,y) = x^3 - 3xy^2 + 4xy + x.$$\n(a) Zeigen Sie, dass $u$ eine harmonische Funktion ist, indem Sie nachweisen, dass sie die Laplace-Gleichung $\\Delta u = 0$ erfüllt.\n\n1"
+    },
+    "result": "{\"language\":\"German\",\"text\":\"# Analysis 2 für Informatikstudien\\n10. Übungsblatt\\n\\n1. Teilen Sie die folgenden Funktionen $f : \\\\mathbb{C} \\\\to \\\\mathbb{C}$ in Real- und Imaginärteil, also\\n$$f(z) = f(x+iy) = u(x,y) + i \\\\cdot v(x,y).$$\\n(a) $f(z) = z^3$.\\n(b) $f(z) = e^{iz}$.\\n(c) $f(z) = \\\\bar{z}$.\\n(d) $f(z) = |z|$.\\n(e) $f(z) = \\\\frac{1}{z}$, $z \\\\neq 0$.\\n(f) $f(z) = \\\\sin(z)$.\\n\\n(Erinnerung 1: $\\\\bar{z}$ ist die zu $z$ konjugiert komplexe Zahl. Erinnerung 2: per Definition ist $\\\\sin z := \\\\frac{e^{iz}-e^{-iz}}{2i}$.)\\n\\n2. Verwenden Sie die Cauchy–Riemannschen Differentialgleichungen, um die Funktionen aus Aufgabe 1 auf Holomorphie zu überprüfen.\\n\\n3. Berechnen Sie das komplexe Kurvenintegral\\n$$\\\\int_{\\\\mathcal{C}} 6z^2 - 2iz \\\\, dz$$\\nentlang der geraden Verbindungsstrecke $\\\\mathcal{C}$ vom Startpunkt $z_0 = 1$ zum Endpunkt $z_1 = 2 - 2i$ auf drei verschiedene Arten:\\n\\n(a) Indem Sie die Funktion $f(z) = f(x+iy)$ in Realteil $u(x,y)$ und Imaginärteil $v(x,y)$ zerlegen und das Integral mithilfe zweier reeller Kurvenintegrale zweiter Art über die Formel\\n$$\\\\int_{\\\\mathcal{C}} f(z)\\\\,dz = \\\\int_{\\\\mathcal{C}} (u\\\\,dx - v\\\\,dy) + i \\\\int_{\\\\mathcal{C}} (v\\\\,dx + u\\\\,dy)$$\\nberechnen.\\n\\n(b) Indem Sie den Weg in der komplexen Zahlenebene als $z(t)$ parametrisieren und das Integral direkt über die Definition $\\\\int_a^b f(z(t)) \\\\cdot z'(t)\\\\,dt$ berechnen.\\n\\n(c) Indem Sie die Stammfunktion $F(z) = \\\\int f(z)\\\\,dz$ bestimmen und das Integral als „Stammfunktion am Endpunkt minus Stammfunktion am Anfangspunkt“ berechnen.\\n\\n4. Gegeben sei die Funktion $u : \\\\mathbb{R}^2 \\\\to \\\\mathbb{R}$ mit\\n$$u(x,y) = x^3 - 3xy^2 + 4xy + x.$$\\n(a) Zeigen Sie, dass $u$ eine harmonische Funktion ist, indem Sie nachweisen, dass sie die Laplace-Gleichung $\\\\Delta u = 0$ erfüllt.\\n\\n1\"}",
+    "stderr": ""
+  }
+]
