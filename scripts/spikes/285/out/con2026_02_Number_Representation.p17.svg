@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1475 830" width="1475" height="830">
+  <rect x="0" y="0" width="1475" height="830" fill="#FFFFFF"/>
+  <g font-family="Calibri, Carlito, Arial, Helvetica, sans-serif">
+    <!-- Main circle (arc with gap between 0000 and the arrowhead) -->
+    <path d="M 731 211 A 278 266 0 1 1 640.5 225.5" fill="none" stroke="#5B9BD5" stroke-width="1.5"/>
+    <!-- Arrowhead -->
+    <path d="M 628 225 L 641 226 L 630 237" fill="none" stroke="#5B9BD5" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- Divider line -->
+    <line x1="664" y1="150" x2="799" y2="793" stroke="#5B9BD5" stroke-width="1.5"/>
+
+    <!-- Radial tick marks (16 positions, 22.5 degrees apart) -->
+    <g stroke="#5B9BD5" stroke-width="1.5">
+      <line x1="731" y1="240" x2="731" y2="184"/>
+      <line x1="826" y1="258" x2="848" y2="207"/>
+      <line x1="906" y1="310" x2="947" y2="270"/>
+      <line x1="960" y1="386" x2="1014" y2="365"/>
+      <line x1="978" y1="477" x2="1037" y2="477"/>
+      <line x1="960" y1="568" x2="1014" y2="589"/>
+      <line x1="906" y1="644" x2="947" y2="684"/>
+      <line x1="826" y1="696" x2="848" y2="747"/>
+      <line x1="731" y1="714" x2="731" y2="770"/>
+      <line x1="636" y1="696" x2="614" y2="747"/>
+      <line x1="556" y1="644" x2="515" y2="684"/>
+      <line x1="502" y1="568" x2="448" y2="589"/>
+      <line x1="484" y1="477" x2="425" y2="477"/>
+      <line x1="502" y1="386" x2="448" y2="365"/>
+      <line x1="556" y1="310" x2="515" y2="270"/>
+      <line x1="636" y1="258" x2="614" y2="207"/>
+    </g>
+
+    <!-- Binary labels (black) -->
+    <g font-size="30" fill="#000000" text-anchor="middle">
+      <text x="729" y="182">0000</text>
+      <text x="860" y="196">0001</text>
+      <text x="976" y="255">0010</text>
+      <text x="1062" y="345">0011</text>
+      <text x="1085" y="483">0100</text>
+      <text x="1064" y="633">0101</text>
+      <text x="988" y="728">0110</text>
+      <text x="876" y="782">0111</text>
+      <text x="729" y="810">1000</text>
+      <text x="602" y="791">1001</text>
+      <text x="491" y="732">1010</text>
+      <text x="402" y="643">1011</text>
+      <text x="375" y="483">1100</text>
+      <text x="402" y="345">1101</text>
+      <text x="478" y="250">1110</text>
+      <text x="589" y="194">1111</text>
+    </g>
+
+    <!-- Positive values (green) -->
+    <g font-size="28" fill="#008000" text-anchor="middle">
+      <text x="738" y="277">+0</text>
+      <text x="816" y="305">+1</text>
+      <text x="894" y="345">+2</text>
+      <text x="943" y="414">+3</text>
+      <text x="964" y="481">+4</text>
+      <text x="933" y="559">+5</text>
+      <text x="892" y="632">+6</text>
+      <text x="816" y="675">+7</text>
+    </g>
+
+    <!-- Negative values (red) -->
+    <g font-size="28" fill="#FF0000" text-anchor="middle">
+      <text x="645" y="290">-1</text>
+      <text x="574" y="345">-2</text>
+      <text x="532" y="416">-3</text>
+      <text x="512" y="482">-4</text>
+      <text x="532" y="566">-5</text>
+      <text x="583" y="631">-6</text>
+      <text x="659" y="668">-7</text>
+      <text x="736" y="703">-8</text>
+    </g>
+
+    <!-- Big sign symbols -->
+    <g stroke="#008000" stroke-width="7">
+      <line x1="782" y1="452" x2="814" y2="452"/>
+      <line x1="798" y1="436" x2="798" y2="468"/>
+    </g>
+    <rect x="655" y="472" width="29" height="10" fill="#FF0000"/>
+  </g>
+</svg>
