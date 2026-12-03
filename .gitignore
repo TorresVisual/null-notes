@@ -80,3 +80,5 @@ graphify-out/
 
 # Android release signing keystore
 *.jks
+
+/progress.html
