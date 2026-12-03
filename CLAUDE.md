@@ -214,6 +214,10 @@ The plugin in `skills/` documents the CLI, the Markdown dialect, canvases and Ba
 
 Bugs and features are tracked as GitHub Issues on `TorresVisual/null-notes` (and `TorresVisual/null-ide` for IDE-side work) — not in `TODO.md`. Use the `exec:file-issue` skill to turn a rough note into a filed issue. See `docs/agents/issue-tracker.md`.
 
+### Study system roadmap
+
+The study system (courses, AI lecture notes, diagrams, algorithm showcase, mastery, mock exams) is planned in GitHub Issues, milestones `M0`–`M10`; the brief is `docs/briefs/study-system.md`. Architecture and decisions: pinned issue #283. When asked to continue or "what's next" on it, run `python scripts/progress.py` and pick the next open issue (`priority:p0` first) whose `Depends on:` issues are all closed. Change a decision by closing a `type:decision` issue and appending to #283's log. New work found along the way becomes a new issue in the right milestone, never a plan file.
+
 ### Git
 
 Commit straight to `main` as `type(area): summary`. Push only when asked.
