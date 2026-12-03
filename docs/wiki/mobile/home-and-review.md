@@ -35,7 +35,7 @@ When the top card shows the last-edited note, the Continue list leaves that note
 
 The app is used on a phone mostly to review, so review is the first thing Home offers. Review was moved out of the bottom bar and into the More sheet so the tab bar stays four items, and so the "All caught up" state is not a dead end.
 
-Sources: [mobile-jot-and-review-design.md](../../specs/mobile-jot-and-review-design.md) (the Home decision and "My calls"), [spaced-repetition-design.md](../../specs/spaced-repetition-design.md).
+Sources: mobile-jot-and-review-design.md (the Home decision and "My calls"), spaced-repetition-design.md.
 
 ## Tests
 

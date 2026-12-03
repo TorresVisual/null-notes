@@ -36,7 +36,7 @@ Interactive content still works in read mode: task checkboxes write through the 
 
 The rejected alternatives were focus-driven editing (every tap while reading places a caret and raises the keyboard) and tap-to-edit (a scroll misread as a tap starts an accidental edit). The explicit toggle keeps reading safe and costs one check per interactive element. The quick note is named by time rather than by first line so that a note's name never changes under the editor.
 
-Sources: [mobile-jot-and-review-design.md](../../specs/mobile-jot-and-review-design.md), [mobile-jot-and-review.md](../../plans/mobile-jot-and-review.md).
+Sources: mobile-jot-and-review-design.md, mobile-jot-and-review.md.
 
 ## Tests
 

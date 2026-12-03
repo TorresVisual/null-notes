@@ -25,7 +25,7 @@ Surfaces are a fixed mapping from role to tokens. The sidebar and modals use `--
 
 ## Why
 
-The earlier app used ad hoc hex values and emoji or text buttons, so every new surface drifted. Named tokens give one place to retune the palette. Headings use the system sans rather than monospace, because a note app shows hundreds of headings a day and monospace hurts scanning. The design choices and the rejected alternatives are in [visual-design-system-design](../../../docs/specs/visual-design-system-design.md). The build steps are in [visual-design-system](../../../docs/plans/visual-design-system.md).
+The earlier app used ad hoc hex values and emoji or text buttons, so every new surface drifted. Named tokens give one place to retune the palette. Headings use the system sans rather than monospace, because a note app shows hundreds of headings a day and monospace hurts scanning. The design choices and the rejected alternatives are in visual-design-system-design. The build steps are in visual-design-system.
 
 ## Tests
 

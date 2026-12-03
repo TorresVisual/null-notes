@@ -33,7 +33,7 @@ Keyboard: digits 1 to 9 toggle options in the order shown, Space or Enter submit
 
 ## Why
 
-Multiple choice is auto-graded because asking a reviewer to self-assess a question whose answer is on screen trains the reviewer to press Good. Exact-set match is simpler to explain than partial credit and is the behaviour the spec chose. The one-rung ladder reuses the four SM-2 grades rather than adding a new scheduling path. The full reasoning is in [flashcard-question-types-design](../../../docs/specs/flashcard-question-types-design.md); the build plan is [flashcard-question-types](../../../docs/plans/flashcard-question-types.md).
+Multiple choice is auto-graded because asking a reviewer to self-assess a question whose answer is on screen trains the reviewer to press Good. Exact-set match is simpler to explain than partial credit and is the behaviour the spec chose. The one-rung ladder reuses the four SM-2 grades rather than adding a new scheduling path. The full reasoning is in flashcard-question-types-design; the build plan is flashcard-question-types.
 
 ## Tests
 

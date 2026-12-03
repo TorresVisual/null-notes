@@ -31,7 +31,7 @@ Tag review starts a review session over the cards that carry the chosen tags. Th
 
 ## Why
 
-A due-only queue cannot show what is coming or let the user find a card to fix. Keeping the list simple, with the grouping done on the client, matches the task and tag views and keeps the backend to one query. Editing stays in the note so that the file remains the single source. The mobile layout splits the same data into tabs because a phone cannot show the forecast and the list at once. The design is in [flashcard-question-types-design](../../../docs/specs/flashcard-question-types-design.md) (deck view section) and [mobile-jot-and-review-design](../../../docs/specs/mobile-jot-and-review-design.md); the build plans are [flashcard-question-types](../../../docs/plans/flashcard-question-types.md) and [mobile-jot-and-review](../../../docs/plans/mobile-jot-and-review.md).
+A due-only queue cannot show what is coming or let the user find a card to fix. Keeping the list simple, with the grouping done on the client, matches the task and tag views and keeps the backend to one query. Editing stays in the note so that the file remains the single source. The mobile layout splits the same data into tabs because a phone cannot show the forecast and the list at once. The design is in flashcard-question-types-design (deck view section) and mobile-jot-and-review-design; the build plans are flashcard-question-types and mobile-jot-and-review.
 
 ## Tests
 

@@ -10,7 +10,7 @@
 //! also what lets it run on any note at all — blocks only ever exist one page,
 //! one region, at a time.
 //!
-//! Design: `docs/specs/pdf-exercise-splitting-design.md`.
+//! Design: `docs/wiki/pdf-import/exercise-splitting.md`.
 
 use regex::Regex;
 

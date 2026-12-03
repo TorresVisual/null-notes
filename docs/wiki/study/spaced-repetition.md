@@ -40,7 +40,7 @@ The scheduler is SM-2 by default. An opt-in FSRS scheduler can be switched on pe
 
 ## Why
 
-Schedule state lives in the note, not in a sidecar JSON or only in the index. Notes move and rename without key tracking, and the schedule merges as plain text under Git sync. A sidecar would produce conflicts that cannot be resolved. The line-based identity follows the existing task and toggle design. The rejected alternatives were a stored card id (it needs key tracking) and Anki-style sub-cards per cloze span (one card per line matches how every other extractor works). The full reasoning is in [spaced-repetition-design](../../../docs/specs/spaced-repetition-design.md); the build plan is [spaced-repetition](../../../docs/plans/spaced-repetition.md).
+Schedule state lives in the note, not in a sidecar JSON or only in the index. Notes move and rename without key tracking, and the schedule merges as plain text under Git sync. A sidecar would produce conflicts that cannot be resolved. The line-based identity follows the existing task and toggle design. The rejected alternatives were a stored card id (it needs key tracking) and Anki-style sub-cards per cloze span (one card per line matches how every other extractor works). The full reasoning is in spaced-repetition-design; the build plan is spaced-repetition.
 
 ## Tests
 

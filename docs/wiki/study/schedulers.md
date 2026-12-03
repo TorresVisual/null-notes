@@ -26,7 +26,7 @@ FSRS keeps two numbers, stability and difficulty, and writes them into the same 
 
 ## Why
 
-SM-2 is simple, predictable and already shipped, so it stays the default. FSRS is opt-in because its gains depend on a user's own history, and fixed weights are a starting point rather than a tuned model. Keeping the state in the comment and not in a review log means no extra file and no sync conflicts. The change that added it is `d5a601c` (closes #137), and the design it extends is [spaced-repetition-design](../../../docs/specs/spaced-repetition-design.md).
+SM-2 is simple, predictable and already shipped, so it stays the default. FSRS is opt-in because its gains depend on a user's own history, and fixed weights are a starting point rather than a tuned model. Keeping the state in the comment and not in a review log means no extra file and no sync conflicts. The change that added it is `d5a601c` (closes #137), and the design it extends is spaced-repetition-design.
 
 ## Tests
 

@@ -11,7 +11,7 @@ interface CodeRunConfirmStore {
  * confirm dialog (P10-2). In-memory only — nothing here is written to
  * `settings.json`, the note file, or `index.db`, so every fresh session
  * re-asks. This is the feature's whole security model: friction and
- * visibility, not a sandbox. See docs/specs/code-execution-design.md.
+ * visibility, not a sandbox. See docs/wiki/editor/code-blocks.md.
  */
 export const useCodeRunConfirmStore = create<CodeRunConfirmStore>((set, get) => ({
   confirmedNotes: new Set(),

@@ -14,7 +14,7 @@
 //!   posture `assets.rs` takes: rejected as written rather than normalised,
 //!   because normalising invites a gap between what was checked and what runs.
 //!
-//! Design: `docs/specs/code-deep-links-design.md`.
+//! Design: `docs/wiki/editor/code-blocks.md`.
 
 use crate::db::{self, DbPool};
 use crate::models::{CodeLinkStatus, CodeLinkTarget};

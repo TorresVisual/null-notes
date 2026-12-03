@@ -576,7 +576,7 @@ pub struct AppSettings {
     #[serde(default)]
     pub python_command: String,
     /// Compiler for `cpp`/`c++`/`c` code blocks (P10-2). MSVC's `cl.exe`
-    /// isn't probed for — see `docs/specs/code-execution-design.md`.
+    /// isn't probed for — see `docs/wiki/editor/code-blocks.md`.
     #[serde(default)]
     pub cpp_compiler_command: String,
     /// Wall-clock seconds before a running code block is killed

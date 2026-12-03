@@ -186,7 +186,7 @@ pub fn checked_auto_commit(
 /// has no equivalent of desktop's inherited credential helpers/SSH agent
 /// (see `git.rs`'s module doc), so mobile needs this explicit mechanism
 /// instead; wiring a real token in from iOS Keychain is a separate, later
-/// plan (see docs/plans/git-mobile-gix.md's Global Constraints).
+/// plan (see docs/wiki/mobile/git-only-storage.md's Global Constraints).
 #[allow(clippy::result_large_err)] // `protocol::Result`'s Err variant is gix's own type, not ours to shrink
 fn basic_auth_credentials(
     token: String,
@@ -903,7 +903,7 @@ pub fn list_own_github_repos() -> anyhow::Result<Vec<GithubRepo>> {
 // doc comment for why these can't coexist with `git.rs`'s own wrappers in
 // the same compiled binary. `fetch_and_compare`, `push_notes` and
 // `clone_repo` each gain a `token: String` parameter desktop's don't have
-// (Credentials, docs/plans/git-mobile-gix.md's Global Constraints);
+// (Credentials, docs/wiki/mobile/git-only-storage.md's Global Constraints);
 // `init_notes_repo`/`list_github_repos` keep desktop's exact signature even
 // though most of it is unused, so the frontend never has to branch on
 // platform to know what to pass.

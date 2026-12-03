@@ -34,7 +34,7 @@ Two jobs run beside it: a `gitleaks` secret scan over the full history, and `car
 
 ## Why
 
-The gate lives in the release workflow, not in the release script, because the tag is the thing that ships: the script could be run from any commit, so the tagged commit is the one that must be checked. Making `ci.yml` reusable with `workflow_call` keeps one definition of "green" instead of two copies that drift ([release-pipeline-design](../../../docs/specs/release-pipeline-design.md)).
+The gate lives in the release workflow, not in the release script, because the tag is the thing that ships: the script could be run from any commit, so the tagged commit is the one that must be checked. Making `ci.yml` reusable with `workflow_call` keeps one definition of "green" instead of two copies that drift (release-pipeline-design).
 
 ## Tests
 

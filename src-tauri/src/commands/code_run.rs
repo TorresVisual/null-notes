@@ -1,5 +1,5 @@
 //! In-editor code execution (P10-2). No shell, no sandbox — see
-//! `docs/specs/code-execution-design.md` for the security posture this
+//! `docs/wiki/editor/code-blocks.md` for the security posture this
 //! module implements: friction and visibility (never auto-run, per-note
 //! confirmation) instead of containment.
 
@@ -71,7 +71,7 @@ fn emit_output(app: &AppHandle, run_id: &str, stream: &str, bytes: &[u8]) {
 /// shows a "running" panel the moment the click handler fires, before this
 /// command's own promise settles; a rejected promise would leave that panel
 /// stuck with no terminal state to reach; landing here instead. See
-/// docs/plans/code-execution.md Task 11 (the QA pass that found this).
+/// docs/wiki/editor/code-blocks.md (the QA pass that found this).
 fn fail(app: &AppHandle, run_id: &str, message: &str) {
     emit_output(app, run_id, "stderr", message.as_bytes());
     let _ = app.emit(

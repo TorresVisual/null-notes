@@ -7,7 +7,7 @@
  * links — and a wrong link that launches an editor is worse than no link.
  * Same judgement as the PDF pipeline's exercise patterns: prefer a miss.
  *
- * Design: `docs/specs/code-deep-links-design.md`.
+ * Design: `docs/wiki/editor/code-blocks.md`.
  */
 
 export interface CodeLink {

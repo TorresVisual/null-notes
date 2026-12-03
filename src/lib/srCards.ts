@@ -6,7 +6,7 @@
  * be that node's entire text, matching how `extract_cards` treats a card as
  * an entire source line.
  *
- * Design: `docs/specs/spaced-repetition-design.md`.
+ * Design: `docs/wiki/study/spaced-repetition.md`.
  */
 
 export interface SrCardSpan {

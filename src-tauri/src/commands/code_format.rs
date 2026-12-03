@@ -1,5 +1,5 @@
 //! Reformatting a code block with an external tool (#133). Design:
-//! `docs/specs/code-formatter-design.md`.
+//! `docs/wiki/editor/code-blocks.md`.
 //!
 //! The program comes from a fixed table keyed by language — never from the
 //! frontend or the note — and the block's text reaches it on stdin only,

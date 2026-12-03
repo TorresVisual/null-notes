@@ -6,7 +6,7 @@
 //! arbitrary binary can appear in escape sequences), so it's base64-encoded
 //! before crossing the IPC boundary — the same shape `read_ink`/`read_pdf_page`
 //! already use for binary data over Tauri events/commands. Design:
-//! `docs/specs/terminal-pane-design.md`.
+//! `docs/wiki/workspace/terminal.md`.
 
 use super::editor_launch::{is_on_path, tokenize};
 

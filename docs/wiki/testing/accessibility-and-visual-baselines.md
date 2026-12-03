@@ -24,7 +24,7 @@ The spec opens a fixture workspace, then runs axe on three surfaces: the editor,
 
 ## Why
 
-Axe catches what can be checked from the DOM (labels, roles, contrast). A pixel diff catches what it cannot, such as a shifted dialog or a clipped label. The known-violation list lets the check fail on new problems now, while old ones are fixed one at a time. The e2e design this builds on is in [e2e-testing-design.md](../../../docs/specs/e2e-testing-design.md).
+Axe catches what can be checked from the DOM (labels, roles, contrast). A pixel diff catches what it cannot, such as a shifted dialog or a clipped label. The known-violation list lets the check fail on new problems now, while old ones are fixed one at a time. The e2e design this builds on is in e2e-testing-design.md.
 
 ## Tests
 

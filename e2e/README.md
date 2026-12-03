@@ -1,7 +1,7 @@
 # End-to-end tests
 
 Drives the real compiled `null-notes.exe` with WebdriverIO — see
-`docs/specs/e2e-testing-design.md` for why, and
+`docs/wiki/testing/e2e-tests.md` for why, and
 `.claude/skills/e2e-verify/SKILL.md` for how to add a new spec.
 
 ## Running

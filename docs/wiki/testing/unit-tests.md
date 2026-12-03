@@ -30,7 +30,7 @@ Tests use `jsdom`, so they see a DOM but no WebView. Anything that needs real Ta
 
 ## Why
 
-One Vitest config with the setup file in `src/` keeps each test file to its own behaviour. Running the embed bundle in a separate project means a change that breaks the host integration fails here, not later in the Null IDE. The reasoning for choosing Vitest and jsdom is in [tech-stack-design.md](../../../docs/specs/tech-stack-design.md).
+One Vitest config with the setup file in `src/` keeps each test file to its own behaviour. Running the embed bundle in a separate project means a change that breaks the host integration fails here, not later in the Null IDE. The reasoning for choosing Vitest and jsdom is in tech-stack-design.md.
 
 ## Tests
 

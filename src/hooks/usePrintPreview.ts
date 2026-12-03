@@ -50,7 +50,7 @@ const RERENDER_DEBOUNCE_MS = 250
 /**
  * Clones `contentRef.current` and paginates it through Paged.js into
  * whatever element `containerRef` is attached to, re-running whenever a
- * checkbox or the content changes. See docs/specs/better-printing-design.md's
+ * checkbox or the content changes. See docs/wiki/workspace/printing.md's
  * "Real pagination via Paged.js" for why this replaces WebView2's native
  * (all-or-nothing) header/footer.
  *

@@ -34,13 +34,13 @@ The running app listens on a local named pipe. The `nullnotes` CLI and the TUI s
 
 ## Why
 
-- **Named pipe, not an HTTP port.** The per-user name and `reject_remote_clients(true)` keep the pipe local. The token in the user's own app-data directory is the gate. A custom pipe ACL was dropped as unnecessary. The token guards against stale clients and other users, not against malware running as the same user. ([cli-design.md](../../../docs/specs/cli-design.md), Pipe server; Changes found while planning.)
-- **Allowlist, not reflection.** A pipe that can reach `code_run` or `editor_launch` is a new injection path for note-derived input. ([cli-design.md](../../../docs/specs/cli-design.md), Anti-goals.)
-- **No `tauri-plugin-single-instance`.** It forwards every second launch into one process. That would break Explorer's "Open in" launches and each e2e spec's own app. Promotion over the pipe keeps normal multi-instance behaviour. ([cli-design.md](../../../docs/specs/cli-design.md), Changes found while planning.)
-- **Idle quit only for never-shown instances.** A window the user has shown is a session, and quitting it would lose their unsaved work. ([cli-design.md](../../../docs/specs/cli-design.md), Auto-launch.)
-- The step-by-step build is in [cli.md](../../../docs/plans/cli.md), Tasks 3 to 5.
+- **Named pipe, not an HTTP port.** The per-user name and `reject_remote_clients(true)` keep the pipe local. The token in the user's own app-data directory is the gate. A custom pipe ACL was dropped as unnecessary. The token guards against stale clients and other users, not against malware running as the same user. (cli-design.md, Pipe server; Changes found while planning.)
+- **Allowlist, not reflection.** A pipe that can reach `code_run` or `editor_launch` is a new injection path for note-derived input. (cli-design.md, Anti-goals.)
+- **No `tauri-plugin-single-instance`.** It forwards every second launch into one process. That would break Explorer's "Open in" launches and each e2e spec's own app. Promotion over the pipe keeps normal multi-instance behaviour. (cli-design.md, Changes found while planning.)
+- **Idle quit only for never-shown instances.** A window the user has shown is a session, and quitting it would lose their unsaved work. (cli-design.md, Auto-launch.)
+- The step-by-step build is in cli.md, Tasks 3 to 5.
 
 ## Tests
 
 - Unit tests sit in `paths.rs`, `state.rs`, `lifecycle.rs` and `mod.rs` under `src-tauri/src/cli_server/`. `pipe.rs`, `protocol.rs` and `dispatch.rs` have no tests of their own, so the allowlist and framing are covered only through the callers. Run with `cargo test` in `src-tauri/`.
-- The cold-start and search round trip through the real app was specified for e2e in [cli-design.md](../../../docs/specs/cli-design.md). Check the [testing area](../testing/index.md) before relying on it.
+- The cold-start and search round trip through the real app was specified for e2e in cli-design.md. Check the [testing area](../testing/index.md) before relying on it.

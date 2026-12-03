@@ -39,7 +39,7 @@ Safe areas come from `env(safe-area-inset-*)` padding on the top and tab bars, w
 
 The first mobile pass kept the desktop shell with the sidebar turned into a drawer. That kept navigation, safe areas, the keyboard and Back behaving like a squeezed desktop, so the shell was replaced with a tab bar and a full-screen editor. A tab switcher was rejected: it would have added a second list of "open" notes to keep in sync with the buffers and editor-group layout, for a phone workflow that rarely holds more than one note open.
 
-Sources: [mobile-native-shell-design.md](../../specs/mobile-native-shell-design.md), [mobile-native-shell.md](../../plans/mobile-native-shell.md), [mobile-app-shell-reflow.md](../../plans/mobile-app-shell-reflow.md), [mobile-jot-and-review-design.md](../../specs/mobile-jot-and-review-design.md) (the four-tab set).
+Sources: mobile-native-shell-design.md, mobile-native-shell.md, mobile-app-shell-reflow.md, mobile-jot-and-review-design.md (the four-tab set).
 
 ## Tests
 

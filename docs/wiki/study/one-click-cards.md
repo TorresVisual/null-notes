@@ -24,7 +24,7 @@ Each action inserts one line through the editor, with `refuseRewrite` guarding a
 
 ## Why
 
-The study workflow is to handwrite a solution and then turn it into a card, so the action follows that order and works on the most recent block. Reusing the Q&A line keeps every card in one format, so none of the scheduling code needs a special case. The rationale for cards from callouts and the task workflow is in [spaced-repetition-design](../../../docs/specs/spaced-repetition-design.md).
+The study workflow is to handwrite a solution and then turn it into a card, so the action follows that order and works on the most recent block. Reusing the Q&A line keeps every card in one format, so none of the scheduling code needs a special case. The rationale for cards from callouts and the task workflow is in spaced-repetition-design.
 
 ## Tests
 

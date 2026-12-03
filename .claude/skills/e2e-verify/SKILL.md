@@ -165,7 +165,7 @@ look at it or describe what's in it.
   a mismatch tends to fail silently rather than with a clear error.
 - **`@tauri-apps/plugin-dialog`'s `confirm()`/`message()` are not
   reachable at all** — confirmed while verifying P10-2 (see
-  `docs/plans/code-execution.md` Task 11). Unlike `window.confirm`,
+  `docs/wiki/editor/code-blocks.md`). Unlike `window.confirm`,
   these invoke a genuine native OS dialog outside WebView2's own
   JS-dialog hooks, so `browser.getAlertText()`/`acceptAlert()`
   (which only intercept the browser engine's *own* dialogs) reliably

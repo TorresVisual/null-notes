@@ -2,7 +2,7 @@
 
 ## Intent
 
-One wiki that a new contributor (human or agent) can use to learn null-notes and that stays cheap to read. It replaces `docs/plans/` and `docs/specs/`, whose rationale it absorbs.
+One wiki that a new contributor (human or agent) can use to learn null-notes and that stays cheap to read. It replaces the old plans and specs directories, whose rationale it absorbs.
 
 ## Goals
 
@@ -36,7 +36,7 @@ Two-level routing, over a flat folder (index too big to read every lookup) or ge
 ## Done when
 
 1. All pages are written, with specs and plans mined for the "why" first.
-2. `docs/plans/` and `docs/specs/` are deleted; links in the `mobile-parity` and `e2e-verify` skills and in code comments are fixed.
+2. The old plans and specs directories are deleted; links in the `mobile-parity` and `e2e-verify` skills and in code comments are fixed.
 3. `CLAUDE.md` and `AGENTS.md` point agents at `docs/wiki/index.md`.
 4. A check fails when a page links to a file or page that does not exist.
 

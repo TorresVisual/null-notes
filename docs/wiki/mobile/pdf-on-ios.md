@@ -32,7 +32,7 @@ The dylib is fetched in CI from the `bblanchon/pdfium-binaries` iOS releases and
 
 Rendering on iOS was the riskiest unknown, so it was tested with spikes before PDF import was planned in detail. Text extraction was proved first and rendering second. The bundled-binary route was chosen over cross-compiling pdfium because a prebuilt iOS distribution already existed, and binaries stay out of git by the repo's rule.
 
-Sources: [mobile-app-design.md](../../specs/mobile-app-design.md) (Engineering risk, both "Resolved" notes), [mobile-pdfium-ios-spike.md](../../plans/mobile-pdfium-ios-spike.md), [mobile-pdfium-render-spike.md](../../plans/mobile-pdfium-render-spike.md).
+Sources: mobile-app-design.md (Engineering risk, both "Resolved" notes), mobile-pdfium-ios-spike.md, mobile-pdfium-render-spike.md.
 
 ## Tests
 

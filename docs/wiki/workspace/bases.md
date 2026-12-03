@@ -30,7 +30,7 @@ Rust returns one row per note (path, properties, file metadata, tags, links, bac
 
 Browsing by folder, tag or task could not show per-note fields, which is what a table or board is for. This reversed two closed decisions: the frontmatter deferral (Bases is the concrete consumer it asked for) and the "no Dataview-lite" ruling (Bases is a fixed filter and formula vocabulary in its own file, not a language inside note text). One TypeScript evaluator was chosen over a Rust expression engine so there is one set of semantics; the ceiling is tens of thousands of notes, then filter in SQL. Obsidian's syntax was chosen so a vault opens in both apps. Bulk edit, column summaries and per-view undo stacks were left out.
 
-Sources: [bases-design.md](../../specs/bases-design.md), [bases.md](../../plans/bases.md).
+Sources: bases-design.md, bases.md.
 
 ## Tests
 

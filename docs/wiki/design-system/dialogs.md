@@ -28,7 +28,7 @@ Inside the card, rows and lists add only the CSS they need. The chrome is reused
 
 ## Why
 
-Before the shadcn shell, each dialog had its own chrome and drifted apart. Keeping one card style means a palette or shadow change reaches every dialog at once. The Radix dialog supplies the focus trap and Escape behaviour that the older overlays did not have. The original reasoning is in the bridge section of [design-tokens.md](../../../docs/design-tokens.md#the-shadcnui-token-bridge-p10) and in [visual-design-system-design](../../../docs/specs/visual-design-system-design.md).
+Before the shadcn shell, each dialog had its own chrome and drifted apart. Keeping one card style means a palette or shadow change reaches every dialog at once. The Radix dialog supplies the focus trap and Escape behaviour that the older overlays did not have. The original reasoning is in the bridge section of [design-tokens.md](../../../docs/design-tokens.md#the-shadcnui-token-bridge-p10) and in visual-design-system-design.
 
 ## Tests
 

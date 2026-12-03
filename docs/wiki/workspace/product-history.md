@@ -27,7 +27,7 @@ The first plan scaffolded Tauri 2 with a Rust backend for all file and SQLite wo
 
 The reset named the app's identity as Notion's editor on Obsidian's storage model plus CS-coursework features. It admitted that enjoyment and learning are real goals, so they can be budgeted. It also noted the maintainer was building, not using, so daily-use priorities were guesses. That led to the "dogfood slice": a scan ignore list so a code repo can be a workspace, the editor-launch setting, code deep links and the terminal. The product-completion pass then fixed four moments of rough edges (overlay stacking, missing acknowledgments, the home summary, the scaffold removal), rather than adding features. A visible note-history feature was held back until it had its own design pass.
 
-Sources: [foundation.md](../../plans/foundation.md), [tech-stack-design.md](../../specs/tech-stack-design.md), [roadmap-revision-design.md](../../specs/roadmap-revision-design.md), [product-completion-pass-design.md](../../specs/product-completion-pass-design.md), [remove-scaffold-notes.md](../../plans/remove-scaffold-notes.md), [file-architecture.md](../../plans/file-architecture.md) (moved the original brief to `docs/brief.md` and folded a test module inline).
+Sources: foundation.md, tech-stack-design.md, roadmap-revision-design.md, product-completion-pass-design.md, remove-scaffold-notes.md, file-architecture.md (moved the original brief to `docs/brief.md` and folded a test module inline).
 
 ## Tests
 

@@ -1,7 +1,7 @@
 # null-notes — Design Tokens
 
 **Date:** 2026-08-20
-**Scope:** P9.5-2. Extends "Terminal Precision" (shipped P2, `docs/specs/visual-design-system-design.md`) with the categories that spec didn't formalize: a named typography scale, a surface catalogue, and an interactive-state catalogue. Colors and spacing below are unchanged from P2 — restated here so this doc is a complete single reference, not a diff against another file.
+**Scope:** P9.5-2. Extends "Terminal Precision" (shipped P2, `docs/wiki/design-system/tokens.md`) with the categories that spec didn't formalize: a named typography scale, a surface catalogue, and an interactive-state catalogue. Colors and spacing below are unchanged from P2 — restated here so this doc is a complete single reference, not a diff against another file.
 
 All values are CSS custom properties in `src/index.css`'s `:root` block unless noted.
 

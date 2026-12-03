@@ -32,7 +32,7 @@ The app reads and writes the file through the generic note commands, with no can
 
 The point is to see what an agent is thinking, so each pass is a visibly separate, checkable unit. A freeform canvas had been closed as "won't build" because x/y objects have no Markdown form. This reopened it narrowly: a separate file, never embedded in a note, so no `.md` changes. React Flow was chosen over a hand-built view (the same format with far more pan, zoom and edge code) and over Excalidraw (not agent-writable and no pass concept). There is no per-pass "reviewed" flag, auto-layout or live streaming; a pass appears whole.
 
-Sources: [agent-canvas-design.md](../../specs/agent-canvas-design.md), [agent-canvas.md](../../plans/agent-canvas.md).
+Sources: agent-canvas-design.md, agent-canvas.md.
 
 ## Tests
 

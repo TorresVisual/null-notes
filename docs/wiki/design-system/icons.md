@@ -25,7 +25,7 @@ Each component imports the icons it needs from `lucide-react` and places them be
 
 ## Why
 
-Text glyphs rendered at different sizes and weights and made the shell look ad hoc. One icon library gives consistent metrics across the editor, the ink toolbar and the shell. The choice and the per-file plan are in [visual-design-system-design](../../../docs/specs/visual-design-system-design.md#icon-system), and the task breakdown is in [visual-design-system](../../../docs/plans/visual-design-system.md).
+Text glyphs rendered at different sizes and weights and made the shell look ad hoc. One icon library gives consistent metrics across the editor, the ink toolbar and the shell. The choice and the per-file plan are in visual-design-system-design, and the task breakdown is in visual-design-system.
 
 ## Tests
 

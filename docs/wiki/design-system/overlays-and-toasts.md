@@ -29,7 +29,7 @@ Only one modal overlay is open at a time, and Escape always closes it. Actions y
 
 Settings had no Escape handling, and pressing `?` right after stacked the shortcuts overlay on top of it, because nine independent booleans had no shared rule. One value makes exclusivity true by construction instead of something to remember. Import and template creation were the two actions with no acknowledgment at all. Workspace open had no loading signal. The shared Button, Dialog and Input extraction the audit flagged was kept out as separate work.
 
-Sources: [product-completion-pass-design.md](../../specs/product-completion-pass-design.md) (WS1, WS2), [overlay-exclusivity.md](../../plans/overlay-exclusivity.md), [toast-acknowledgment-layer.md](../../plans/toast-acknowledgment-layer.md).
+Sources: product-completion-pass-design.md (WS1, WS2), overlay-exclusivity.md, toast-acknowledgment-layer.md.
 
 ## Tests
 

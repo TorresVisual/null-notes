@@ -26,7 +26,7 @@ The designed browser app is static and client-only. Git would be `isomorphic-git
 
 The web app had been cut with mobile on a one-line "desktop-only" assumption and was reopened without re-scoping, so this was the scoping pass. It keeps the project's stance of no accounts, no server and no sync protocol, so the only server-shaped piece is a relay that cannot read or hold data. Re-running the same SQL on `sql.js` avoids a second index with its own bugs. A reader-only app was rejected in favour of editing parity, and starting a workspace from scratch on the web was left out, as on mobile.
 
-Sources: [web-app-design.md](../../specs/web-app-design.md).
+Sources: web-app-design.md.
 
 ## Tests
 

@@ -287,7 +287,7 @@ const TABLE_MIN_FILL_RATIO: f32 = 0.5;
 // refuses to absorb "für" into the run). Confirmed against
 // Analysis_2_Blatt12.pdf's Heaviside definition, whose two condition rows
 // measure ~43%/50% — see
-// docs/specs/pdf-table-fraction-maths-guards-design.md.
+// docs/wiki/pdf-import/tables.md.
 const TABLE_MATHS_GUARD_RATIO: f32 = 0.4;
 // A first-column cell this long and this maths-covered is an equation, not a
 // row label (labels like "(a)" or "f(x)" are well under 8 printing glyphs).
@@ -1233,7 +1233,7 @@ fn try_table_at(
 
 /// Finds and reconstructs runs of rows whose text aligns into a shared grid
 /// of columns into `Line`s carrying `Inline::TableRow` — see the design
-/// spec (`docs/specs/pdf-table-reconstruction-design.md`) for the full
+/// spec (`docs/wiki/pdf-import/tables.md`) for the full
 /// detection rationale. Runs on the same raw rows `reconstruct_fraction_sums`
 /// consumes, and for the same reason: this needs the raw `CharBox`
 /// x-positions a `Line` no longer carries once `build_line` collapses a row.
@@ -2418,7 +2418,7 @@ const EQUATION_RELATIONS: [&str; 9] = [
 /// own, rather than a fragment that needs a neighboring row to complete it
 /// (a bar-less fraction's numerator, Beispiel 1.5's continued sum, ...).
 /// Two or more `Maths` pieces is the shape a row of independent formulas
-/// takes — see `docs/specs/pdf-table-fraction-maths-guards-design.md` for
+/// takes — see `docs/wiki/pdf-import/tables.md` for
 /// the same shape misread the other way by `try_table_at` — and a relation
 /// operator confirms each piece is a standalone statement, not just an
 /// operator's own multi-piece rendering (a big-operator limit, a delimiter
@@ -2560,7 +2560,7 @@ pub fn group_blocks(lines: &[Line]) -> Vec<Block> {
 /// value of its own, unlike a digit marker's source-preserved `number` — and
 /// nests a letter-marked item under the digit-numbered item it immediately
 /// follows when the source PDF gave it no extra indent to signal that on its
-/// own. See docs/specs/pdf-lettered-list-markers-design.md.
+/// own. See docs/wiki/pdf-import/lists.md.
 fn assign_list_numbers(blocks: &mut [Block]) {
     // depth -> next number to auto-assign at that depth.
     let mut counters: BTreeMap<usize, u32> = BTreeMap::new();
@@ -3488,7 +3488,7 @@ fn render_content(content: &[Inline]) -> String {
 /// list items to the *later* item's depth only when that depth actually
 /// increased keeps the common same-depth case (an equation and follow-up
 /// prose between two ordinary exercises) untouched — see
-/// docs/specs/pdf-intervening-block-indent-design.md.
+/// docs/wiki/pdf-import/lists.md.
 fn intervening_block_indent(blocks: &[Block]) -> Vec<usize> {
     let mut indent = vec![0usize; blocks.len()];
     let mut i = 0;

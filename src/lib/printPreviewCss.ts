@@ -15,7 +15,7 @@ interface PageCssOptions {
 
 /**
  * WebView2's native header/footer bundles page number, title, date and URL
- * behind one on/off switch (see docs/specs/better-printing-design.md).
+ * behind one on/off switch (see docs/wiki/workspace/printing.md).
  * This builds the equivalent CSS Paged Media `@page` rule instead, where
  * each field really is independent.
  */

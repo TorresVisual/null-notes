@@ -30,7 +30,7 @@ In `update.ts`, `checkForUpdate` returns one of four results: `available`, `curr
 
 ## Why
 
-- **Same repo as the source.** The first design ([release-auto-update-design](../../../docs/specs/release-auto-update-design.md)) served updates from a separate public mirror because the source repo was private and GitHub returns 404 for private release assets to anonymous clients. The endpoint now points at this repo, which is public, so the mirror is only kept for older installs. That design's other choices still hold: drafts are invisible, and the check runs once at startup.
+- **Same repo as the source.** The first design (release-auto-update-design) served updates from a separate public mirror because the source repo was private and GitHub returns 404 for private release assets to anonymous clients. The endpoint now points at this repo, which is public, so the mirror is only kept for older installs. That design's other choices still hold: drafts are invisible, and the check runs once at startup.
 - **Startup check, plus a button.** The spec ruled out a manual button; About has one now, so a user can check without restarting.
 - **Silent failure.** A missing network should never show an error on launch; the next launch is the retry.
 - **Own dialog.** It reuses the settings-panel classes so it looks like the rest of the app; see [design system](../design-system/index.md).

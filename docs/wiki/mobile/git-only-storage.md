@@ -13,7 +13,7 @@ A phone workspace is always a Git clone. The app clones an existing desktop work
 - [`git_credentials.rs`](../../../src-tauri/src/commands/git_credentials.rs): the single personal access token, stored in the platform credential store.
 - [`github_auth.rs`](../../../src-tauri/src/commands/github_auth.rs): the device-flow sign-in and the repo list from the GitHub API.
 - [`gitCredentials.ts`](../../../src/lib/gitCredentials.ts): the frontend side of the stored token.
-- [`git-mobile-gix.md`](../../plans/git-mobile-gix.md) and [`git-mobile-push.md`](../../plans/git-mobile-push.md): the plans that built the operations.
+- `git-mobile-gix.md` and `git-mobile-push.md`: the plans that built the operations.
 
 ## How it works
 
@@ -36,10 +36,10 @@ Pull is a fast-forward only. If the remote has diverged, the state is reported a
 
 `git.rs` was built on the desktop CLI so it inherits the user's credential helpers, SSH agent and signing. iOS has none of that, so mobile needs an explicit credential and an in-process Git library. `gix` was chosen because it is pure Rust, with no C library to cross-compile for iOS, which kept one unknown out of the iOS build. Plain-folder access was rejected for phones: the app sandbox does not expose a usable folder, and the Files-app route was judged not worth building until a real workflow needs it.
 
-Sources: [mobile-app-design.md](../../specs/mobile-app-design.md) (Storage & sync, Credentials), [android-parity-shared-mobile-git.md](../../plans/android-parity-shared-mobile-git.md).
+Sources: mobile-app-design.md (Storage & sync, Credentials), android-parity-shared-mobile-git.md.
 
 ## Tests
 
 - `cargo test git_mobile` runs the 36 Rust tests in `git_mobile.rs`. They use real temporary repos built with `gix`, not mocked network calls.
 - `cargo test github_auth` and `cargo test git_credentials` cover the token and device-poll logic.
-- The end-to-end clone, edit and sync round trip was verified against a local `git http-backend` remote. See [sync verification in the plans](../../plans/mobile-editor-sync-verification.md).
+- The end-to-end clone, edit and sync round trip was verified against a local `git http-backend` remote. See sync verification in the plans.

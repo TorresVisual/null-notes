@@ -28,7 +28,7 @@ Proved on Android, so not to re-verify on iOS: the shared cfg routing, clone, ed
 
 iOS CI minutes bill at ten times the rate, so exploratory runs there are expensive. Finishing and verifying the shared work on a free emulator turns the iOS pass into one run against a known list. Work was cut into vertical slices in dependency order, each ending in something verified, so a wrong assumption surfaces in one plan. The least-known piece, credential storage, was spiked before anything depended on it.
 
-Sources: [android-parity-design.md](../../specs/android-parity-design.md), [android-parity-close-out.md](../../plans/android-parity-close-out.md), [android-parity-live-sync.md](../../plans/android-parity-live-sync.md).
+Sources: android-parity-design.md, android-parity-close-out.md, android-parity-live-sync.md.
 
 ## Tests
 

@@ -29,7 +29,7 @@ Struggling is a separate group. A card at streak 0 that has lapsed (an Again on 
 
 ## Why
 
-The due queue only shows a card when its interval has passed, so a card answered correctly once cannot be drilled again the same day. A separate counter was chosen over reusing `reps`, because `reps` also counts Hard answers, which are not clean. Cram reuses the existing grading path, so it adds no new scheduling logic. The full reasoning is in [cram-mode-design](../../../docs/specs/cram-mode-design.md); the build plan is [cram-mode](../../../docs/plans/cram-mode.md).
+The due queue only shows a card when its interval has passed, so a card answered correctly once cannot be drilled again the same day. A separate counter was chosen over reusing `reps`, because `reps` also counts Hard answers, which are not clean. Cram reuses the existing grading path, so it adds no new scheduling logic. The full reasoning is in cram-mode-design; the build plan is cram-mode.
 
 ## Tests
 

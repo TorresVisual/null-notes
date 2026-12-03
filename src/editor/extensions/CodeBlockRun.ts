@@ -14,7 +14,7 @@ import { isMobile, isWeb } from '../../lib/platform'
 
 /**
  * Run button + output panel on every `python`/`cpp`/`c++`/`c` code block
- * (P10-2). No sandbox — see docs/specs/code-execution-design.md. The panel
+ * (P10-2). No sandbox — see docs/wiki/editor/code-blocks.md. The panel
  * itself is a widget decoration and its live output lives entirely in this
  * plugin's own state, the same presentation-only shape as
  * `CodeBlockToolbar`'s fold state and `CodeBlockSearch`'s query state —

@@ -36,7 +36,7 @@ Confirming the dialog inserts one paragraph per region after the source block. I
 
 ## Why
 
-Attaching the box to its own line means the schedule follows the line through edits and reordering, with no second identity scheme and no per-sub-card storage. The alternatives were a sub-card index inside one line, or a box id kept in a sidecar. Both need extra state that must survive merges. Rectangles as fractions keep a box correct at any display size. The full reasoning is in [image-occlusion-design](../../../docs/specs/image-occlusion-design.md).
+Attaching the box to its own line means the schedule follows the line through edits and reordering, with no second identity scheme and no per-sub-card storage. The alternatives were a sub-card index inside one line, or a box id kept in a sidecar. Both need extra state that must survive merges. Rectangles as fractions keep a box correct at any display size. The full reasoning is in image-occlusion-design.
 
 ## Tests
 

@@ -1122,8 +1122,7 @@ fn bulleted_lines_become_list_items_with_the_marker_removed() {
 // Analysis_2_Blatt12.pdf's "Richtig oder Falsch" section: pdfium can only
 // decode this bullet symbol as the control codepoint U+0088, which
 // extract::resolve_fallback_char already (deliberately) collapses to
-// U+FFFD before layout.rs ever sees it — see docs/specs/
-// pdf-lettered-list-markers-design.md.
+// U+FFFD before layout.rs ever sees it — see docs/wiki/pdf-import/lists.md.
 #[test]
 fn an_unresolved_placeholder_glyph_becomes_a_bullet() {
     let mut chars = page(&["Prove the following statements about the set."]);
@@ -2279,7 +2278,7 @@ fn a_baseline_prefix_with_nothing_after_the_fraction_does_not_glue_two_maths_spa
 
 // A \binom vector's large open/close parens land on their own line — their
 // y matches neither content row above/below them (see
-// docs/specs/pdf-table-fraction-maths-guards-design.md for why: TeX draws
+// docs/wiki/pdf-import/tables.md for why: TeX draws
 // a tall delimiter at one shared reference point, not once per row it
 // spans). Once latex::to_latex turns them into plain "(" / ")" (the
 // operator-glyphs fix), their presence is evidence this is a

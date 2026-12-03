@@ -33,7 +33,7 @@ The terminal is cut at the command itself, not just at its entry points. A physi
 
 iOS's App Sandbox does not allow spawning arbitrary child processes, and no Python or C++ toolchain is on the device. Android has the same practical limit for this app. A showing-but-failing control would be worse than none, so the cut is structural and visible only as the absence of the controls. The spec records these as structural, not stylistic, cuts.
 
-Sources: [mobile-app-design.md](../../specs/mobile-app-design.md) (Feature cuts), [mobile-feature-cuts.md](../../plans/mobile-feature-cuts.md), [code-execution-design.md](../../specs/code-execution-design.md).
+Sources: mobile-app-design.md (Feature cuts), mobile-feature-cuts.md, code-execution-design.md.
 
 ## Tests
 

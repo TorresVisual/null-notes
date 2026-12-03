@@ -34,7 +34,7 @@ Home is not an overlay. The main pane already branched on "no active tab", and t
 
 The app used to open to a one-line "select a note" message, with no view of the workspace as a whole. Reusing the empty-pane branch meant no new view-state flag. A fixed section order with no reordering or pinning kept this a read-only capstone over data other features already compute. The summary line exists because five headers with no relation drawn between them did not tell you what mattered. A dedicated Git panel was left out.
 
-Sources: [workspace-dashboard-design.md](../../specs/workspace-dashboard-design.md), [workspace-dashboard.md](../../plans/workspace-dashboard.md), [home-narrative.md](../../plans/home-narrative.md), [product-completion-pass-design.md](../../specs/product-completion-pass-design.md) (WS4). The spec's disabled Study card was replaced when spaced repetition landed.
+Sources: workspace-dashboard-design.md, workspace-dashboard.md, home-narrative.md, product-completion-pass-design.md (WS4). The spec's disabled Study card was replaced when spaced repetition landed.
 
 ## Tests
 

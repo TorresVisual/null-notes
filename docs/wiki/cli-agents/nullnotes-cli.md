@@ -39,10 +39,10 @@ Output is JSON on stdout only. Diagnostics go to stderr. Paths are workspace-rel
 
 ## Why
 
-- **The app is the server.** A standalone binary that read `index.db` directly would need about 100 commands refactored away from `State<DbPool>`, and would add a second `index.db` writer racing the watcher. The user chose the app-as-server route, which accepts a 1–3 s cold start. ([cli-design.md](../../../docs/specs/cli-design.md), Approaches.)
-- **JSON only, no human format.** Agents are the primary consumer. The human surface is the [TUI](cli-tui.md). ([cli-design.md](../../../docs/specs/cli-design.md), Output.)
+- **The app is the server.** A standalone binary that read `index.db` directly would need about 100 commands refactored away from `State<DbPool>`, and would add a second `index.db` writer racing the watcher. The user chose the app-as-server route, which accepts a 1–3 s cold start. (cli-design.md, Approaches.)
+- **JSON only, no human format.** Agents are the primary consumer. The human surface is the [TUI](cli-tui.md). (cli-design.md, Output.)
 - **Distinct exit codes.** An agent must tell "the user is typing in this note" (5) from "the app is unreachable" (4) and "the protocol is out of date" (7). A single failure code would force blind retries.
-- **Sibling crate, not a second `[[bin]]`.** The plan moved the CLI to `src-tauri/cli/`, which has no Tauri or pdfium link. This is the shipped layout. ([cli-design.md](../../../docs/specs/cli-design.md), Changes found while planning; [cli.md](../../../docs/plans/cli.md).)
+- **Sibling crate, not a second `[[bin]]`.** The plan moved the CLI to `src-tauri/cli/`, which has no Tauri or pdfium link. This is the shipped layout. (cli-design.md, Changes found while planning; cli.md.)
 
 ## Tests
 

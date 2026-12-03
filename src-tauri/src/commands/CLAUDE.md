@@ -10,13 +10,13 @@ Anything that resolves must also exist; an unresolvable link renders inert rathe
 
 ## Running code from notes
 
-`code_run.rs` runs a code block's contents (Python, C/C++, Java) as a real subprocess — no shell, no sandbox, reusing `editor_launch.rs`'s `tokenize`/`is_on_path`. Since the P8 terminal already gives the user unsandboxed execution, the mitigation is **friction and visibility, not containment**: never auto-run (not on note open, sync, or PDF import — only an explicit Run click), a per-note-per-session confirmation gate (in-memory Zustand state, never persisted), and streamed output. See `docs/specs/code-execution-design.md` for the full posture and why a global on/off toggle was rejected in favor of per-note confirmation.
+`code_run.rs` runs a code block's contents (Python, C/C++, Java) as a real subprocess — no shell, no sandbox, reusing `editor_launch.rs`'s `tokenize`/`is_on_path`. Since the P8 terminal already gives the user unsandboxed execution, the mitigation is **friction and visibility, not containment**: never auto-run (not on note open, sync, or PDF import — only an explicit Run click), a per-note-per-session confirmation gate (in-memory Zustand state, never persisted), and streamed output. See `docs/wiki/editor/code-blocks.md` for the full posture and why a global on/off toggle was rejected in favor of per-note confirmation.
 
 ## Formatting code blocks
 
 A run that dies on `ModuleNotFoundError` offers "Install X and re-run": `install_python_package` runs `python -m pip install -- <name>` only after its own native confirm, and `pip_install_argv` accepts nothing but a plain identifier, because the name comes from stderr that note code controls.
 
-`code_format.rs` runs `clang-format` (C/C++/Java) or `black` (Python) on a block's text. The program is a fixed table keyed by language — never a frontend or note-supplied string — and the note's text goes in on **stdin only**, never argv. A new language is a new row in `format_argv`, not a configurable command. JSON is formatted in the frontend (`src/lib/codeFormat.ts`). See `docs/specs/code-formatter-design.md`.
+`code_format.rs` runs `clang-format` (C/C++/Java) or `black` (Python) on a block's text. The program is a fixed table keyed by language — never a frontend or note-supplied string — and the note's text goes in on **stdin only**, never argv. A new language is a new row in `format_argv`, not a configurable command. JSON is formatted in the frontend (`src/lib/codeFormat.ts`). See `docs/wiki/editor/code-blocks.md`.
 
 ## The CLI pipe
 

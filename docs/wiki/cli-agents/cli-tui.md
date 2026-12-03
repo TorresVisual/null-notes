@@ -37,14 +37,14 @@ Freshness is by refetch: on entering a view, after each TUI write, and on `Ctrl+
 
 ## Why
 
-- **A subcommand of the existing CLI, not a second binary.** It reuses the client, workspace resolution and exit codes, and it is already on `PATH`. The cost is a larger binary, and agent call latency is unaffected. ([cli-tui-design.md](../../../docs/specs/cli-tui-design.md), Approaches.)
-- **No `$EDITOR` hand-off in v1.** Spawning an editor from a note-derived path needs its own process-spawn review. ([cli-tui-design.md](../../../docs/specs/cli-tui-design.md), Non-goals.)
-- **Not a second renderer of business rules.** The spec's anti-goals forbid a second SM-2 or search ranking, so card grading and search come from the server. ([cli-tui-design.md](../../../docs/specs/cli-tui-design.md), Anti-goals.)
-- **Cards are self-graded for multiple choice.** The wire has no "answer this option" command, so the correct answer is never sent. ([cli-tui-design.md](../../../docs/specs/cli-tui-design.md), Views.)
-- The build order and the manual QA checklist are in [cli-tui.md](../../../docs/plans/cli-tui.md).
+- **A subcommand of the existing CLI, not a second binary.** It reuses the client, workspace resolution and exit codes, and it is already on `PATH`. The cost is a larger binary, and agent call latency is unaffected. (cli-tui-design.md, Approaches.)
+- **No `$EDITOR` hand-off in v1.** Spawning an editor from a note-derived path needs its own process-spawn review. (cli-tui-design.md, Non-goals.)
+- **Not a second renderer of business rules.** The spec's anti-goals forbid a second SM-2 or search ranking, so card grading and search come from the server. (cli-tui-design.md, Anti-goals.)
+- **Cards are self-graded for multiple choice.** The wire has no "answer this option" command, so the correct answer is never sent. (cli-tui-design.md, Views.)
+- The build order and the manual QA checklist are in cli-tui.md.
 
 ## Tests
 
 - Unit tests in `tui/model.rs` (state and `update`), `tui/view.rs` (rendering), `tui/input.rs`, `tui/query.rs`, `tui/markdown.rs`, `tui/tree.rs`, `tui/effects.rs` and `tui/wire.rs`. Entry point test: [tui_entry.rs](../../../src-tauri/cli/tests/tui_entry.rs).
-- No end-to-end test: the GUI e2e harness cannot drive a terminal. The manual checklist in [cli-tui.md](../../../docs/plans/cli-tui.md) covers cold start, grading, toggling, terminal restore and `NO_COLOR`.
+- No end-to-end test: the GUI e2e harness cannot drive a terminal. The manual checklist in cli-tui.md covers cold start, grading, toggling, terminal restore and `NO_COLOR`.
 - Run from `src-tauri/cli/` with `cargo test`.

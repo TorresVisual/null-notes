@@ -14,9 +14,9 @@ screen, no hover, no right-click, no hotkeys, and a back button. Parity means th
 
 Read only what applies; each of these already encodes decisions you must not contradict.
 
-- `docs/specs/mobile-app-design.md` — what mobile is and which features are structurally cut (no process spawn: Run button, git CLI, editor launch).
-- `docs/specs/mobile-jot-and-review-design.md` — the shipped direction: capture fast, review first, read-mode by default with an explicit edit mode.
-- `docs/plans/mobile-app-shell-reflow.md`, `docs/plans/mobile-feature-cuts.md` — shell structure and the cut list.
+- `docs/wiki/mobile/feature-cuts.md` — what mobile is and which features are structurally cut (no process spawn: Run button, git CLI, editor launch).
+- `docs/wiki/mobile/home-and-review.md` — the shipped direction: capture fast, review first, read-mode by default with an explicit edit mode.
+- `docs/wiki/mobile/shell-and-navigation.md`, `docs/wiki/mobile/feature-cuts.md` — shell structure and the cut list.
 - The shell itself: `src/components/MobileShell.tsx`, `MobileTabBar.tsx`, `MobileNotes.tsx`, `MoreSheet.tsx`, and the `.mobile-*` block in `src/index.css` (~L417–650). Tabs are Home / Notes / Search / More; secondary actions live in the More sheet.
 - `isMobile()` in `src/lib/platform.ts` is the branch point. Find the screen's component (grep a visible string from the screenshot) and check how it already branches.
 

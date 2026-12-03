@@ -30,7 +30,7 @@ The note's rendered DOM is cloned and paginated by Paged.js with an `@page` styl
 
 The first version used `window.print()`, which only became a PDF if the user picked the right printer, carried Chromium's header and footer, and had no key binding. Paged.js gives page numbers, a real preview and proper fragmentation. Printing from the dialog itself was dropped because undoing its fixed positioning, centring, `translate` and overlay in `@media print` was patched repeatedly and still misplaced pages (content shifted about 300 px left). A hidden second webview was rejected as disproportionate. Letter size was removed rather than made optional. Print margin and paper pickers and saved preferences were left out.
 
-Sources: [better-printing-design.md](../../specs/better-printing-design.md), [export-pdf-print-mount-design.md](../../specs/export-pdf-print-mount-design.md), [better-printing.md](../../plans/better-printing.md), [print-preview-paged-js.md](../../plans/print-preview-paged-js.md).
+Sources: better-printing-design.md, export-pdf-print-mount-design.md, better-printing.md, print-preview-paged-js.md.
 
 ## Tests
 

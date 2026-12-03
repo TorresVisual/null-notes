@@ -28,7 +28,7 @@ After each save, the note's path goes into a pending set in the workspace store.
 
 Per-save commits would drown history, so commits are coarse and batched. Shelling out to `git` inherits the user's credential helpers, SSH agent, signing and `.gitconfig` for free, where linking `git2` or `gix` would not. Fast-forward-only and back-off-never-repair come from one rule: the app must never touch Git state it did not create. Reusing the existing watcher meant no new reload code.
 
-Sources: [git-automation.md](../../plans/git-automation.md) (its cited spec, the roadmap's Phase 5, no longer exists).
+Sources: git-automation.md (its cited spec, the roadmap's Phase 5, no longer exists).
 
 ## Tests
 

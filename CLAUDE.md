@@ -2,6 +2,8 @@
 
 A WYSIWYG Markdown note-taking app for CS students. Desktop-primary (Tauri + Windows), ink drawing (inline preview, full-screen pan/zoom editor), PDF import pipeline.
 
+**Start at [`docs/wiki/index.md`](docs/wiki/index.md)** — the wiki maps every area (editor, ink, PDF import, storage, study, mobile, …) with the files, invariants and reasons behind them.
+
 ## Stack
 
 - **Shell:** Tauri 2

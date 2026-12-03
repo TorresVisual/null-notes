@@ -32,11 +32,11 @@ Each skill states what the app supports and lists the Obsidian syntax it does no
 
 ## Why
 
-- **A plugin at the repo root, not `.claude/skills/`.** `.claude/skills/` only loads inside this repo, but the agent runs in the user's IDE project. ([agent-skills-design.md](../../../docs/specs/agent-skills-design.md), Approaches.)
-- **Self-contained skills.** The agent works from the skill alone, so the skill must carry the rules. ([agent-skills-design.md](../../../docs/specs/agent-skills-design.md), Goals.)
-- **No Obsidian-parity syntax.** The Markdown skill lists the gaps as "not supported" rather than documenting them as features. ([agent-skills-design.md](../../../docs/specs/agent-skills-design.md), Non-goals.)
-- **Canvas brainstorms are append-only** so a canvas the user is looking at never loses content. The app's three-way merge (`canvasMerge.ts`) handles the external edits. ([agent-skills-design.md](../../../docs/specs/agent-skills-design.md), Decisions; [agent-canvas-design.md](../../../docs/specs/agent-canvas-design.md).)
-- The step plan, including the manual verification gate, is in [agent-skills.md](../../../docs/plans/agent-skills.md).
+- **A plugin at the repo root, not `.claude/skills/`.** `.claude/skills/` only loads inside this repo, but the agent runs in the user's IDE project. (agent-skills-design.md, Approaches.)
+- **Self-contained skills.** The agent works from the skill alone, so the skill must carry the rules. (agent-skills-design.md, Goals.)
+- **No Obsidian-parity syntax.** The Markdown skill lists the gaps as "not supported" rather than documenting them as features. (agent-skills-design.md, Non-goals.)
+- **Canvas brainstorms are append-only** so a canvas the user is looking at never loses content. The app's three-way merge (`canvasMerge.ts`) handles the external edits. (agent-skills-design.md, Decisions; agent-canvas-design.md.)
+- The step plan, including the manual verification gate, is in agent-skills.md.
 
 ## Tests
 

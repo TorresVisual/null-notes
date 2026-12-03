@@ -44,11 +44,11 @@ The maintainer picks a version bump and the targets to build. The app is then bu
 
 ## Why
 
-- **Drafts first, publish last.** The first design published straight from CI and had no review step. Publishing is now automatic once every selected build has passed, so a failure stops the release instead of leaving a half-built one live. The earlier plan for a manual review of the draft was superseded by this behaviour ([release-auto-update-design](../../../docs/specs/release-auto-update-design.md)).
+- **Drafts first, publish last.** The first design published straight from CI and had no review step. Publishing is now automatic once every selected build has passed, so a failure stops the release instead of leaving a half-built one live. The earlier plan for a manual review of the draft was superseded by this behaviour (release-auto-update-design).
 - **Notes from commits.** The release body is the list of commit subjects since the previous tag, so no one writes a changelog by hand. The first design used the tag name as the body.
 - **Retag instead of bump.** A transient failure should not burn a version number. `retag` is refused after publish so a published version never changes.
 - **Target selection in the tag.** The choice is recorded in the annotated tag, so a retag and a manual re-run see the same list without extra inputs.
-- **Scope.** The first design was Windows only. The pipeline now builds Windows, Linux, Android and iOS. See the [specs](../../../docs/specs/release-pipeline-design.md) for the original reasoning.
+- **Scope.** The first design was Windows only. The pipeline now builds Windows, Linux, Android and iOS. See the specs for the original reasoning.
 
 ## Tests
 

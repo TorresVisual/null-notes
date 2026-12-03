@@ -38,7 +38,7 @@ The manual path takes a URL and a personal access token in a form. It stores the
 
 Pasting a personal access token is error-prone on a phone, and a device code is easier to enter. The device flow needs no secret in the app, so it fits a public client. A single stored token is enough for one personal remote, and SSH key setup was judged too heavy for a phone.
 
-Sources: [mobile-app-design.md](../../specs/mobile-app-design.md) (Credentials, Onboarding flow), [mobile-credentials-onboarding.md](../../plans/mobile-credentials-onboarding.md), [android-parity-credentials.md](../../plans/android-parity-credentials.md).
+Sources: mobile-app-design.md (Credentials, Onboarding flow), mobile-credentials-onboarding.md, android-parity-credentials.md.
 
 ## Tests
 

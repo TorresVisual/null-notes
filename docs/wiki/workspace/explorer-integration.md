@@ -29,7 +29,7 @@ The DLL implements `IExplorerCommand` and, when invoked, launches `null-notes.ex
 
 The original plan was a plain registry verb, which was simple but landed in the demoted menu, defeating the point. The package-identity route is more machinery, but it is the only way to the top-level menu. Paid public signing was left out on purpose, so this works for the author and for informed testers first.
 
-Sources: [issue-25-explorer-shell-integration.md](../../plans/issue-25-explorer-shell-integration.md).
+Sources: issue-25-explorer-shell-integration.md.
 
 ## Tests
 

@@ -13,7 +13,7 @@ The phone builds are the same Tauri app with two extra targets. The iOS project 
 - [`tauri.ios.conf.json`](../../../src-tauri/tauri.ios.conf.json): iOS-only bundle resources.
 - [`release-ios.yml`](../../../.github/workflows/release-ios.yml), [`release-android.yml`](../../../.github/workflows/release-android.yml): the release workflows for each platform.
 - [`altstore-source.yml`](../../../.github/workflows/altstore-source.yml): publishes the AltStore source.
-- [`mobile-ios-scaffold.md`](../../plans/mobile-ios-scaffold.md), [`mobile-android-scaffold.md`](../../plans/mobile-android-scaffold.md): how each project was first brought up.
+- `mobile-ios-scaffold.md`, `mobile-android-scaffold.md`: how each project was first brought up.
 
 ## How it works
 
@@ -32,10 +32,10 @@ For a phone install, `tauri ios build` produces a device build. AltStore on Wind
 
 Sideloading through AltStore avoids paying for an Apple Developer Program account to test the app on a real phone. The repo's CI minutes on macOS runners cost ten times the Linux rate, so iOS CI was kept small and Android is run locally.
 
-Sources: [mobile-altstore-sideload.md](../../plans/mobile-altstore-sideload.md), [mobile-app-design.md](../../specs/mobile-app-design.md) (Out of scope, Android).
+Sources: mobile-altstore-sideload.md, mobile-app-design.md (Out of scope, Android).
 
 ## Tests
 
-- Android: run the emulator procedure in [android-parity-shell-verification.md](../../plans/android-parity-shell-verification.md) Task 1.
-- iOS: a build on a phone through AltStore, then the checks in [mobile-editor-sync-verification.md](../../plans/mobile-editor-sync-verification.md).
+- Android: run the emulator procedure in android-parity-shell-verification.md Task 1.
+- iOS: a build on a phone through AltStore, then the checks in mobile-editor-sync-verification.md.
 - `npm run check:extension` is not a mobile check, but it builds the editor for the IDE extension and is run before any editor change.

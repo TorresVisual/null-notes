@@ -54,7 +54,7 @@ pub fn bind_pdfium() -> Result<pdfium_render::prelude::Pdfium> {
             _ => {
                 // iOS bundles `bundle.resources` entries into a fixed `assets/`
                 // subdirectory next to the executable, not the executable's own
-                // directory (confirmed empirically: docs/plans/mobile-pdfium-ios-spike.md
+                // directory (confirmed empirically: docs/wiki/mobile/pdf-on-ios.md
                 // Task 1) — desktop's lookup order below is unaffected.
                 #[cfg(target_os = "ios")]
                 if let Some(dir) = &exe_dir_candidate {

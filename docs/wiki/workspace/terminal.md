@@ -30,7 +30,7 @@ When the program edits the open note, that is an ordinary external write. The ex
 
 The ask was "a terminal where I can run `claude` against the open file", which is a terminal feature and not an AI feature, so there is no AI code or key handling. A per-command shell-out fails interactive programs, line editing and TUIs. Launching the OS terminal fails "without leaving the app". Multiple tabs and respawn on workspace switch were left out.
 
-Sources: [terminal-pane-design.md](../../specs/terminal-pane-design.md), [terminal-pane.md](../../plans/terminal-pane.md).
+Sources: terminal-pane-design.md, terminal-pane.md.
 
 ## Tests
 

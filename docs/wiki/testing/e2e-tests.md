@@ -28,7 +28,7 @@ Every spec shares one fixture folder at a fixed path. A spec deletes the files i
 
 ## Why
 
-The app is a native WebView2 window, which Playwright's Electron driver cannot attach to. `tauri-driver` with WebdriverIO drives the real `.exe` through the standard WebDriver protocol. The `--workspace` argument was added for this purpose and is also a real command-line entry point. The full reasoning, and the rejected alternatives, are in [e2e-testing-design.md](../../../docs/specs/e2e-testing-design.md) and the build log in [e2e-testing.md](../../../docs/plans/e2e-testing.md).
+The app is a native WebView2 window, which Playwright's Electron driver cannot attach to. `tauri-driver` with WebdriverIO drives the real `.exe` through the standard WebDriver protocol. The `--workspace` argument was added for this purpose and is also a real command-line entry point. The full reasoning, and the rejected alternatives, are in e2e-testing-design.md and the build log in e2e-testing.md.
 
 ## Tests
 

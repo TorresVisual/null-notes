@@ -31,7 +31,7 @@ Opening another workspace saves the outgoing session first, then resets per-work
 
 A flat list stopped scaling past a handful of notes. Folders are filesystem state with no shared machinery with tags, so they shipped first and alone. The inline "Filter by title" box was removed because `Ctrl+K` already does everything it did plus content search, and two inconsistent search boxes confused. Note rename through a context menu stayed out, because the title comes from the heading by design.
 
-Sources: [folder-navigation-design.md](../../specs/folder-navigation-design.md), [navigation-organization-design.md](../../specs/navigation-organization-design.md), [folder-navigation.md](../../plans/folder-navigation.md), [navigation-organization.md](../../plans/navigation-organization.md).
+Sources: folder-navigation-design.md, navigation-organization-design.md, folder-navigation.md, navigation-organization.md.
 
 ## Tests
 

@@ -123,7 +123,7 @@ fn build_print_settings(
             .cast::<ICoreWebView2Environment6>()?
             .CreatePrintSettings()?;
         // Paged.js renders its own running headers/footers now (see
-        // docs/specs/better-printing-design.md) — WebView2's native,
+        // docs/wiki/workspace/printing.md) — WebView2's native,
         // all-or-nothing bundle stays off unconditionally.
         settings.SetShouldPrintHeaderAndFooter(false)?;
         // Fixed A4 size with zero WebView2-side margin so a Paged.js
