@@ -123,10 +123,13 @@ import feature.
 # Frontend
 npm run dev                  # Vite dev server (frontend only)
 npm run build                # production frontend build
+npm run build:web            # browser build with the Tauri shims
+npm run build:embed          # the embeddable editor (src/embed/)
 npm run typecheck            # tsc --noEmit
 npm run lint                 # eslint
 npm test                     # vitest run
 npm run test:coverage        # vitest with coverage report
+npm run check:extension      # builds the Null IDE extension against this editor (slow, needs network)
 
 # Backend (from src-tauri/)
 cargo build                  # build the Tauri backend
@@ -204,10 +207,11 @@ src/              React frontend
   store/          Global state (Zustand)
   lib/            Pure utilities (no React)
   web/            Browser shims for @tauri-apps/* (dev:web)
+  embed/          The editor without the app shell, for a host page (Null IDE)
 
 skills/           Agent skills plugin
 e2e/              End-to-end specs (WebdriverIO)
-docs/             Roadmap, CLI contract, install and release notes
+docs/             Wiki source, CLI contract, install and release notes
 ```
 
 ## `nullnotes` CLI
@@ -244,6 +248,9 @@ Use one of the `marketplace add` lines, not both. To try the skills without inst
 
 ## Documentation
 
+- [`docs/wiki/`](docs/wiki/index.md) — one page per area (editor, ink, PDF import,
+  storage, study, mobile, …), also mirrored to the
+  [GitHub wiki](https://github.com/TorresVisual/null-notes/wiki)
 - [`CLAUDE.md`](CLAUDE.md) — architecture, save-path invariants, and coding
   conventions
 - [`PRODUCT.md`](PRODUCT.md) — product purpose, positioning, and brand
