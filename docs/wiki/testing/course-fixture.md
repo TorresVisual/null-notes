@@ -6,7 +6,7 @@ A sample course workspace for the study-system tests: one course folder, two lec
 
 ## Where
 
-- [course-workspace/](../../../src-tauri/tests/fixtures/course-workspace/): the workspace root. It holds `Logic and Computability/` with `.course.json`, `01 Propositional Logic.md` (`lecture: 1`), `02 Equivalence Checking.md` (`lecture: 2`) and `Introduction.md` (not a lecture).
+- [course-workspace/](../../../src-tauri/tests/fixtures/course-workspace/Logic%20and%20Computability/.course.json): the workspace root. It holds `Logic and Computability/` with `.course.json`, `01 Propositional Logic.md` (`lecture: 1`), `02 Equivalence Checking.md` (`lecture: 2`) and `Introduction.md` (not a lecture).
 - [course_fixture.rs](../../../src-tauri/tests/course_fixture.rs): copies it to a temp dir, scans and reindexes, and expects one course with lectures 1 and 2.
 - [courseFixture.test.ts](../../../src/lib/courseFixture.test.ts): reads it from Vitest and checks the marker and lecture numbers.
 
