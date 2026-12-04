@@ -2,6 +2,8 @@
 //! code takes an [`Ai`], never a concrete provider, and an `Ai` can only be
 //! built for a course that has opted in.
 
+pub mod claude;
+
 use crate::course::Course;
 use serde_json::Value;
 use std::future::Future;
