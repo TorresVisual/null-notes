@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -45,8 +45,12 @@ export const api = {
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),
     attachMaterial: (workspace: string, notePath: string, file: string) =>
       invoke<string>('attach_material', { workspace, notePath, file }),
-    approveDraft: (workspace: string, path: string) =>
-      invoke<void>('approve_draft', { workspace, path }),
+    approveDraft: (workspace: string, path: string, slidesPath: string | null, overrides: string[]) =>
+      invoke<void>('approve_draft', { workspace, path, slidesPath, overrides }),
+    draftFlags: (workspace: string, path: string, slidesPath: string) =>
+      invoke<DraftFlag[]>('draft_flags', { workspace, path, slidesPath }),
+    judgeDraft: (workspace: string, path: string, slidesPath: string) =>
+      invoke<DraftFlag[]>('judge_draft', { workspace, path, slidesPath }),
     draftVersions: (workspace: string, path: string) =>
       invoke<string[]>('draft_versions', { workspace, path }),
     recordDraftVersion: (workspace: string, path: string, text: string) =>

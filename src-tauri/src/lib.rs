@@ -280,6 +280,8 @@ pub fn run() {
             commands::course::list_courses,
             commands::course::approve_draft,
             commands::course::draft_versions,
+            commands::course::draft_flags,
+            commands::course::judge_draft,
             commands::course::record_draft_version,
             commands::course::attach_material,
             commands::notes::create_canvas,

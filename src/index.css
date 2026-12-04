@@ -6628,6 +6628,10 @@ input[type='checkbox']:focus-visible {
 .draft-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
 .draft-reference, .draft-text { min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-sunken); }
 .draft-text { background: var(--bg-raised); }
+.draft-flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.draft-flag { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.draft-flag-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.draft-flag.is-overridden { color: var(--text-tertiary); }
 .draft-footer { display: flex; align-items: center; justify-content: space-between; }
 .draft-footer .course-counts { padding: 0; }
 .trash-action:disabled { opacity: 0.5; cursor: default; }

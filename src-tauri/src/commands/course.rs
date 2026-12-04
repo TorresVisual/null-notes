@@ -78,9 +78,66 @@ pub async fn create_lecture(
 }
 
 #[tauri::command]
-pub async fn approve_draft(workspace: String, path: String) -> Result<(), String> {
+pub async fn approve_draft(
+    workspace: String,
+    path: String,
+    slides_path: Option<String>,
+    overrides: Vec<String>,
+) -> Result<(), String> {
     require_within_workspace(&workspace, &path)?;
-    crate::ai::draft::approve(Path::new(&path))
+    if let Some(slides) = &slides_path {
+        require_within_workspace(&workspace, slides)?;
+    }
+    crate::ai::flags::approve(
+        Path::new(&path),
+        slides_path.as_deref().map(Path::new),
+        &overrides,
+    )
+    .await
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn draft_flags(
+    workspace: String,
+    path: String,
+    slides_path: String,
+) -> Result<Vec<crate::ai::flags::Flag>, String> {
+    require_within_workspace(&workspace, &path)?;
+    require_within_workspace(&workspace, &slides_path)?;
+    let slides = tokio::fs::read_to_string(&slides_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let draft = tokio::fs::read_to_string(&path)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(crate::ai::flags::deterministic(&slides, &draft))
+}
+
+/// The model layer, run on request: it needs the note's course to have AI on.
+#[tauri::command]
+pub async fn judge_draft(
+    workspace: String,
+    path: String,
+    slides_path: String,
+) -> Result<Vec<crate::ai::flags::Flag>, String> {
+    require_within_workspace(&workspace, &path)?;
+    require_within_workspace(&workspace, &slides_path)?;
+    let mut course = None;
+    for dir in Path::new(&path).ancestors().skip(1) {
+        if let Ok(text) = tokio::fs::read_to_string(dir.join(course::MARKER)).await {
+            course = Some(course::parse_marker(dir, &text));
+            break;
+        }
+    }
+    let course = course.ok_or("this note is not in a course")?;
+    let slides = tokio::fs::read_to_string(&slides_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let draft = tokio::fs::read_to_string(&path)
+        .await
+        .map_err(|e| e.to_string())?;
+    crate::ai::flags::judge(&course, &slides, &draft)
         .await
         .map_err(|e| e.to_string())
 }

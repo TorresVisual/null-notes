@@ -5,6 +5,7 @@
 pub mod claude;
 pub mod draft;
 pub mod fidelity;
+pub mod flags;
 pub mod judge;
 pub mod lecture;
 pub mod pack;

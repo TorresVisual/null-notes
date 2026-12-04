@@ -4,6 +4,7 @@ import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { anchorText, propertyOf, rejectSection, splitDraft } from '../lib/draftSections'
 import type { DraftSection } from '../lib/draftSections'
+import type { DraftFlag } from '../types'
 import { resolveWikiLink } from '../lib/wikiLinkResolve'
 import { useNote } from '../hooks/useNote'
 import { useNotesStore } from '../store/notes'
@@ -27,6 +28,10 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [slides, setSlides] = useState<string | null>(null)
   const [approved, setApproved] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [checkFlags, setCheckFlags] = useState<DraftFlag[]>([])
+  const [judgeFlags, setJudgeFlags] = useState<DraftFlag[]>([])
+  const [overridden, setOverridden] = useState<string[]>([])
+  const [judging, setJudging] = useState(false)
 
   const slidesPath = (() => {
     const name = propertyOf(note.content, 'slides')
@@ -47,8 +52,63 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     api.notes.open(workspace, slidesPath).then(setSlides, (err) => setError(failure('open the slides', err)))
   }, [workspace, slidesPath])
 
+  useEffect(() => {
+    if (!workspace || !slidesPath || note.isLoading) return
+    let live = true
+    note
+      .flush()
+      .then(() => api.course.draftFlags(workspace, path, slidesPath))
+      .then((found) => live && setCheckFlags(found), (err) => setError(failure('check the draft against its slides', err)))
+    return () => {
+      live = false
+    }
+  }, [workspace, path, slidesPath, note.content, note.isLoading])
+
   const { sections } = splitDraft(note.content)
-  const allApproved = sections.every((s) => approved.includes(s.id))
+  const flags = [...checkFlags, ...judgeFlags]
+  const open = flags.filter((f) => !overridden.includes(f.key))
+  const allApproved = sections.every((s) => approved.includes(s.id)) && open.length === 0
+  const unplaced = flags.filter((f) => !sections.some((s) => s.ids.includes(f.anchor)))
+
+  function override(flag: DraftFlag) {
+    setOverridden((now) => (now.includes(flag.key) ? now.filter((k) => k !== flag.key) : [...now, flag.key]))
+  }
+
+  async function runJudge() {
+    if (!workspace || !slidesPath) return
+    setJudging(true)
+    try {
+      await note.flush()
+      setJudgeFlags(await api.course.judgeDraft(workspace, path, slidesPath))
+    } catch (err) {
+      setError(failure('run the AI check', err))
+    } finally {
+      setJudging(false)
+    }
+  }
+
+  function flagList(list: DraftFlag[]) {
+    if (list.length === 0) return null
+    return (
+      <ul className="draft-flags">
+        {list.map((flag) => {
+          const done = overridden.includes(flag.key)
+          return (
+            <li key={flag.key} className={done ? 'draft-flag is-overridden' : 'draft-flag'}>
+              <span className="draft-flag-text">
+                {flag.layer === 'judge' ? 'AI' : 'Check'} · {flag.anchor} · {flag.kind}
+                {flag.severity ? ` (${flag.severity})` : ''}
+                {flag.text ? `: ${flag.text}` : ''}
+              </span>
+              <button className="trash-action" aria-pressed={done} onClick={() => override(flag)}>
+                {done ? 'Overridden' : 'Override'}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
 
   function approve(section: DraftSection) {
     const id = section.id
@@ -72,7 +132,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     if (!workspace) return
     try {
       await note.flush()
-      await api.course.approveDraft(workspace, path)
+      await api.course.approveDraft(workspace, path, slidesPath ?? null, overridden.filter((k) => flags.some((f) => f.key === k)))
       onClose()
     } catch (err) {
       setError(failure('approve the note', err))
@@ -118,6 +178,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           {sections.length === 0 && !note.isLoading && (
             <p className="template-empty-hint">This draft has no slide-anchored sections to review.</p>
           )}
+          {unplaced.length > 0 && (
+            <section className="draft-section" aria-label="Flags without a section">
+              {flagList(unplaced)}
+            </section>
+          )}
           {sections.map((section) => {
             const id = section.id
             const done = approved.includes(id)
@@ -133,6 +198,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                     Reject
                   </button>
                 </div>
+                {flagList(flags.filter((f) => section.ids.includes(f.anchor)))}
                 <div className="draft-columns">
                   <div className="draft-reference">
                     {source ? <EmbedBody key={source} markdown={source} path={path} /> : <p className="template-empty-hint">{emptyReference}</p>}
@@ -148,7 +214,13 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
         <div className="settings-panel-footer draft-footer">
           <span className="course-counts">
             {approved.length} of {sections.length} sections approved
+            {open.length > 0 && ` · ${open.length} flag${open.length === 1 ? '' : 's'} to resolve`}
           </span>
+          {slidesPath && (
+            <button className="trash-action" disabled={judging} onClick={() => void runJudge()}>
+              {judging ? 'Checking…' : 'Run AI check'}
+            </button>
+          )}
           <button className="trash-action" disabled={!allApproved} onClick={() => void approveNote()}>
             Approve note
           </button>

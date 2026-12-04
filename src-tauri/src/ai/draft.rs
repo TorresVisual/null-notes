@@ -79,14 +79,20 @@ pub async fn version_texts(note: &Path) -> anyhow::Result<Vec<String>> {
 }
 
 /// Turns a draft into approved text. Only a note marked `draft` can be approved.
-pub async fn approve(note: &Path) -> anyhow::Result<()> {
+/// `overrides` are the fidelity flags the reviewer accepted; they stay in the
+/// note as `fidelity_overrides`.
+pub async fn approve(note: &Path, overrides: &[String]) -> anyhow::Result<()> {
     let current = tokio::fs::read_to_string(note).await?;
     anyhow::ensure!(
         status_of(&current).as_deref() == Some("draft"),
         "only a draft can be approved"
     );
-    let approved =
+    let mut approved =
         set_property(&current, "status", &"approved".into()).map_err(anyhow::Error::msg)?;
+    if !overrides.is_empty() {
+        approved = set_property(&approved, "fidelity_overrides", &overrides.into())
+            .map_err(anyhow::Error::msg)?;
+    }
     write_atomic(note, &approved).await
 }
 
@@ -132,7 +138,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let note = tmp.path().join("Halting.md");
         submit(&note, GEN1).await.unwrap();
-        approve(&note).await.unwrap();
+        approve(&note, &[]).await.unwrap();
         let approved = read(&note).await;
         assert_eq!(status_of(&approved).as_deref(), Some("approved"));
         assert_eq!(submit(&note, GEN2).await.unwrap(), Outcome::Kept);
@@ -191,7 +197,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let note = tmp.path().join("Mine.md");
         tokio::fs::write(&note, "my words\n").await.unwrap();
-        assert!(approve(&note).await.is_err());
+        assert!(approve(&note, &[]).await.is_err());
     }
 
     #[tokio::test]

@@ -9,7 +9,7 @@ import { api } from '../lib/tauri'
 vi.mock('../lib/tauri', () => ({
   api: {
     notes: { open: vi.fn() },
-    course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn() },
+    course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn(), draftFlags: vi.fn(), judgeDraft: vi.fn() },
   },
 }))
 
@@ -37,6 +37,7 @@ beforeEach(() => {
   vi.mocked(api.course.draftVersions).mockResolvedValue([EARLIER, DRAFT])
   vi.mocked(api.course.recordDraftVersion).mockResolvedValue(undefined)
   vi.mocked(api.course.approveDraft).mockResolvedValue(undefined)
+  vi.mocked(api.course.draftFlags).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -76,7 +77,7 @@ describe('DraftReview', () => {
 
     await user.click(approveNote)
     await waitFor(() => expect(onClose).toHaveBeenCalled())
-    expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md')
+    expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md', '/ws/L3.md', [])
   })
 
   it('rejecting restores the previous section and keeps the rejected text in history', async () => {
@@ -98,5 +99,50 @@ describe('DraftReview', () => {
     await userEvent.setup().click(within(section('Section s2')).getByRole('button', { name: 'Reject' }))
     await waitFor(() => expect(note.save).toHaveBeenCalled())
     expect(api.course.recordDraftVersion).not.toHaveBeenCalled()
+  })
+
+  describe('fidelity flags', () => {
+    const check = { key: 'check:s2:number:42', layer: 'check', anchor: 's2', kind: 'number', severity: null, text: '42' } as const
+    const judge = { key: 'judge:s1:invention:x', layer: 'judge', anchor: 's1', kind: 'invention', severity: 'high', text: 'claims x' } as const
+
+    async function approveAllSections(user: ReturnType<typeof userEvent.setup>) {
+      for (const name of ['Section s1', 'Section s2']) {
+        await user.click(within(section(name)).getByRole('button', { name: 'Approve' }))
+      }
+    }
+
+    it('shows a flag inside its section and blocks Approve note until it is overridden', async () => {
+      vi.mocked(api.course.draftFlags).mockResolvedValue([check])
+      const user = userEvent.setup()
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await within(section('Section s2')).findByText(/Check · s2 · number: 42/)
+      await approveAllSections(user)
+      const approveNote = screen.getByRole('button', { name: 'Approve note' })
+      expect(approveNote).toBeDisabled()
+
+      await user.click(within(section('Section s2')).getByRole('button', { name: 'Override' }))
+      expect(approveNote).toBeEnabled()
+      await user.click(approveNote)
+      await waitFor(() =>
+        expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md', '/ws/L3.md', [check.key]),
+      )
+    })
+
+    it('adds the AI check flags on request and gates on them too', async () => {
+      vi.mocked(api.course.judgeDraft).mockResolvedValue([judge])
+      const user = userEvent.setup()
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await user.click(await screen.findByRole('button', { name: 'Run AI check' }))
+      await within(section('Section s1')).findByText(/AI · s1 · invention \(high\): claims x/)
+      await approveAllSections(user)
+      expect(screen.getByRole('button', { name: 'Approve note' })).toBeDisabled()
+    })
+
+    it('reports why the AI check could not run', async () => {
+      vi.mocked(api.course.judgeDraft).mockRejectedValue('AI is off for this course.')
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await userEvent.setup().click(await screen.findByRole('button', { name: 'Run AI check' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('AI is off for this course.')
+    })
   })
 })

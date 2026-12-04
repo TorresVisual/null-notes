@@ -152,6 +152,15 @@ export interface NoteHistoryEntry {
   path: string
 }
 
+export interface DraftFlag {
+  key: string
+  layer: 'check' | 'judge'
+  anchor: string
+  kind: string
+  severity: string | null
+  text: string
+}
+
 export interface CourseOverview {
   path: string
   name: string
