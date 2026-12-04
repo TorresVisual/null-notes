@@ -283,6 +283,7 @@ pub fn run() {
             commands::course::draft_flags,
             commands::course::judge_draft,
             commands::course::record_draft_version,
+            commands::course::save_eval_candidate,
             commands::course::attach_material,
             commands::notes::create_canvas,
             commands::notes::rename_canvas,

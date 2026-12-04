@@ -346,3 +346,28 @@ mod tests {
             .is_err());
     }
 }
+
+/// Keeps a reviewed section and the slides it cites as a candidate golden case
+/// for the note-generation eval, in the app data dir (it stays on this machine).
+#[tauri::command]
+pub async fn save_eval_candidate(
+    app: tauri::AppHandle,
+    workspace: String,
+    slides_path: String,
+    section: String,
+) -> Result<String, String> {
+    use tauri::Manager;
+    require_within_workspace(&workspace, &slides_path)?;
+    let slides = tokio::fs::read_to_string(&slides_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("eval-candidates");
+    let name = chrono::Utc::now().format("%Y%m%d-%H%M%S").to_string();
+    crate::ai::eval::save_candidate(&dir, &name, &slides, &section)
+        .map(|p| p.to_string_lossy().into_owned())
+        .map_err(|e| e.to_string())
+}

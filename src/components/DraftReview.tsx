@@ -32,6 +32,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [judgeFlags, setJudgeFlags] = useState<DraftFlag[]>([])
   const [overridden, setOverridden] = useState<string[]>([])
   const [judging, setJudging] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
 
   const slidesPath = (() => {
     const name = propertyOf(note.content, 'slides')
@@ -128,6 +129,15 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     }
   }
 
+  async function saveCase(section: DraftSection) {
+    if (!workspace || !slidesPath) return
+    try {
+      setSaved(await api.course.saveEvalCandidate(workspace, slidesPath, section.text))
+    } catch (err) {
+      setError(failure('save the test case', err))
+    }
+  }
+
   async function approveNote() {
     if (!workspace) return
     try {
@@ -174,6 +184,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           )}
         </div>
         <div className="settings-panel-body draft-list">
+          {saved && <p className="template-empty-hint" role="status">Saved a candidate test case to {saved}</p>}
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
           {sections.length === 0 && !note.isLoading && (
             <p className="template-empty-hint">This draft has no slide-anchored sections to review.</p>
@@ -197,6 +208,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                   <button className="trash-action danger" onClick={() => void reject(section)}>
                     Reject
                   </button>
+                  {slidesPath && (
+                    <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
+                      Save as test case
+                    </button>
+                  )}
                 </div>
                 {flagList(flags.filter((f) => section.ids.includes(f.anchor)))}
                 <div className="draft-columns">

@@ -9,7 +9,7 @@ import { api } from '../lib/tauri'
 vi.mock('../lib/tauri', () => ({
   api: {
     notes: { open: vi.fn() },
-    course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn(), draftFlags: vi.fn(), judgeDraft: vi.fn() },
+    course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn(), draftFlags: vi.fn(), judgeDraft: vi.fn(), saveEvalCandidate: vi.fn() },
   },
 }))
 
@@ -54,6 +54,15 @@ describe('DraftReview', () => {
     const s2 = within(section('Section s2'))
     expect(s2.getByText('Proof slide')).toBeInTheDocument()
     expect(s2.getByText(/Proof draft\./)).toBeInTheDocument()
+  })
+
+  it('saves a section as a candidate test case', async () => {
+    vi.mocked(api.course.saveEvalCandidate).mockResolvedValue('/data/eval-candidates/c1')
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await screen.findByText('Intro slide')
+    await userEvent.click(within(section('Section s2')).getByRole('button', { name: 'Save as test case' }))
+    expect(api.course.saveEvalCandidate).toHaveBeenCalledWith('/ws', '/ws/L3.md', expect.stringContaining('Proof draft.'))
+    expect(await screen.findByText(/\/data\/eval-candidates\/c1/)).toBeInTheDocument()
   })
 
   it('compares with the previous version on its own tab', async () => {

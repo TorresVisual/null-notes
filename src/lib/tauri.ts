@@ -55,6 +55,8 @@ export const api = {
       invoke<string[]>('draft_versions', { workspace, path }),
     recordDraftVersion: (workspace: string, path: string, text: string) =>
       invoke<void>('record_draft_version', { workspace, path, text }),
+    saveEvalCandidate: (workspace: string, slidesPath: string, section: string) =>
+      invoke<string>('save_eval_candidate', { workspace, slidesPath, section }),
   },
   canvas: {
     create: (workspace: string, folder: string, name: string) =>

@@ -4,6 +4,7 @@
 
 pub mod claude;
 pub mod draft;
+pub mod eval;
 pub mod fidelity;
 pub mod flags;
 pub mod judge;
