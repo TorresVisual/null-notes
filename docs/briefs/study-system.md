@@ -297,7 +297,7 @@ Avoid introducing unnecessary complexity during initial development.
 - No separate study application.
 - No mandatory cloud database.
 - No fully autonomous AI learning agent.
-- No complicated gamification system.
+- No gamification that rewards completion over understanding (lightweight game mechanics driven by mastery evidence are wanted, see the engagement layer issue).
 - No flashcard-first learning approach.
 - No opaque AI-generated mastery scores.
 - No automatic replacement of user-approved content.
