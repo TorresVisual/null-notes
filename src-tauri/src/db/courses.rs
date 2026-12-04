@@ -17,12 +17,13 @@ pub struct CourseOverview {
     pub path: String,
     pub name: String,
     pub language: String,
+    pub code_language: String,
     pub lectures: Vec<LectureEntry>,
 }
 
 pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOverview>> {
-    let courses: Vec<(String, String, String)> = sqlx::query_as(
-        "SELECT path, name, language FROM courses WHERE workspace = ? ORDER BY name, path",
+    let courses: Vec<(String, String, String, String)> = sqlx::query_as(
+        "SELECT path, name, language, code_language FROM courses WHERE workspace = ? ORDER BY name, path",
     )
     .bind(workspace)
     .fetch_all(pool)
@@ -38,7 +39,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
     .await?;
     Ok(courses
         .into_iter()
-        .map(|(path, name, language)| CourseOverview {
+        .map(|(path, name, language, code_language)| CourseOverview {
             lectures: lectures
                 .iter()
                 .filter(|l| l.0 == path)
@@ -51,6 +52,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
             path,
             name,
             language,
+            code_language,
         })
         .collect())
 }
@@ -65,15 +67,18 @@ async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<Stri
 
 pub async fn upsert_course(pool: &SqlitePool, workspace: &str, course: &Course) -> Result<()> {
     sqlx::query(
-        "INSERT INTO courses (path, workspace, name, language, ai) VALUES (?, ?, ?, ?, ?)
+        "INSERT INTO courses (path, workspace, name, language, code_language, ai)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(path) DO UPDATE
          SET workspace = excluded.workspace, name = excluded.name,
-             language = excluded.language, ai = excluded.ai",
+             language = excluded.language, code_language = excluded.code_language,
+             ai = excluded.ai",
     )
     .bind(&course.path)
     .bind(workspace)
     .bind(&course.name)
     .bind(&course.language)
+    .bind(&course.code_language)
     .bind(course.ai)
     .execute(pool)
     .await?;
@@ -135,16 +140,19 @@ pub async fn reindex(pool: &SqlitePool, workspace: &str, root: &Path) -> Result<
         path,
         name,
         language,
+        code_language,
         ai,
     } in &courses
     {
         sqlx::query(
-            "INSERT INTO courses (path, workspace, name, language, ai) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO courses (path, workspace, name, language, code_language, ai)
+             VALUES (?, ?, ?, ?, ?, ?)",
         )
         .bind(path)
         .bind(workspace)
         .bind(name)
         .bind(language)
+        .bind(code_language)
         .bind(ai)
         .execute(&mut *tx)
         .await?;

@@ -156,6 +156,7 @@ export interface CourseOverview {
   path: string
   name: string
   language: string
+  codeLanguage: string
   lectures: { path: string; title: string; number: number }[]
 }
 

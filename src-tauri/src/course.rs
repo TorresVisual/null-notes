@@ -9,6 +9,7 @@ pub struct Course {
     pub path: String,
     pub name: String,
     pub language: String,
+    pub code_language: String,
     pub ai: bool,
 }
 
@@ -26,6 +27,11 @@ pub fn parse_marker(dir: &Path, text: &str) -> Course {
         path: dir.to_string_lossy().into_owned(),
         name,
         language: value["language"].as_str().unwrap_or("en").to_string(),
+        code_language: value["codeLanguage"]
+            .as_str()
+            .filter(|l| !l.is_empty())
+            .unwrap_or("pseudocode")
+            .to_string(),
         ai: value["ai"].as_bool().unwrap_or(false),
     }
 }
@@ -84,8 +90,9 @@ mod tests {
     fn marker_fields_are_read() {
         let c = parse_marker(
             Path::new("/ws/Logic and Computability"),
-            r#"{"v":1,"name":"Logic","language":"de","ai":true}"#,
+            r#"{"v":1,"name":"Logic","language":"de","codeLanguage":"python","ai":true}"#,
         );
+        assert_eq!(c.code_language, "python");
         assert_eq!(
             (c.name.as_str(), c.language.as_str(), c.ai),
             ("Logic", "de", true)
@@ -98,6 +105,7 @@ mod tests {
             let c = parse_marker(Path::new("/ws/Logic and Computability"), text);
             assert_eq!(c.name, "Logic and Computability");
             assert_eq!((c.language.as_str(), c.ai), ("en", false));
+            assert_eq!(c.code_language, "pseudocode");
         }
     }
 

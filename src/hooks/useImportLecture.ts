@@ -3,6 +3,8 @@ import { api } from '../lib/tauri'
 import { encodeSrc } from '../editor/extensions/NoteImage'
 import { pagesToMarkdown, substituteImagePlaceholders } from '../components/ImportButton'
 import { usePdfImport } from '../pdf/usePdfImport'
+import { tagFences } from '../lib/courseCode'
+import { useNotesStore } from '../store/notes'
 import { showToast } from '../store/toast'
 import { useWorkspaceStore } from '../store/workspace'
 import { refreshTree } from './useWorkspace'
@@ -35,7 +37,9 @@ export function useImportLecture() {
             ),
           )
         : pagesToMarkdown(await importPages(picked.path, note.path))
-      const content = `${head}\n${body}\n`
+      const codeLanguage =
+        useNotesStore.getState().courses.find((c) => c.path === course)?.codeLanguage ?? 'pseudocode'
+      const content = tagFences(`${head}\n${body}\n`, codeLanguage)
       await api.notes.save(workspace, note.path, content)
       await api.notes.reindex(note.path, workspace, content)
       await api.pdf.storeSource(workspace, note.path, picked.path)

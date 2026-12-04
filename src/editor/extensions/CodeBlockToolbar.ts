@@ -9,6 +9,8 @@ import { FORMATTABLE_LANGUAGES, formatCode } from '../../lib/codeFormat'
 import { EMBEDDED } from '../../lib/embedded'
 import { isMobile, isWeb } from '../../lib/platform'
 import { useSettingsStore } from '../../store/settings'
+import { useNotesStore } from '../../store/notes'
+import { courseCodeLanguage, toggledCodeLanguage } from '../../lib/courseCode'
 
 /**
  * P11-1 read-only affordances: a line-number gutter and a copy button on
@@ -153,7 +155,7 @@ function codeBlockDecorations(node: ProseMirrorNode, pos: number, folded: Set<nu
   return decorations
 }
 
-function blockActions(pos: number, wrap: boolean, formattable: boolean): HTMLElement {
+function blockActions(pos: number, wrap: boolean, formattable: boolean, courseLanguage: string | null, current: string | null): HTMLElement {
   const container = document.createElement('div')
   container.className = 'code-block-actions'
   container.contentEditable = 'false'
@@ -164,6 +166,7 @@ function blockActions(pos: number, wrap: boolean, formattable: boolean): HTMLEle
   container.innerHTML = `
     <button type="button" class="code-block-copy" data-action="copy" title="Copy code">Copy</button>
     <button type="button" class="code-block-wrap-toggle${wrap ? ' active' : ''}" data-action="wrap" aria-pressed="${wrap}" title="${wrap ? 'Disable word wrap' : 'Enable word wrap'}">Wrap</button>
+    ${courseLanguage ? `<button type="button" class="code-block-language-toggle${current === 'pseudocode' ? ' active' : ''}" data-action="language" aria-pressed="${current === 'pseudocode'}" title="Switch between pseudocode and ${courseLanguage}">Pseudo</button>` : ''}
     ${formattable ? '<button type="button" class="code-block-format" data-action="format" title="Format code">Format</button>' : ''}
   `
 
@@ -177,7 +180,7 @@ function canFormat(node: ProseMirrorNode): boolean {
   return !EMBEDDED || language === 'json'
 }
 
-function decorate(state: EditorState, folded: Set<number>): DecorationSet {
+function decorate(state: EditorState, folded: Set<number>, courseLanguage: string | null): DecorationSet {
   const decorations: Decoration[] = []
 
   state.doc.descendants((node, pos) => {
@@ -186,7 +189,7 @@ function decorate(state: EditorState, folded: Set<number>): DecorationSet {
     const formattable = canFormat(node)
     decorations.push(
       ...codeBlockDecorations(node, pos, folded),
-      Decoration.widget(pos + 1, () => blockActions(pos, node.attrs['wrap'] === true, formattable), {
+      Decoration.widget(pos + 1, () => blockActions(pos, node.attrs['wrap'] === true, formattable, courseLanguage, (node.attrs['language'] as string | null) ?? null), {
         side: -1,
         ignoreSelection: true,
       }),
@@ -236,6 +239,11 @@ export const CodeBlockToolbar = Extension.create({
   name: 'codeBlockToolbar',
 
   addProseMirrorPlugins() {
+    const editor = this.editor
+    const courseLanguage = () => {
+      const language = courseCodeLanguage(useNotesStore.getState().courses, editor.storage.noteContext.notePath)
+      return language && language !== 'pseudocode' ? language : null
+    }
     return [
       new Plugin({
         key: codeBlockToolbarKey,
@@ -268,7 +276,7 @@ export const CodeBlockToolbar = Extension.create({
               return
             }
 
-            const button = target?.closest?.('.code-block-copy, .code-block-wrap-toggle, .code-block-format')
+            const button = target?.closest?.('.code-block-copy, .code-block-wrap-toggle, .code-block-format, .code-block-language-toggle')
             if (!(button instanceof HTMLElement)) return
 
             const container = button.closest('.code-block-actions')
@@ -289,6 +297,14 @@ export const CodeBlockToolbar = Extension.create({
               return
             }
 
+            if (button.dataset['action'] === 'language') {
+              const target = courseLanguage()
+              if (!target) return
+              const current = (node.attrs['language'] as string | null) ?? null
+              view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, language: toggledCodeLanguage(current, target) }))
+              return
+            }
+
             view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, wrap: !node.attrs['wrap'] }))
           }
           view.dom.addEventListener('click', onClick)
@@ -300,7 +316,7 @@ export const CodeBlockToolbar = Extension.create({
         props: {
           decorations(state) {
             const folded = codeBlockToolbarKey.getState(state) ?? new Set<number>()
-            return decorate(state, folded)
+            return decorate(state, folded, courseLanguage())
           },
         },
       }),

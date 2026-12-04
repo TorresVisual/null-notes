@@ -172,6 +172,11 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<()> {
     )
     .execute(pool)
     .await?;
+    add_column_if_missing(
+        pool,
+        "ALTER TABLE courses ADD COLUMN code_language TEXT NOT NULL DEFAULT 'pseudocode'",
+    )
+    .await?;
     sqlx::query(
         "CREATE TABLE IF NOT EXISTS lectures (
             note_path   TEXT PRIMARY KEY,

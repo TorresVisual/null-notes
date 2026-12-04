@@ -50,6 +50,7 @@ beforeEach(() => {
         path: courseFolder.path,
         name: 'Logic 101',
         language: 'en',
+        codeLanguage: 'pseudocode',
         lectures: [{ path: lectureNote.path, title: 'Propositional Logic', number: 3 }],
       },
     ],

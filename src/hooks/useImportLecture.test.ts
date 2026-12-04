@@ -4,6 +4,7 @@ import { useImportLecture } from './useImportLecture'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
 import { showToast } from '../store/toast'
+import { useNotesStore } from '../store/notes'
 
 vi.mock('../lib/tauri', () => ({
   api: {
@@ -42,6 +43,18 @@ describe('useImportLecture', () => {
     )
     expect(api.pdf.importMarkdown).toHaveBeenCalledWith('/tmp/Slides 3.pdf', true)
     expect(api.pdf.storeSource).toHaveBeenCalledWith('/ws', '/ws/C/Slides 3.md', '/tmp/Slides 3.pdf')
+  })
+
+  it('tags bare code fences with the course code language', async () => {
+    useNotesStore.setState({
+      courses: [{ path: '/ws/C', name: 'C', language: 'en', codeLanguage: 'python', lectures: [] }],
+    })
+    vi.mocked(api.pdf.importMarkdown).mockResolvedValue({ markdown: '```\nx = 1\n```', images: [] })
+    const { result } = renderHook(() => useImportLecture())
+    await result.current('/ws/C')
+    expect(api.notes.save).toHaveBeenCalledWith(
+      '/ws', '/ws/C/Slides 3.md', expect.stringContaining('```python\nx = 1\n```'),
+    )
   })
 
   it('tells the user when the import fails', async () => {

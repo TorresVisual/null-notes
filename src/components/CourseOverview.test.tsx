@@ -13,6 +13,7 @@ const course = {
   path: '/ws/Logic',
   name: 'Logic',
   language: 'de',
+  codeLanguage: 'pseudocode',
   lectures: [
     { path: '/ws/Logic/Basics.md', title: 'Basics', number: 1 },
     { path: '/ws/Logic/Equivalence.md', title: 'Equivalence', number: 3 },

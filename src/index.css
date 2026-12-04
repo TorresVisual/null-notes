@@ -3179,7 +3179,7 @@ code {
   display: flex;
   gap: 6px;
 }
-.code-block-copy, .code-block-wrap-toggle, .code-block-format {
+.code-block-copy, .code-block-wrap-toggle, .code-block-format, .code-block-language-toggle {
   min-height: 24px;
   padding: 2px 8px;
   background: var(--bg-raised);
@@ -3190,7 +3190,7 @@ code {
   font-family: var(--font-mono);
   cursor: pointer;
 }
-.code-block-copy:hover, .code-block-wrap-toggle:hover, .code-block-format:hover { color: var(--accent); border-color: var(--accent); }
+.code-block-copy:hover, .code-block-wrap-toggle:hover, .code-block-format:hover, .code-block-language-toggle:hover { color: var(--accent); border-color: var(--accent); }
 
 /* P11-3 in-block search — floats over the top of the block on `Ctrl+F`,
    since it's transient/on-demand rather than always visible like the
@@ -3480,7 +3480,7 @@ li .fold-toggle { left: -2.4em; }
 .focus-mode-dim { opacity: 0.35; transition: opacity 0.15s ease; }
 .code-block-copy.copied, .code-block-format.copied { color: var(--accent); border-color: var(--accent); }
 .code-block-format.failed { color: var(--danger); border-color: var(--danger); }
-.code-block-wrap-toggle.active { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+.code-block-wrap-toggle.active, .code-block-language-toggle.active { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
 
 /* lowlight / highlight.js token colours — "Material Ocean" (P11-4's default
    `codeTheme`), independent of UI accent. Deliberately unscoped: it's the

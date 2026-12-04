@@ -25,6 +25,7 @@ CLI: `nullnotes course create <PARENT> <NAME> [--language <CODE>]` and `nullnote
 ## Invariants and gotchas
 
 - A folder with a marker is a course even when the marker is blank or broken.
+- Code in slides is pseudocode unless the marker's optional `codeLanguage` says otherwise (default `pseudocode`; `language` is the prose language). Import tags bare fences with it (`tagFences` in [courseCode.ts](../../../src/lib/courseCode.ts)); a `Pseudo` button on each code block in a course note flips it between `pseudocode` and `codeLanguage`. Pseudocode is in neither the run nor the format list, so no code tool touches it.
 - Lecture status is the `lecture` property only; nothing is inferred from file names or position.
 - `index.db` holds nothing about courses that files do not: deleting it loses nothing.
 - The pending-draft and outdated counts in the overview are placeholders (0) until the generation work lands.
