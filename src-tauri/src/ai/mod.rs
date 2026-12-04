@@ -4,6 +4,7 @@
 
 pub mod claude;
 pub mod draft;
+pub mod lecture;
 pub mod pack;
 
 use crate::course::Course;
