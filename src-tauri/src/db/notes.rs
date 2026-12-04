@@ -117,6 +117,10 @@ pub async fn remove_notes_under(pool: &SqlitePool, prefix: &str) -> Result<()> {
         .bind(&like_pattern)
         .execute(pool)
         .await?;
+    sqlx::query("DELETE FROM lectures WHERE note_path LIKE ? ESCAPE '\\'")
+        .bind(&like_pattern)
+        .execute(pool)
+        .await?;
     sqlx::query("DELETE FROM note_code_links WHERE source_path LIKE ? ESCAPE '\\'")
         .bind(&like_pattern)
         .execute(pool)

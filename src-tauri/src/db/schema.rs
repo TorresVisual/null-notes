@@ -159,6 +159,29 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<()> {
     .execute(pool)
     .await?;
 
+    // Courses and lectures (ADR 0002). Both are derived from `.course.json`
+    // markers and the `lecture` property, so deleting index.db loses nothing.
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS courses (
+            path      TEXT PRIMARY KEY,
+            workspace TEXT NOT NULL,
+            name      TEXT NOT NULL,
+            language  TEXT NOT NULL,
+            ai        INTEGER NOT NULL
+        )",
+    )
+    .execute(pool)
+    .await?;
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS lectures (
+            note_path   TEXT PRIMARY KEY,
+            course_path TEXT NOT NULL,
+            number      INTEGER NOT NULL
+        )",
+    )
+    .execute(pool)
+    .await?;
+
     // Code deep link drift detection (issue #52). `line` records the line
     // number written in the link, and `fingerprint` records the trimmed
     // live content of that line at index time.

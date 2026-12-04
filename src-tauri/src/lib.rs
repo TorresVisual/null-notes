@@ -4,6 +4,7 @@
 #[cfg(windows)]
 pub mod cli_server;
 pub mod commands;
+pub mod course;
 pub mod db;
 pub mod exercises;
 pub mod fsrs;

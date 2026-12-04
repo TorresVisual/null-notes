@@ -1,0 +1,242 @@
+use crate::course::{self, Course};
+use crate::properties::Properties;
+use anyhow::Result;
+use sqlx::SqlitePool;
+use std::collections::HashSet;
+use std::path::Path;
+
+async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<String>> {
+    let rows: Vec<(String,)> = sqlx::query_as("SELECT path FROM courses WHERE workspace = ?")
+        .bind(workspace)
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.into_iter().map(|r| r.0).collect())
+}
+
+pub async fn set_lecture(
+    pool: &SqlitePool,
+    workspace: &str,
+    note_path: &str,
+    props: &Properties,
+) -> Result<()> {
+    let courses = course_paths(pool, workspace).await?;
+    match course::lecture_of(note_path, &courses, props) {
+        Some((course_path, number)) => {
+            sqlx::query(
+                "INSERT INTO lectures (note_path, course_path, number) VALUES (?, ?, ?)
+                 ON CONFLICT(note_path) DO UPDATE
+                 SET course_path = excluded.course_path, number = excluded.number",
+            )
+            .bind(note_path)
+            .bind(course_path)
+            .bind(number)
+            .execute(pool)
+            .await?;
+        }
+        None => remove_lecture(pool, note_path).await?,
+    }
+    Ok(())
+}
+
+pub async fn remove_lecture(pool: &SqlitePool, note_path: &str) -> Result<()> {
+    sqlx::query("DELETE FROM lectures WHERE note_path = ?")
+        .bind(note_path)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// Rebuilds both tables for a workspace from the marker files and the stored
+/// note properties. Run by the scan, never by `save_note`.
+pub async fn reindex(pool: &SqlitePool, workspace: &str, root: &Path) -> Result<()> {
+    let courses = course::discover(root).await?;
+    let mut tx = pool.begin().await?;
+    sqlx::query("DELETE FROM courses WHERE workspace = ?")
+        .bind(workspace)
+        .execute(&mut *tx)
+        .await?;
+    for Course {
+        path,
+        name,
+        language,
+        ai,
+    } in &courses
+    {
+        sqlx::query(
+            "INSERT INTO courses (path, workspace, name, language, ai) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(path)
+        .bind(workspace)
+        .bind(name)
+        .bind(language)
+        .bind(ai)
+        .execute(&mut *tx)
+        .await?;
+    }
+    sqlx::query(
+        "DELETE FROM lectures WHERE note_path IN (SELECT path FROM notes WHERE workspace = ?)",
+    )
+    .bind(workspace)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+
+    for (path, json, _) in super::properties::all_properties(pool, workspace).await? {
+        let props: Properties = serde_json::from_str(&json).unwrap_or_default();
+        set_lecture(pool, workspace, &path, &props).await?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::notes::index_note;
+    use crate::db::properties::set_properties;
+    use crate::db::schema::run_migrations;
+    use crate::models::NoteMetadata;
+    use serde_json::json;
+
+    async fn make_pool() -> SqlitePool {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        run_migrations(&pool).await.unwrap();
+        pool
+    }
+
+    async fn add_note(pool: &SqlitePool, ws: &str, path: &str, props: serde_json::Value) {
+        let meta = NoteMetadata {
+            id: path.into(),
+            title: path.into(),
+            path: path.into(),
+            workspace: ws.into(),
+            updated_at: 0,
+        };
+        index_note(pool, &meta).await.unwrap();
+        set_properties(pool, path, props.as_object().unwrap(), None)
+            .await
+            .unwrap();
+    }
+
+    async fn snapshot(
+        pool: &SqlitePool,
+    ) -> (
+        Vec<(String, String, String, bool)>,
+        Vec<(String, String, i64)>,
+    ) {
+        let courses = sqlx::query_as("SELECT path, name, language, ai FROM courses ORDER BY path")
+            .fetch_all(pool)
+            .await
+            .unwrap();
+        let lectures = sqlx::query_as(
+            "SELECT note_path, course_path, number FROM lectures ORDER BY note_path",
+        )
+        .fetch_all(pool)
+        .await
+        .unwrap();
+        (courses, lectures)
+    }
+
+    async fn workspace() -> (tempfile::TempDir, String, [String; 3]) {
+        let dir = tempfile::tempdir().unwrap();
+        let course = dir.path().join("Logic and Computability");
+        std::fs::create_dir_all(&course).unwrap();
+        std::fs::write(
+            course.join(course::MARKER),
+            r#"{"v":1,"name":"Logic","language":"de","ai":true}"#,
+        )
+        .unwrap();
+        let p = |n: &str| course.join(n).to_string_lossy().into_owned();
+        let ws = dir.path().to_string_lossy().into_owned();
+        let notes = [
+            p("03 Equivalence Checking.md"),
+            p("Introduction.md"),
+            dir.path().join("loose.md").to_string_lossy().into_owned(),
+        ];
+        (dir, ws, notes)
+    }
+
+    #[tokio::test]
+    async fn a_folder_with_the_marker_is_a_course_and_lectures_follow_the_property() {
+        let (dir, ws, [lecture, intro, loose]) = workspace().await;
+        let pool = make_pool().await;
+        add_note(&pool, &ws, &lecture, json!({"lecture": 3})).await;
+        add_note(&pool, &ws, &intro, json!({})).await;
+        add_note(&pool, &ws, &loose, json!({"lecture": 9})).await;
+
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+
+        let course_path = dir
+            .path()
+            .join("Logic and Computability")
+            .to_string_lossy()
+            .into_owned();
+        let (courses, lectures) = snapshot(&pool).await;
+        assert_eq!(
+            courses,
+            vec![(course_path.clone(), "Logic".into(), "de".into(), true)]
+        );
+        assert_eq!(lectures, vec![(lecture, course_path, 3)]);
+    }
+
+    #[tokio::test]
+    async fn a_fresh_database_reindexed_gets_the_same_tables() {
+        let (dir, ws, [lecture, intro, loose]) = workspace().await;
+        let build = || async {
+            let pool = make_pool().await;
+            add_note(&pool, &ws, &lecture, json!({"lecture": 3})).await;
+            add_note(&pool, &ws, &intro, json!({})).await;
+            add_note(&pool, &ws, &loose, json!({})).await;
+            reindex(&pool, &ws, dir.path()).await.unwrap();
+            pool
+        };
+        let first = build().await;
+        let before = snapshot(&first).await;
+        reindex(&first, &ws, dir.path()).await.unwrap();
+        assert_eq!(snapshot(&first).await, before, "reindex is idempotent");
+
+        let rebuilt = build().await;
+        assert_eq!(snapshot(&rebuilt).await, before);
+        assert!(!before.0.is_empty() && !before.1.is_empty());
+    }
+
+    #[tokio::test]
+    async fn removing_the_marker_drops_the_course_and_its_lectures() {
+        let (dir, ws, [lecture, ..]) = workspace().await;
+        let pool = make_pool().await;
+        add_note(&pool, &ws, &lecture, json!({"lecture": 3})).await;
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+        std::fs::remove_file(
+            dir.path()
+                .join("Logic and Computability")
+                .join(course::MARKER),
+        )
+        .unwrap();
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+        assert_eq!(snapshot(&pool).await, (vec![], vec![]));
+    }
+
+    #[tokio::test]
+    async fn set_lecture_follows_an_edit_of_the_property() {
+        let (dir, ws, [lecture, ..]) = workspace().await;
+        let pool = make_pool().await;
+        add_note(&pool, &ws, &lecture, json!({})).await;
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+        set_lecture(
+            &pool,
+            &ws,
+            &lecture,
+            json!({"lecture": 4}).as_object().unwrap(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(snapshot(&pool).await.1[0].2, 4);
+        set_lecture(&pool, &ws, &lecture, &Properties::new())
+            .await
+            .unwrap();
+        assert!(snapshot(&pool).await.1.is_empty());
+    }
+}
