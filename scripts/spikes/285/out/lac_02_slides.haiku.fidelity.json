@@ -7,12 +7,12 @@
     1
    ],
    "note": {
-    "heading": "Lecture 1: Propositional Logic (title slide)",
+    "heading": "Logic and Computability: Lecture 1, Propositional Logic",
     "markdown": "",
     "skip": true,
     "svgs": []
    },
-   "cost": 0.0011898400000000002,
+   "cost": 0.00110534,
    "err": null
   },
   {
@@ -26,7 +26,7 @@
     "skip": true,
     "svgs": []
    },
-   "cost": 0.00089444,
+   "cost": 0.0009263400000000001,
    "err": null
   },
   {
@@ -42,7 +42,7 @@
     "skip": true,
     "svgs": []
    },
-   "cost": 0.0015381400000000001,
+   "cost": 0.0016465400000000002,
    "err": null
   },
   {
@@ -57,28 +57,32 @@
    ],
    "note": {
     "heading": "Why are we interested in Logic?",
-    "markdown": "Logic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.\n\nExample of **ambiguous** sentences:\n\n- \"We are looking for teachers of Norwegian and Swedish.\"\n  - What is the meaning of this sentence?\n\n![Person thinking, with a question mark](thinking-person.svg)\n\nThe sentence is shown two ways, labelled 1 and 2. In panel 1, one teacher carries the Norwegian flag and another teacher carries the Swedish flag. In panel 2, two teachers each carry both the Norwegian and the Swedish flag.\n\n![Two pictured readings of the teachers sentence, labelled 1 and 2](teachers-norwegian-swedish.svg)\n\nExample of **ambiguous** sentences:\n\n- \"The system should give a $grant_1$ or a $grant_2$.\"\n  - What is the meaning of this sentence?\n\nThe arbiter maps two requests to two grants:\n\n```mermaid\nflowchart LR\n    request1 --> Arbiter\n    request2 --> Arbiter\n    Arbiter --> grant1\n    Arbiter --> grant2\n```\n\nLogic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.\n\nGiven a *formal specification* expressed in logic:\n\n- Automatically *prove* that the system *satisfies specification*\n- Use techniques like model checking, theorem proving, SMT solving…",
+    "markdown": "Logic in CS aims to develop **languages** for formulating **specifications** to **unambiguously** capture desired system behavior.\n\nGiven a **formal specification** expressed in logic, we can automatically **prove** that a system satisfies the specification, using techniques such as model checking, theorem proving and SMT solving.\n\n**Why ambiguity matters:** natural language can be ambiguous. Example sentence: \"We are looking for teachers of Norwegian and Swedish.\" The question is what the meaning of this sentence is.\n\n- Interpretation 1 (shown as two teachers): one teacher of Norwegian and one teacher of Swedish.\n- Interpretation 2 (shown as two teachers): each teacher teaches both Norwegian and Swedish.\n\n**Hardware-style example:** \"The system should give a $grant_1$ or a $grant_2$.\" What is the meaning of this sentence? The slide shows an arbiter with inputs $request_1$ and $request_2$ and outputs $grant_1$ and $grant_2$:\n\n![Arbiter block diagram: request1 and request2 enter the Arbiter block, which outputs grant1 and grant2](s6-arbiter-block-diagram.svg)\n\n*Note: the thinking figure and the flag and teacher pictures on these slides are clip art and decorative illustrations, so they are not redrawn; the two teacher interpretations are described in text above.*",
     "skip": false,
     "svgs": [
      {
-      "name": "thinking-person",
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 160\" width=\"120\" height=\"160\"><rect width=\"120\" height=\"160\" fill=\"#ffffff\"/><circle cx=\"45\" cy=\"30\" r=\"16\" fill=\"#000000\"/><rect x=\"30\" y=\"48\" width=\"30\" height=\"60\" fill=\"#000000\"/><rect x=\"20\" y=\"55\" width=\"12\" height=\"40\" fill=\"#000000\" transform=\"rotate(20 26 55)\"/><rect x=\"30\" y=\"105\" width=\"12\" height=\"45\" fill=\"#000000\"/><rect x=\"48\" y=\"105\" width=\"12\" height=\"45\" fill=\"#000000\"/><circle cx=\"88\" cy=\"20\" r=\"14\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\"/><text x=\"88\" y=\"27\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#000000\">?</text></svg>"
-     },
-     {
-      "name": "teachers-norwegian-swedish",
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 340\" width=\"340\" height=\"340\"><rect width=\"340\" height=\"340\" fill=\"#ffffff\"/><text x=\"75\" y=\"22\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#e07a20\">1</text><text x=\"250\" y=\"22\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#e07a20\">2</text><rect x=\"10\" y=\"30\" width=\"130\" height=\"300\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\"/><rect x=\"170\" y=\"30\" width=\"160\" height=\"300\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\"/><rect x=\"25\" y=\"70\" width=\"70\" height=\"40\" fill=\"#BA0C2F\"/><rect x=\"40\" y=\"70\" width=\"10\" height=\"40\" fill=\"#FFFFFF\"/><rect x=\"25\" y=\"85\" width=\"70\" height=\"10\" fill=\"#FFFFFF\"/><rect x=\"43\" y=\"70\" width=\"4\" height=\"40\" fill=\"#00205B\"/><rect x=\"25\" y=\"88\" width=\"70\" height=\"4\" fill=\"#00205B\"/><circle cx=\"115\" cy=\"75\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"103\" y=\"89\" width=\"24\" height=\"45\" fill=\"#1F3A6B\"/><rect x=\"25\" y=\"200\" width=\"70\" height=\"40\" fill=\"#006AA7\"/><rect x=\"40\" y=\"200\" width=\"10\" height=\"40\" fill=\"#FECC00\"/><rect x=\"25\" y=\"215\" width=\"70\" height=\"10\" fill=\"#FECC00\"/><circle cx=\"115\" cy=\"205\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"103\" y=\"219\" width=\"24\" height=\"45\" fill=\"#1F3A6B\"/><rect x=\"185\" y=\"55\" width=\"60\" height=\"28\" fill=\"#BA0C2F\"/><rect x=\"203\" y=\"55\" width=\"8\" height=\"28\" fill=\"#FFFFFF\"/><rect x=\"185\" y=\"65\" width=\"60\" height=\"8\" fill=\"#FFFFFF\"/><rect x=\"205\" y=\"55\" width=\"4\" height=\"28\" fill=\"#00205B\"/><rect x=\"185\" y=\"67\" width=\"60\" height=\"4\" fill=\"#00205B\"/><rect x=\"185\" y=\"85\" width=\"60\" height=\"28\" fill=\"#006AA7\"/><rect x=\"203\" y=\"85\" width=\"8\" height=\"28\" fill=\"#FECC00\"/><rect x=\"185\" y=\"95\" width=\"60\" height=\"8\" fill=\"#FECC00\"/><circle cx=\"290\" cy=\"95\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"278\" y=\"109\" width=\"24\" height=\"40\" fill=\"#1F3A6B\"/><rect x=\"185\" y=\"190\" width=\"60\" height=\"28\" fill=\"#BA0C2F\"/><rect x=\"203\" y=\"190\" width=\"8\" height=\"28\" fill=\"#FFFFFF\"/><rect x=\"185\" y=\"200\" width=\"60\" height=\"8\" fill=\"#FFFFFF\"/><rect x=\"205\" y=\"190\" width=\"4\" height=\"28\" fill=\"#00205B\"/><rect x=\"185\" y=\"202\" width=\"60\" height=\"4\" fill=\"#00205B\"/><rect x=\"185\" y=\"220\" width=\"60\" height=\"28\" fill=\"#006AA7\"/><rect x=\"203\" y=\"220\" width=\"8\" height=\"28\" fill=\"#FECC00\"/><rect x=\"185\" y=\"230\" width=\"60\" height=\"8\" fill=\"#FECC00\"/><circle cx=\"290\" cy=\"225\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"278\" y=\"239\" width=\"24\" height=\"40\" fill=\"#1F3A6B\"/></svg>"
+      "name": "arbiter-block-diagram",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"470\" height=\"160\" viewBox=\"0 0 470 160\"><defs><marker id=\"arrow\" markerWidth=\"10\" markerHeight=\"10\" refX=\"9\" refY=\"5\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#3a6fc4\"/></marker></defs><rect x=\"150\" y=\"40\" width=\"120\" height=\"80\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"210\" y=\"85\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" fill=\"#000\">Arbiter</text><text x=\"0\" y=\"65\" font-family=\"Arial\" font-size=\"16\" font-style=\"italic\" fill=\"#2f5597\">request<tspan baseline-shift=\"sub\" font-size=\"11\">1</tspan></text><line x1=\"90\" y1=\"60\" x2=\"150\" y2=\"60\" stroke=\"#3a6fc4\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/><text x=\"0\" y=\"105\" font-family=\"Arial\" font-size=\"16\" font-style=\"italic\" fill=\"#2f5597\">request<tspan baseline-shift=\"sub\" font-size=\"11\">2</tspan></text><line x1=\"90\" y1=\"100\" x2=\"150\" y2=\"100\" stroke=\"#3a6fc4\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/><line x1=\"270\" y1=\"60\" x2=\"360\" y2=\"60\" stroke=\"#3a6fc4\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/><text x=\"368\" y=\"66\" font-family=\"Arial\" font-size=\"16\" font-style=\"italic\" fill=\"#2f5597\">grant<tspan baseline-shift=\"sub\" font-size=\"11\">1</tspan></text><line x1=\"270\" y1=\"100\" x2=\"360\" y2=\"100\" stroke=\"#3a6fc4\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/><text x=\"368\" y=\"106\" font-family=\"Arial\" font-size=\"16\" font-style=\"italic\" fill=\"#2f5597\">grant<tspan baseline-shift=\"sub\" font-size=\"11\">2</tspan></text></svg>"
      }
     ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The thinking-person icon (shown beside the 'grant1 or grant2' example on slide 10) is missing from the NOTE. The NOTE includes this figure only once, after the teachers example from slide 8.",
+      "claim": "\"Why ambiguity matters: natural language can be ambiguous.\" The slides show ambiguous sentences but never state that they are natural language or that this is the reason ambiguity matters.",
+      "kind": "invented"
+     },
+     {
+      "claim": "\"Hardware-style example\" label on the grant1/grant2 arbiter example. The slide presents the arbiter without this label.",
+      "kind": "invented"
+     },
+     {
+      "claim": "Slide 9 figure: two numbered panels (1 and 2) showing two teachers, each with Norwegian and/or Swedish flags, which carry the two interpretations. The NOTE replaces this with text and calls the flag and teacher pictures decorative, but they encode the content of the two interpretations. The panel numbers 1 and 2 are also not referenced.",
       "kind": "figure-missing-or-wrong"
      }
     ]
    },
-   "cost": 0.009569789999999998,
+   "cost": 0.00674839,
    "err": null
   },
   {
@@ -93,23 +97,27 @@
    ],
    "note": {
     "heading": "Why are we interested in Logic?",
-    "markdown": "Logic lets us prove that an argumentation is valid.\n\n**Example argument**\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n\nA horizontal line separates the premises from the conclusion.\n\n4. Therefore, there were taxis at the airport.\n\n**Knowledge and deduction**\n\n- Sentences 1–3 are the knowledge we have: facts that we know are true.\n- Sentence 4 is new knowledge that we want to deduce. The task is to prove that sentence 4 follows from sentences 1, 2, and 3.\n\n**Symbols**\n\n- $planeLate$: the plane arrives late.\n- $taxi$: there are taxis at the airport.\n- $appLate$: Alice is late for the appointment.\n\n**Intuitive reasoning**\n\n- If there were no taxis, Alice would have been late for her appointment, since the plane was delayed.\n- However, since she was not late, there must have been available taxis at the airport.",
+    "markdown": "With logic, we can prove that an argumentation is valid.\n\nExample argument:\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n4. Therefore, there were taxis at the airport.\n\nSentences 1, 2 and 3 are the knowledge we have: facts that we know are true. Sentence 4 is new knowledge that we want to deduce, so the task is to prove that sentence 4 follows from sentences 1, 2 and 3.\n\n**Intuitive reasoning**\n\n- If there were no taxis, Alice would have been late for her appointment, since the plane was delayed.\n- However, since she was not late, there must have been available taxis at the airport.\n\n**Symbols used for the formal version**\n\n- $planeLate$: the plane arrives late.\n- $taxi$: there are taxis at the airport.\n- $appLate$: Alice is late for the appointment.\n\nA clip-art figure of a thinking person (with a question mark) appears on one slide as decoration; it is not a figure.",
     "skip": false,
     "svgs": []
    },
    "check": {
     "unsupported": [
      {
-      "claim": "Slide 12 uses color and bold emphasis on logical keywords (\"If\", \"and\", \"no\", \"then\", \"not\", \"Therefore\") and on predicate words. The NOTE does not mention this emphasis or the role of these connectives in the argument.",
+      "claim": "\"Symbols used for the formal version\" (the NOTE calls the symbol list a formal version; the slides only define the symbols and never describe them as a formal version)",
+      "kind": "invented"
+     },
+     {
+      "claim": "The slide 15 prompt \"Intuitive Reasoning?\" (posing the intuitive reasoning as a question before answering it) is not carried over; the NOTE presents the reasoning without that framing",
       "kind": "omitted-key-point"
      },
      {
-      "claim": "Slide 15 shows a figure of a person in a thinking pose with a question mark, next to the prompt \"Intuitive Reasoning?\". The NOTE does not include this figure.",
+      "claim": "Slides 13-14 visual groupings: the orange enclosure around premises 1-3 labelled \"Knowledge that we have. Facts that we know are true.\", the blue box around sentence 4 labelled \"Deduce new knowledge: Prove that sentence 4 follows from the sentences 1,2, and 3\", and the horizontal rule separating premises from the conclusion on slides 12-17 are not represented in the NOTE. The NOTE gives the meaning in text but none of these figures.",
       "kind": "figure-missing-or-wrong"
      }
     ]
    },
-   "cost": 0.0060038900000000004,
+   "cost": 0.00637479,
    "err": null
   },
   {
@@ -121,14 +129,14 @@
    ],
    "note": {
     "heading": "Why are we interested in Logic?",
-    "markdown": "With logic, we can prove that an argumentation is valid.\n\n**Example 1 (plane and Alice)**\n\nNatural-language argument:\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n\nConclusion (line 4, \"Therefore\"): there were taxis at the airport.\n\nSymbol definitions:\n\n| Symbol | Meaning |\n|---|---|\n| $planeLate$ | The plane arrives late. |\n| $taxi$ | There are taxis at the airport. |\n| $appLate$ | Alice is late for the appointment. |\n\nFormalised argument:\n\n1. $(planeLate \\wedge \\neg taxi) \\rightarrow appLate$\n2. $\\neg appLate$\n3. $planeLate$\n\n---\n\n4. $taxi$\n\n**How can we prove that?**\n\n- Natural Deduction, covered next week.\n- It defines a fixed set of rewriting rules.\n- It creates proofs that can be checked automatically.\n\n**Example 2 (sun and sunscreen)**\n\n1. If the sun is shining and John has no sunscreen, then John gets a sunburn.\n2. John has no sunburn.\n3. The sun was shining.\n\nConclusion (line 4, \"Therefore\"): John had sunscreen with him.",
+    "markdown": "Logic lets us prove that an argumentation is valid.\n\n## Example 1: plane, taxis and Alice (slides 18–19)\n\n**Argument in words:**\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n4. Therefore, there were taxis at the airport.\n\n**Symbolisation:**\n\n- $planeLate$: the plane arrives late.\n- $taxi$: there are taxis at the airport.\n- $appLate$: Alice is late for the appointment.\n\n**Formalised argument:**\n\n1. $planeLate \\land \\neg taxi \\rightarrow appLate$\n2. $\\neg appLate$\n3. $planeLate$\n4. $taxi$ (conclusion)\n\n**How can we prove this?** The slide points to natural deduction, which is covered next week. It:\n\n- defines a fixed set of rewriting rules;\n- creates proofs that can be checked automatically.\n\n*Slide 19 has a decorative notepad graphic behind the \"How can we prove that?\" box.*\n\n## Example 2: sunscreen and sunburn (slide 20)\n\n**Argument in words:**\n\n1. If the sun is shining and John has no sunscreen, then John gets a sunburn.\n2. John has no sunburn.\n3. The sun was shining.\n4. Therefore, John had sunscreen with him.",
     "skip": false,
     "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.004369990000000001,
+   "cost": 0.00461839,
    "err": null
   }
  ]

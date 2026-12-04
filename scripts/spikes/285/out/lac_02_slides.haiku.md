@@ -1,112 +1,84 @@
 ## Why are we interested in Logic? <!-- slides 6-11 -->
 
-Logic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.
+Logic in CS aims to develop **languages** for formulating **specifications** to **unambiguously** capture desired system behavior.
 
-Example of **ambiguous** sentences:
+Given a **formal specification** expressed in logic, we can automatically **prove** that a system satisfies the specification, using techniques such as model checking, theorem proving and SMT solving.
 
-- "We are looking for teachers of Norwegian and Swedish."
-  - What is the meaning of this sentence?
+**Why ambiguity matters:** natural language can be ambiguous. Example sentence: "We are looking for teachers of Norwegian and Swedish." The question is what the meaning of this sentence is.
 
-![Person thinking, with a question mark](lac_02_slides.haiku.diagrams/thinking-person.svg)
+- Interpretation 1 (shown as two teachers): one teacher of Norwegian and one teacher of Swedish.
+- Interpretation 2 (shown as two teachers): each teacher teaches both Norwegian and Swedish.
 
-The sentence is shown two ways, labelled 1 and 2. In panel 1, one teacher carries the Norwegian flag and another teacher carries the Swedish flag. In panel 2, two teachers each carry both the Norwegian and the Swedish flag.
+**Hardware-style example:** "The system should give a $grant_1$ or a $grant_2$." What is the meaning of this sentence? The slide shows an arbiter with inputs $request_1$ and $request_2$ and outputs $grant_1$ and $grant_2$:
 
-![Two pictured readings of the teachers sentence, labelled 1 and 2](lac_02_slides.haiku.diagrams/teachers-norwegian-swedish.svg)
+![Arbiter block diagram: request1 and request2 enter the Arbiter block, which outputs grant1 and grant2](lac_02_slides.haiku.diagrams/s6-arbiter-block-diagram.svg)
 
-Example of **ambiguous** sentences:
-
-- "The system should give a $grant_1$ or a $grant_2$."
-  - What is the meaning of this sentence?
-
-The arbiter maps two requests to two grants:
-
-```mermaid
-flowchart LR
-    request1 --> Arbiter
-    request2 --> Arbiter
-    Arbiter --> grant1
-    Arbiter --> grant2
-```
-
-Logic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.
-
-Given a *formal specification* expressed in logic:
-
-- Automatically *prove* that the system *satisfies specification*
-- Use techniques like model checking, theorem proving, SMT solving…
+*Note: the thinking figure and the flag and teacher pictures on these slides are clip art and decorative illustrations, so they are not redrawn; the two teacher interpretations are described in text above.*
 
 ## Why are we interested in Logic? <!-- slides 12-17 -->
 
-Logic lets us prove that an argumentation is valid.
+With logic, we can prove that an argumentation is valid.
 
-**Example argument**
+Example argument:
 
 1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
 2. Alice is not late for her appointment.
 3. The plane did arrive late.
-
-A horizontal line separates the premises from the conclusion.
-
 4. Therefore, there were taxis at the airport.
 
-**Knowledge and deduction**
-
-- Sentences 1–3 are the knowledge we have: facts that we know are true.
-- Sentence 4 is new knowledge that we want to deduce. The task is to prove that sentence 4 follows from sentences 1, 2, and 3.
-
-**Symbols**
-
-- $planeLate$: the plane arrives late.
-- $taxi$: there are taxis at the airport.
-- $appLate$: Alice is late for the appointment.
+Sentences 1, 2 and 3 are the knowledge we have: facts that we know are true. Sentence 4 is new knowledge that we want to deduce, so the task is to prove that sentence 4 follows from sentences 1, 2 and 3.
 
 **Intuitive reasoning**
 
 - If there were no taxis, Alice would have been late for her appointment, since the plane was delayed.
 - However, since she was not late, there must have been available taxis at the airport.
 
+**Symbols used for the formal version**
+
+- $planeLate$: the plane arrives late.
+- $taxi$: there are taxis at the airport.
+- $appLate$: Alice is late for the appointment.
+
+A clip-art figure of a thinking person (with a question mark) appears on one slide as decoration; it is not a figure.
+
 ## Why are we interested in Logic? <!-- slides 18-20 -->
 
-With logic, we can prove that an argumentation is valid.
+Logic lets us prove that an argumentation is valid.
 
-**Example 1 (plane and Alice)**
+## Example 1: plane, taxis and Alice (slides 18–19)
 
-Natural-language argument:
+**Argument in words:**
 
 1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.
 2. Alice is not late for her appointment.
 3. The plane did arrive late.
+4. Therefore, there were taxis at the airport.
 
-Conclusion (line 4, "Therefore"): there were taxis at the airport.
+**Symbolisation:**
 
-Symbol definitions:
+- $planeLate$: the plane arrives late.
+- $taxi$: there are taxis at the airport.
+- $appLate$: Alice is late for the appointment.
 
-| Symbol | Meaning |
-|---|---|
-| $planeLate$ | The plane arrives late. |
-| $taxi$ | There are taxis at the airport. |
-| $appLate$ | Alice is late for the appointment. |
+**Formalised argument:**
 
-Formalised argument:
-
-1. $(planeLate \wedge \neg taxi) \rightarrow appLate$
+1. $planeLate \land \neg taxi \rightarrow appLate$
 2. $\neg appLate$
 3. $planeLate$
+4. $taxi$ (conclusion)
 
----
+**How can we prove this?** The slide points to natural deduction, which is covered next week. It:
 
-4. $taxi$
+- defines a fixed set of rewriting rules;
+- creates proofs that can be checked automatically.
 
-**How can we prove that?**
+*Slide 19 has a decorative notepad graphic behind the "How can we prove that?" box.*
 
-- Natural Deduction, covered next week.
-- It defines a fixed set of rewriting rules.
-- It creates proofs that can be checked automatically.
+## Example 2: sunscreen and sunburn (slide 20)
 
-**Example 2 (sun and sunscreen)**
+**Argument in words:**
 
 1. If the sun is shining and John has no sunscreen, then John gets a sunburn.
 2. John has no sunburn.
 3. The sun was shining.
-
-Conclusion (line 4, "Therefore"): John had sunscreen with him.
+4. Therefore, John had sunscreen with him.

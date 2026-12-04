@@ -12,7 +12,7 @@
     "skip": true,
     "svgs": []
    },
-   "cost": 0.0011953,
+   "cost": 0.0010991400000000002,
    "err": null
   },
   {
@@ -22,14 +22,11 @@
    ],
    "note": {
     "heading": "Kursaufbau",
-    "markdown": "Der Kurs gliedert sich in folgende Themen:\n\n1. Wahrscheinlichkeitsräume.\n2. **Laplace-Experimente.** (im Slide blau hervorgehoben)\n3. Wichtige diskrete Verteilungen.\n4. Zufallsvariablen.\n5. Zufallsvektoren.\n6. Momente.\n7. Bedingte Wahrscheinlichkeiten.\n8. Unabhängigkeit.\n9. Konvergenz von Zufallsvariablen.\n10. Der zentrale Grenzwertsatz.",
-    "skip": false,
+    "markdown": "",
+    "skip": true,
     "svgs": []
    },
-   "check": {
-    "unsupported": []
-   },
-   "cost": 0.00261025,
+   "cost": 0.00103124,
    "err": null
   },
   {
@@ -44,23 +41,14 @@
    ],
    "note": {
     "heading": "Laplace-Experimente",
-    "markdown": "### Laplace-Experimente als Spezialfall\n\nWir betrachten den Spezialfall, in dem $\\Omega = \\{\\omega_1, \\ldots, \\omega_N\\}$ mit $1 \\le N < \\infty$ gilt und jedes Elementarereignis $\\omega \\in \\Omega$ die gleiche Wahrscheinlichkeit besitzt. Man spricht dann von einem **Laplace-Experiment**.\n\nAus (N) und (A) folgt:\n\n$$1 \\stackrel{(N)}{=} P(\\Omega) \\stackrel{(A)}{=} \\sum_{i=1}^{N} \\underbrace{P(\\omega_i)}_{\\text{alle gleich groß}} = N \\times P(\\omega)$$\n\nDamit gilt für alle $\\omega \\in \\Omega$:\n\n$$P(\\omega) = \\frac{1}{N}$$\n\nWarum das so ist, ist als Frage im Skript offen gelassen (warum?).\n\nDaraus folgt für jedes Ereignis $A \\subseteq \\Omega$:\n\n$$P(A) = \\frac{|A|}{|\\Omega|}$$\n\nDies ist ein W-Maß.\n\n### Motivation und Wahl des Wahrscheinlichkeitsraums\n\nSehr viele nützliche Fragestellungen und bekannte stochastische Modelle lassen sich auf Laplace-Experimente zurückführen oder durch diese motivieren (Symmetrie). Das ist der Inhalt dieses und des nächsten Kapitels.\n\nEin wichtiger Punkt dabei ist, dass immer der richtige Wahrscheinlichkeitsraum gewählt werden muss.\n\n### Beispiel: Augensumme beim Würfeln mit zwei Würfeln\n\nWir interessieren uns für die Augenzahl beim Würfeln mit zwei Würfeln.\n\n- Wie lautet ein geeignetes $\\Omega$?\n- Beschreibe $A_k = \\{\\omega : \\text{Augenzahl} = k\\}$.\n- Was ist $P(A_5)$?\n\n### Beispiele, die als Laplace-Experimente modelliert werden sollen\n\n- Lotto: Wie hoch ist die Wahrscheinlichkeit, 3 richtige Nummern zu haben?\n- Bridge: Wir bekommen 5 Karten. Wie hoch ist die Wahrscheinlichkeit, 2 Asse, 2 Könige und 1 Dame zu haben?\n- Teich: Es gibt 100 Forellen und 50 Karpfen. Wir fangen 5 Fische. Wie hoch ist die Wahrscheinlichkeit, nur Forellen gefangen zu haben?\n\nDie Fragen sind recht unterschiedlich. Bevor jedes Experiment einzeln modelliert wird, empfiehlt es sich, die Fragen in ein einheitliches, abstraktes Modell zu übersetzen. Dafür hat sich der Rückgriff auf sogenannte **Urnenmodelle** bewährt. Diese Experimente sollen mit dem Ziehen von Kugeln aus einer Urne verglichen werden.",
+    "markdown": "Dieser Abschnitt behandelt die folgenden Unterkapitel:\n\n- 2.1. Laplace-Experimente\n- 2.2. Urnenmodelle: Ziehen ohne Zurücklegen\n- 2.3. Urnenmodelle: Ziehen mit Zurücklegen\n- 2.4. Von der hypergeometrischen zur Binomialverteilung\n- 2.5. Diskrete Wahrscheinlichkeitsräume\n\n### Definition des Laplace-Experiments\n\nWir betrachten den wichtigen Spezialfall, in dem $\\Omega = \\{\\omega_1, \\ldots, \\omega_N\\}$ mit $1 \\le N < \\infty$ gilt und jedes Elementarereignis $\\omega \\in \\Omega$ die gleiche Wahrscheinlichkeit besitzt.\n\nMan spricht dann von einem **Laplace-Experiment**.\n\nEs gilt dann wegen (N) und (A):\n\n$$1 \\stackrel{(N)}{=} P(\\Omega) \\stackrel{(A)}{=} \\sum_{i=1}^{N} \\underbrace{P(\\omega_i)}_{\\text{alle gleich groß}} = N \\times P(\\omega).$$\n\nSomit gilt für alle $\\omega \\in \\Omega$:\n\n$$P(\\omega) = \\frac{1}{N}$$\n\nund daher (warum?) für jedes Ereignis $A$ in $\\Omega$:\n\n$$P(A) = \\frac{|A|}{|\\Omega|} \\quad \\Longleftarrow \\text{das ist ein W-Maß!}$$\n\n### Motivation und Wahl des Wahrscheinlichkeitsraums\n\nSehr viele nützliche Fragestellungen und bekannte stochastische Modelle lassen sich auf Laplace-Experimente zurückführen oder durch diese motivieren (Symmetrie). Das ist der Inhalt dieses und des nächsten Kapitels.\n\n**Ein wichtiger Punkt ist, dass wir dazu immer den richtigen Wahrscheinlichkeitsraum wählen müssen.**\n\n### Beispiel: Augenzahl beim Würfeln mit zwei Würfeln\n\nWir interessieren uns für die Augenzahl beim Würfeln mit zwei Würfeln.\n\n- Wie lautet ein geeignetes $\\Omega$?\n- Beschreibe $A_k = \\{\\omega : \\text{Augenzahl} = k\\}$.\n- Was ist $P(A_5)$?\n\n### Beispiele: Laplace-Experimente modellieren\n\nWir versuchen nun ein paar unterschiedliche Fragestellungen als Laplace-Experimente zu modellieren.\n\n- Wir spielen Lotto. Wie hoch ist die Wahrscheinlichkeit, **3 richtige Nummern** zu haben?\n- Wir spielen Bridge und bekommen 5 Karten. Wie hoch ist die Wahrscheinlichkeit, **2 Asse**, **2 Könige** und **1 Dame** zu haben?\n- Wir fischen in einem Teich mit 100 Forellen und 50 Karpfen. Wir fangen 5 Fische. Wie hoch ist die Wahrscheinlichkeit, **nur Forellen** gefangen zu haben?\n\n### Urnenmodelle\n\nDie Fragen sind an sich recht unterschiedlich. Bevor wir nun jedes Experiment extra modellieren, empfiehlt es sich, die Fragen jeweils in ein einheitliches, abstraktes Modell zu übersetzen. Es hat sich bewährt, auf sogenannte **Urnenmodelle** zurückzugreifen.\n\n> Versuchen Sie diese Experimente mit dem Ziehen von Kugeln aus einer Urne zu vergleichen.",
     "skip": false,
     "svgs": []
    },
    "check": {
-    "unsupported": [
-     {
-      "claim": "Heading \"Beispiel: Augensumme beim Würfeln mit zwei Würfeln\" (the slide says \"Augenzahl\", not \"Augensumme\")",
-      "kind": "distorted"
-     },
-     {
-      "claim": "Slide 3 chapter outline (2.1 Laplace-Experimente, 2.2 Urnenmodelle ohne Zurücklegen, 2.3 Urnenmodelle mit Zurücklegen, 2.4 von der hypergeometrischen zur Binomialverteilung, 2.5 Diskrete Wahrscheinlichkeitsräume) is not mentioned in the NOTE",
-      "kind": "omitted-key-point"
-     }
-    ]
+    "unsupported": []
    },
-   "cost": 0.005603250000000001,
+   "cost": 0.00514039,
    "err": null
   },
   {
@@ -73,14 +61,14 @@
    ],
    "note": {
     "heading": "Urnenmodelle: Ziehen ohne Zurücklegen",
-    "markdown": "Alle folgenden Beispiele lassen sich auf das folgende Urnenmodell zurückführen.\n\n### Modell\n\nEine Urne enthält Kugeln, die mit $L \\ge 2$ Farben gefärbt sind. Es gibt $N_i$ Kugeln mit Farbe $i$ und insgesamt $N = N_1 + \\dots + N_L$ Kugeln. Man zieht $n$ mal ($1 \\le n \\le N$) ohne Zurücklegen. Gesucht ist\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L)$$\n\n### Ansatz als Laplace-Experiment\n\n- Die Kugeln werden nummeriert $1, \\dots, N$. Kugeln $1, \\dots, N_1$ haben Farbe 1, Kugeln $N_1+1, \\dots, N_1+N_2$ haben Farbe 2, usw.\n- Jedes Elementarereignis besteht aus einer $n$-Teilmenge von $\\{1, \\dots, N\\}$.\n- Daher liegt ein Laplace-Modell auf diesem Stichprobenraum vor.\n\n### Formal\n\n- $\\Omega = \\{\\{j_1, \\dots, j_n\\} \\subset \\{1, \\dots, N\\}\\}$, mit $|\\Omega| = \\binom{N}{n} = \\dfrac{N!}{n!\\,(N-n)!}$\n- $\\mathcal{A} = \\mathcal{P}(\\Omega)$\n- $P(\\{j_1, \\dots, j_n\\}) = \\dfrac{1}{\\binom{N}{n}}$, also $P(A) = \\dfrac{|A|}{\\binom{N}{n}}$\n\n### Proposition (Hypergeometrische Verteilung)\n\nFür das obige Urnenmodell gilt\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L) = \\frac{\\binom{N_1}{k_1} \\cdot \\dots \\cdot \\binom{N_L}{k_L}}{\\binom{N}{n}}$$\n\nmit der Konvention $\\binom{a}{b} = 0$, falls $b > a$.\n\n### Beispiele\n\n**Lotto:** Wir wählen 6 Zahlen aus $\\{1, \\dots, 45\\}$ ohne Zurücklegen. Wie groß ist die Wahrscheinlichkeit, dass wir 4 richtig erraten? Wie groß ist die Wahrscheinlichkeit für einen Lotto-Sechser?\n\n**Fragenkatalog:** Für eine Prüfung hat der Professor einen Fragenkatalog mit 32 Fragen aufgelegt. Zur Prüfung wählt er jeweils 5 Fragen zufällig aus. Peter hat nur 20 Fragen gelernt. Wie groß ist die Wahrscheinlichkeit, dass er mindestens 3 richtig hat?",
+    "markdown": "## Das Urnenmodell\n\nViele Beispiele lassen sich auf dieses Urnenmodell zurückführen:\n\n- Eine Urne enthält Kugeln, die mit $L \\ge 2$ Farben gefärbt sind.\n- Es gibt $N_i$ Kugeln mit Farbe $i$, insgesamt $N = N_1 + \\cdots + N_L$ Kugeln.\n- Es wird $n$-mal ohne Zurücklegen gezogen, mit $1 \\le n \\le N$.\n\nGesucht ist:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L) = ?$$\n\n## Ansatz als Laplace-Experiment\n\n- Die Kugeln werden nummeriert: $1, \\ldots, N$.\n- Die Kugeln $1, \\ldots, N_1$ haben Farbe 1, die Kugeln $N_1+1, \\ldots, N_1+N_2$ haben Farbe 2, usw.\n- Jedes Elementarereignis besteht aus einer $n$-Teilmenge von $\\{1, \\ldots, N\\}$.\n- Daher liegt ein Laplace-Modell auf diesem Stichprobenraum vor.\n\n## Formale Beschreibung\n\n- Stichprobenraum: $\\Omega = \\{\\{j_1, \\ldots, j_n\\} \\subset \\{1, \\ldots, N\\}\\}$\n- Anzahl der Elementarereignisse:\n$$|\\Omega| = \\binom{N}{n} = \\frac{N!}{n!\\,(N-n)!}$$\n- Ereignisraum: $\\mathcal{A} = \\mathcal{P}(\\Omega)$\n- Jedes Elementarereignis hat die Wahrscheinlichkeit $P(\\{j_1, \\ldots, j_n\\}) = \\dfrac{1}{\\binom{N}{n}}$.\n- Damit gilt für ein Ereignis $A$: $P(A) = \\dfrac{|A|}{\\binom{N}{n}}$.\n\n## Proposition (Hypergeometrische Verteilung)\n\nFür das obige Urnenmodell gilt:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L) = \\frac{\\binom{N_1}{k_1} \\times \\cdots \\times \\binom{N_L}{k_L}}{\\binom{N}{n}}$$\n\nKonvention: $\\binom{a}{b} = 0$, falls $b > a$.\n\n## Beispiele\n\n**Lotto:** Es werden 6 Zahlen aus $\\{1, \\ldots, 45\\}$ ohne Zurücklegen gewählt.\n\n- Wie groß ist die Wahrscheinlichkeit, dass 4 Zahlen richtig erraten werden?\n- Wie groß ist die Wahrscheinlichkeit für einen Lotto-Sechser?\n\n**Fragenkatalog:** Der Professor hat einen Fragenkatalog mit 32 Fragen aufgelegt. Zur Prüfung wählt er jeweils 5 Fragen zufällig aus. Peter hat nur 20 Fragen gelernt.\n\n- Wie groß ist die Wahrscheinlichkeit, dass Peter mindestens 3 Fragen richtig hat?\n\n*Hinweis: Auf den Folien sind die Fragen gestellt; die Lösungen werden dort nicht angegeben.*\n\nDie Bilder auf den Folien sind rein dekorativ (Textfelder bzw. Hervorhebungen).",
     "skip": false,
     "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.00543885,
+   "cost": 0.00503759,
    "err": null
   },
   {
@@ -95,14 +83,19 @@
    ],
    "note": {
     "heading": "Urnenmodelle: Ziehen mit Zurücklegen",
-    "markdown": "### Beispiele\n\n- **Würfeln:** Wir würfeln mit 5 Würfeln. Wie groß ist die Wahrscheinlichkeit, genau zwei 4er zu würfeln?\n- **Flugbuchung:** Im Mittel stornieren oder verpassen 5 % aller Passagiere ihren Flug. Für einen Flug haben 200 Personen einen Platz gebucht. Wie hoch ist die Wahrscheinlichkeit, dass weniger als 180 den Flug antreten? (Auf Folie 18 heißt es dafür: „…dass weniger als 180 auftauchen“.)\n\nDiese Experimente lassen sich mit dem Ziehen von Kugeln aus einer Urne modellieren.\n\n### Modellannahmen (Ziehen mit Zurücklegen)\n\nWir treffen dieselben Annahmen wie zuvor, die Kugeln werden aber jeweils wieder zurückgelegt.\n\n- Eine Urne enthält Kugeln, die mit $L \\ge 2$ Farben gefärbt sind.\n- Es gibt $N_i$ Kugeln mit Farbe $i$ und insgesamt $N = N_1 + \\dots + N_L$ Kugeln.\n- Es wird $n$-mal (mit $n \\ge 1$) mit Zurücklegen gezogen.\n\nGesucht ist:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L)$$\n\n### Laplace-Ansatz\n\n- Die Kugeln werden nummeriert $1, \\dots, N$.\n- Die Kugeln $1, \\dots, N_1$ haben Farbe 1, die Kugeln $N_1 + 1, \\dots, N_1 + N_2$ haben Farbe 2 usw.\n- Ein Elementarereignis ist ein Vektor $(j_1, \\dots, j_n) \\in \\{1, \\dots, N\\}^n$.\n- Damit liegt ein Laplace-Modell auf diesem Stichprobenraum vor.\n\n### Formal\n\n- $\\Omega = \\{(j_1, \\dots, j_n) \\in \\{1, \\dots, N\\}^n\\}$, also $|\\Omega| = N^n$\n- $\\mathcal{A} = \\mathcal{P}(\\Omega)$\n- $P(\\{(j_1, \\dots, j_n)\\}) = N^{-n}$, also $P(A) = |A| \\cdot N^{-n}$\n\n### Proposition (Multinomialverteilung)\n\nIm obigen Urnenmodell sei $p_i = \\dfrac{N_i}{N}$. Dann gilt:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\le i \\le L) = \\binom{n}{k_1, k_2, \\dots, k_L} \\, p_1^{k_1} \\times \\dots \\times p_L^{k_L}$$\n\nmit dem Multinomialkoeffizienten\n\n$$\\binom{n}{k_1, \\dots, k_L} = \\frac{n!}{k_1! \\, k_2! \\cdots k_L!}$$\n\n### Korollar (Binomialverteilung)\n\nEin wichtiger Spezialfall ist die Binomialverteilung; hierbei ist $L = 2$.\n\nIm Modell mit $L = 2$ sei\n\n$$p = \\frac{N_1}{N}, \\qquad q = 1 - p = \\frac{N_2}{N}.$$\n\nDann gilt:\n\n$$P(|\\text{Farbe } 1| = k) = \\binom{n}{k} \\times p^k \\times q^{n-k}$$",
     "skip": false,
-    "svgs": []
+    "svgs": [],
+    "markdown": "### Motivation: Beispiele\n\nBetrachte die folgenden Beispiele:\n\n- **Würfeln:** Wir würfeln mit 5 Würfeln. Wie groß ist die Wahrscheinlichkeit, genau zwei 4er zu würfeln?\n- **Flugbuchung:** Im Mittel stornieren oder verpassen 5 % aller Passagiere ihren Flug. Für einen Flug haben 200 Personen einen Platz gebucht. Wie hoch ist die Wahrscheinlichkeit, dass weniger als 180 den Flug antreten?\n\nZiel ist es, diese Experimente mit dem Ziehen von Kugeln aus einer Urne zu modellieren.\n\n### Modellannahmen (Ziehen mit Zurücklegen)\n\nEs gelten dieselben Annahmen wie zuvor, die Kugeln werden aber nach dem Ziehen wieder zurückgelegt.\n\n- Eine Urne enthält Kugeln, die mit $L \\geq 2$ Farben gefärbt sind.\n- Es gibt $N_i$ Kugeln mit Farbe $i$ und insgesamt $N = N_1 + \\dots + N_L$ Kugeln.\n- Es wird $n$-mal ($n \\geq 1$) **mit Zurücklegen** gezogen.\n\nGesucht ist:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\leq i \\leq L)$$\n\n### Laplace-Ansatz\n\n- Nummeriere die Kugeln $1, \\dots, N$.\n- Die Kugeln $1, \\dots, N_1$ haben Farbe 1, die Kugeln $N_1+1, \\dots, N_1+N_2$ haben Farbe 2, usw.\n- Ein Elementarereignis ist ein Vektor $(j_1, \\dots, j_n) \\in \\{1, \\dots, N\\}^n$.\n- Damit liegt ein Laplace-Modell auf diesem Stichprobenraum vor.\n\n### Formale Beschreibung\n\n- Ergebnisraum: $\\Omega = \\{(j_1, \\dots, j_n) \\in \\{1, \\dots, N\\}^n\\}$, also $|\\Omega| = N^n$.\n- Ereignisraum: $\\mathcal{A} = \\mathcal{P}(\\Omega)$.\n- Für jedes Elementarereignis gilt $P(\\{(j_1, \\dots, j_n)\\}) = N^{-n}$, und damit für $A \\in \\mathcal{A}$: $P(A) = |A| \\cdot N^{-n}$.\n\n### Proposition (Multinomialverteilung)\n\nIm obigen Urnenmodell sei $p_i = \\frac{N_i}{N}$. Dann gilt:\n\n$$P(|\\text{Farbe } i| = k_i,\\ 1 \\leq i \\leq L) = \\binom{n}{k_1, k_2, \\dots, k_L} \\cdot p_1^{k_1} \\cdot \\dots \\cdot p_L^{k_L}$$\n\nmit dem Multinomialkoeffizienten\n\n$$\\binom{n}{k_1, \\dots, k_L} = \\frac{n!}{k_1! \\cdot k_2! \\cdot \\ldots \\cdot k_L!}$$\n\n### Korollar (Binomialverteilung)\n\nEin wichtiger Spezialfall ist die Binomialverteilung, bei der $L = 2$ gilt. Sei\n\n- $p = \\frac{N_1}{N}$,\n- $q = 1 - p = \\frac{N_2}{N}$.\n\nDann gilt:\n\n$$P(|\\text{Farbe } 1| = k) = \\binom{n}{k} \\cdot p^k \\cdot q^{n-k}$$\n\n### Zurück zu den Beispielen\n\nDie Folien formulieren die beiden Beispiele (Würfeln mit genau zwei 4ern; Flugbuchung mit weniger als 180 Erscheinenden) erneut, ohne sie zu lösen. Sie sollen mit dem Urnenmodell mit Zurücklegen modelliert werden."
    },
    "check": {
-    "unsupported": []
+    "unsupported": [
+     {
+      "claim": "Zurück zu den Beispielen / Motivation: \"Ziel ist es, diese Experimente mit dem Ziehen von Kugeln aus einer Urne zu modellieren\" and \"Sie sollen mit dem Urnenmodell mit Zurücklegen modelliert werden\". The slides (slide 13) say \"Versuchen Sie diese Experimente mit dem Ziehen von Kugeln aus einer Urne zu modellieren\", i.e. an exercise to try, not a stated goal or requirement.",
+      "kind": "distorted"
+     }
+    ]
    },
-   "cost": 0.00524849,
+   "cost": 0.00607689,
    "err": null
   },
   {
@@ -113,14 +106,14 @@
    ],
    "note": {
     "heading": "Von der hypergeometrischen zur Binomialverteilung",
-    "markdown": "Im Folgenden untersuchen wir die Zusammenhänge zwischen der hypergeometrischen Verteilung und der Binomialverteilung. Zur Vereinfachung sei $L = 2$.\n\nAngenommen, wir haben $N$ Kugeln in einer Urne. $N_1$ sind schwarz und $N - N_1$ sind weiß. Wir interessieren uns für die Anzahl der schwarzen Kugeln, die wir in $n$ Ziehungen erhalten. Die binomialen Wahrscheinlichkeiten hängen nur vom Verhältnis $N_1/N$ ab und nicht von den eigentlichen Zahlen $N_1$ und $N$.\n\nDies ist bei der hypergeometrischen Verteilung anders. Falls wir jedoch die Anzahl $N$ der Kugeln in der Urne erhöhen und $p = N_1/N$ und $n$ fixieren, erwarten wir, dass die Wahrscheinlichkeiten $P(|\\text{weiß}| = k)$ sich approximativ an die Binomialwahrscheinlichkeiten annähern.\n\n**Formal:**\n\n$$\nP(|\\text{Farbe 1}| = k) = \\frac{\\binom{N_1}{k}\\binom{N-N_1}{n-k}}{\\binom{N}{n}} = \\frac{N_1!}{k!(N_1-k)!}\\cdot\\frac{(N-N_1)!}{(n-k)!(N-N_1-n+k)!}\\cdot\\frac{n!(N-n)!}{N!}\n$$\n\n$$\n= \\binom{n}{k} \\frac{N_1 \\cdots (N_1-k+1)\\,(N-N_1)\\cdots(N-N_1-n+k+1)}{N \\cdots (N-k+1)\\,(N-k)\\cdots(N-n+1)}\n$$\n\nUnd für jedes fixe $k, \\ell$ haben wir\n\n$$\n\\frac{N_1-\\ell}{N-\\ell} \\to p \\qquad \\text{und} \\qquad \\frac{N-N_1-\\ell}{N-k-\\ell} \\to (1-p).\n$$",
+    "markdown": "Im Folgenden untersuchen wir die Zusammenhänge zwischen der hypergeometrischen Verteilung und der Binomialverteilung. Zur Vereinfachung sei $L = 2$.\n\nAngenommen, wir haben $N$ Kugeln in einer Urne. $N_1$ sind schwarz und $N - N_1$ sind weiß. Wir interessieren uns für die Anzahl der schwarzen Kugeln, die wir in $n$ Ziehungen erhalten.\n\nDie binomialen Wahrscheinlichkeiten hängen nur vom Verhältnis $N_1/N$ ab und nicht von den eigentlichen Zahlen $N_1$ und $N$. Dies ist bei der hypergeometrischen Verteilung anders. Falls wir jedoch die Anzahl $N$ der Kugeln in der Urne erhöhen und $p = N_1/N$ und $n$ fixieren, erwarten wir, dass die Wahrscheinlichkeiten $P(|\\text{weiß}| = k)$ sich approximativ an die Binomialwahrscheinlichkeiten annähern.\n\n**Formal:**\n\n$$\nP(|\\text{Farbe 1}| = k) = \\frac{\\binom{N_1}{k}\\cdot\\binom{N-N_1}{n-k}}{\\binom{N}{n}}\n$$\n\n$$\n= \\frac{\\dfrac{N_1!}{k!\\,(N_1-k)!}\\cdot\\dfrac{(N-N_1)!}{(n-k)!\\,(N-N_1-n+k)!}}{\\dfrac{N!}{n!\\,(N-n)!}}\n$$\n\n$$\n= \\binom{n}{k}\\,\\frac{N_1\\cdots(N_1-k+1)\\,(N-N_1)\\cdots(N-N_1-n+k+1)}{N\\cdots(N-k+1)\\,(N-k)\\cdots(N-n+1)}\n$$\n\nUnd für jedes fixe $k, \\ell$ haben wir\n\n$$\n\\frac{N_1-\\ell}{N-\\ell} \\to p \\qquad\\text{und}\\qquad \\frac{N-N_1-\\ell}{N-k-\\ell} \\to (1-p).\n$$",
     "skip": false,
     "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.00403739,
+   "cost": 0.0040165900000000004,
    "err": null
   }
  ]
