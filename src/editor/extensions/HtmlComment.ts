@@ -1,9 +1,29 @@
 import { Node } from '@tiptap/core'
+import type { Node as PMNode } from '@tiptap/pm/model'
+import { Plugin } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
 const COMMENT_NODE = 8
 
 interface HtmlCommentAttrs {
   text: string
+}
+
+const PROVENANCE: Record<string, string> = { lecturer: 'lecturer', me: 'personal', ai: 'ai' }
+
+// `<!--src:lecturer|me|ai-->` above a block says whose words it holds; the
+// comment stays a plain block so saving needs no special case.
+function provenanceDecorations(doc: PMNode) {
+  const decorations: Decoration[] = []
+  doc.forEach((node, offset, index) => {
+    if (node.type.name !== 'htmlComment') return
+    const source = PROVENANCE[/^\s*src:(\w+)\s*$/.exec(node.attrs.text as string)?.[1] ?? '']
+    const next = source ? doc.maybeChild(index + 1) : null
+    if (!next) return
+    const from = offset + node.nodeSize
+    decorations.push(Decoration.node(from, from + next.nodeSize, { 'data-source': source }))
+  })
+  return DecorationSet.create(doc, decorations)
 }
 
 // ProseMirror's DOMParser skips Comment nodes, so a plain `<!-- note -->` in a
@@ -34,6 +54,10 @@ export const HtmlComment = Node.create({
   renderHTML({ HTMLAttributes }) {
     const attrs = HTMLAttributes as HtmlCommentAttrs
     return ['div', { 'data-type': 'html-comment', 'data-text': attrs.text, style: 'display:none', contenteditable: 'false' }]
+  },
+
+  addProseMirrorPlugins() {
+    return [new Plugin({ props: { decorations: (state) => provenanceDecorations(state.doc) } })]
   },
 
   addStorage() {

@@ -8472,3 +8472,12 @@ input[type='checkbox']:focus-visible {
   .tree-row.selected { outline: 1px solid GrayText; outline-offset: -1px; }
   .canvas-legend-swatch { forced-color-adjust: none; }
 }
+
+/* Source provenance: `<!--src:lecturer|me|ai-->` marks the block after it. */
+.ProseMirror [data-source] {
+  border-left: 2px solid var(--source-color);
+  padding-left: 10px;
+}
+.ProseMirror [data-source='lecturer'] { --source-color: var(--accent); }
+.ProseMirror [data-source='personal'] { --source-color: var(--text-tertiary); }
+.ProseMirror [data-source='ai'] { --source-color: var(--warning); }

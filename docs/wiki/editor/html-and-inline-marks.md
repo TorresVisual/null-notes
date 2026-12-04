@@ -18,6 +18,7 @@ Markdown notes often contain raw HTML. The editor keeps it: unknown blocks and i
 - Attribute values must be encoded (`encodeAttr`) when written back.
 - HTML tags inside backticks would be literal, so marks that save as tags must not land inside code.
 - Inline comments are not kept; only block-level ones.
+- Provenance: `<!--src:lecturer-->`, `<!--src:me-->` or `<!--src:ai-->` above a block marks whose words it holds (unmarked is unlabelled). It is an ordinary `HtmlComment` block, so block-by-block saving keeps it; `HtmlComment` decorates the next block with `data-source`, drawn as a coloured left border in `index.css`.
 - Review-card state in `<!-- sr … -->` comments rides on `HtmlComment`/`SrState`; see [study](../study/index.md).
 
 ## Why
