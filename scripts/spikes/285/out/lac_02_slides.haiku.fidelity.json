@@ -7,35 +7,12 @@
     1
    ],
    "note": {
-    "heading": "Logic and Computability – Lecture 1: Propositional Logic",
-    "markdown": "**Course:** Logic and Computability\n**Lecture:** 1\n**Topic:** Propositional Logic\n**Lecturer:** Bettina Könighofer (bettina.koenighofer@isec.at)\n\n*Image source: https://xkcd.com/2497/*\n\nThe slide's image shows a comic-style chart titled \"Common Logic Gate Symbols\" with twelve invented gate symbols in three rows of four: AND Gate, OR Gate, NOT Gate, NOR Gate; XOR Gate, NAND Gate, NORX Gate, GAND Gate; XAND Gort, NORG XORT, ANDORX GANT, NORXNDOR GORGONAX.",
-    "skip": false
+    "heading": "Lecture 1: Propositional Logic (title slide)",
+    "markdown": "",
+    "skip": true,
+    "svgs": []
    },
-   "check": {
-    "unsupported": [
-     {
-      "claim": "The slide's image shows 'twelve invented gate symbols'.",
-      "kind": "wrong"
-     },
-     {
-      "claim": "AND Gate, OR Gate, NOT Gate, NOR Gate, XOR Gate and NAND Gate are presented as invented gate symbols.",
-      "kind": "distorted"
-     },
-     {
-      "claim": "The fourth gate in row two is labelled 'GAND Gate'.",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The NOTE gives the gate shapes only as a list of names and does not reproduce the drawn symbols (the standard gates AND, OR, NOT, NOR, XOR, NAND versus the invented shapes).",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The NOTE omits the TU Graz logo and the 'Science Passion Technology' tagline shown on the slide, which identify the university.",
-      "kind": "omitted-key-point"
-     }
-    ]
-   },
-   "cost": 0.00318225,
+   "cost": 0.0011898400000000002,
    "err": null
   },
   {
@@ -46,9 +23,10 @@
    "note": {
     "heading": "Plan for Today",
     "markdown": "",
-    "skip": true
+    "skip": true,
+    "svgs": []
    },
-   "cost": 0.0009573,
+   "cost": 0.00089444,
    "err": null
   },
   {
@@ -61,9 +39,10 @@
    "note": {
     "heading": "Learning Outcomes",
     "markdown": "",
-    "skip": true
+    "skip": true,
+    "svgs": []
    },
-   "cost": 0.0017211000000000001,
+   "cost": 0.0015381400000000001,
    "err": null
   },
   {
@@ -78,18 +57,28 @@
    ],
    "note": {
     "heading": "Why are we interested in Logic?",
-    "markdown": "**Logic in CS** aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.\n\n### Ambiguous natural language\n\nAmbiguous sentences show why a precise language is needed:\n\n- \"We are looking for teachers of Norwegian and Swedish.\"\n  - What is the meaning of this sentence?\n\nThe slide illustrates the sentence with two numbered pictures:\n\n- **Panel 1:** two teachers. One holds a Norwegian flag and the other holds a Swedish flag.\n- **Panel 2:** four teachers, each shown with a Norwegian flag and a Swedish flag stacked together.\n\nBoth panels are labelled (1 and 2) so that the two possible readings of the sentence can be compared.\n\n### Ambiguous specification\n\n- \"The system should give a $grant_1$ or a $grant_2$.\"\n  - What is the meaning of this sentence?\n\nThe accompanying figure is an arbiter with two request inputs and two grant outputs:\n\n```mermaid\nflowchart LR\n    request1 --> Arbiter\n    request2 --> Arbiter\n    Arbiter --> grant1\n    Arbiter --> grant2\n```\n\n### Formal specifications\n\nGiven a **formal specification** expressed in logic, one can:\n\n- automatically **prove** that the system satisfies the specification;\n- use techniques such as model checking, theorem proving, and SMT solving.",
-    "skip": false
+    "markdown": "Logic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.\n\nExample of **ambiguous** sentences:\n\n- \"We are looking for teachers of Norwegian and Swedish.\"\n  - What is the meaning of this sentence?\n\n![Person thinking, with a question mark](thinking-person.svg)\n\nThe sentence is shown two ways, labelled 1 and 2. In panel 1, one teacher carries the Norwegian flag and another teacher carries the Swedish flag. In panel 2, two teachers each carry both the Norwegian and the Swedish flag.\n\n![Two pictured readings of the teachers sentence, labelled 1 and 2](teachers-norwegian-swedish.svg)\n\nExample of **ambiguous** sentences:\n\n- \"The system should give a $grant_1$ or a $grant_2$.\"\n  - What is the meaning of this sentence?\n\nThe arbiter maps two requests to two grants:\n\n```mermaid\nflowchart LR\n    request1 --> Arbiter\n    request2 --> Arbiter\n    Arbiter --> grant1\n    Arbiter --> grant2\n```\n\nLogic in computer science aims to develop *languages* for formulating *specifications* to **unambiguously** capture desired system behavior.\n\nGiven a *formal specification* expressed in logic:\n\n- Automatically *prove* that the system *satisfies specification*\n- Use techniques like model checking, theorem proving, SMT solving…",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "thinking-person",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 160\" width=\"120\" height=\"160\"><rect width=\"120\" height=\"160\" fill=\"#ffffff\"/><circle cx=\"45\" cy=\"30\" r=\"16\" fill=\"#000000\"/><rect x=\"30\" y=\"48\" width=\"30\" height=\"60\" fill=\"#000000\"/><rect x=\"20\" y=\"55\" width=\"12\" height=\"40\" fill=\"#000000\" transform=\"rotate(20 26 55)\"/><rect x=\"30\" y=\"105\" width=\"12\" height=\"45\" fill=\"#000000\"/><rect x=\"48\" y=\"105\" width=\"12\" height=\"45\" fill=\"#000000\"/><circle cx=\"88\" cy=\"20\" r=\"14\" fill=\"none\" stroke=\"#000000\" stroke-width=\"3\"/><text x=\"88\" y=\"27\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#000000\">?</text></svg>"
+     },
+     {
+      "name": "teachers-norwegian-swedish",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 340\" width=\"340\" height=\"340\"><rect width=\"340\" height=\"340\" fill=\"#ffffff\"/><text x=\"75\" y=\"22\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#e07a20\">1</text><text x=\"250\" y=\"22\" font-size=\"18\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#e07a20\">2</text><rect x=\"10\" y=\"30\" width=\"130\" height=\"300\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\"/><rect x=\"170\" y=\"30\" width=\"160\" height=\"300\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.5\"/><rect x=\"25\" y=\"70\" width=\"70\" height=\"40\" fill=\"#BA0C2F\"/><rect x=\"40\" y=\"70\" width=\"10\" height=\"40\" fill=\"#FFFFFF\"/><rect x=\"25\" y=\"85\" width=\"70\" height=\"10\" fill=\"#FFFFFF\"/><rect x=\"43\" y=\"70\" width=\"4\" height=\"40\" fill=\"#00205B\"/><rect x=\"25\" y=\"88\" width=\"70\" height=\"4\" fill=\"#00205B\"/><circle cx=\"115\" cy=\"75\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"103\" y=\"89\" width=\"24\" height=\"45\" fill=\"#1F3A6B\"/><rect x=\"25\" y=\"200\" width=\"70\" height=\"40\" fill=\"#006AA7\"/><rect x=\"40\" y=\"200\" width=\"10\" height=\"40\" fill=\"#FECC00\"/><rect x=\"25\" y=\"215\" width=\"70\" height=\"10\" fill=\"#FECC00\"/><circle cx=\"115\" cy=\"205\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"103\" y=\"219\" width=\"24\" height=\"45\" fill=\"#1F3A6B\"/><rect x=\"185\" y=\"55\" width=\"60\" height=\"28\" fill=\"#BA0C2F\"/><rect x=\"203\" y=\"55\" width=\"8\" height=\"28\" fill=\"#FFFFFF\"/><rect x=\"185\" y=\"65\" width=\"60\" height=\"8\" fill=\"#FFFFFF\"/><rect x=\"205\" y=\"55\" width=\"4\" height=\"28\" fill=\"#00205B\"/><rect x=\"185\" y=\"67\" width=\"60\" height=\"4\" fill=\"#00205B\"/><rect x=\"185\" y=\"85\" width=\"60\" height=\"28\" fill=\"#006AA7\"/><rect x=\"203\" y=\"85\" width=\"8\" height=\"28\" fill=\"#FECC00\"/><rect x=\"185\" y=\"95\" width=\"60\" height=\"8\" fill=\"#FECC00\"/><circle cx=\"290\" cy=\"95\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"278\" y=\"109\" width=\"24\" height=\"40\" fill=\"#1F3A6B\"/><rect x=\"185\" y=\"190\" width=\"60\" height=\"28\" fill=\"#BA0C2F\"/><rect x=\"203\" y=\"190\" width=\"8\" height=\"28\" fill=\"#FFFFFF\"/><rect x=\"185\" y=\"200\" width=\"60\" height=\"8\" fill=\"#FFFFFF\"/><rect x=\"205\" y=\"190\" width=\"4\" height=\"28\" fill=\"#00205B\"/><rect x=\"185\" y=\"202\" width=\"60\" height=\"4\" fill=\"#00205B\"/><rect x=\"185\" y=\"220\" width=\"60\" height=\"28\" fill=\"#006AA7\"/><rect x=\"203\" y=\"220\" width=\"8\" height=\"28\" fill=\"#FECC00\"/><rect x=\"185\" y=\"230\" width=\"60\" height=\"8\" fill=\"#FECC00\"/><circle cx=\"290\" cy=\"225\" r=\"11\" fill=\"#F2C9A0\" stroke=\"#000000\"/><rect x=\"278\" y=\"239\" width=\"24\" height=\"40\" fill=\"#1F3A6B\"/></svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "Both panels are labelled (1 and 2) so that the two possible readings of the sentence can be compared.",
-      "kind": "invented"
+      "claim": "The thinking-person icon (shown beside the 'grant1 or grant2' example on slide 10) is missing from the NOTE. The NOTE includes this figure only once, after the teachers example from slide 8.",
+      "kind": "figure-missing-or-wrong"
      }
     ]
    },
-   "cost": 0.00614115,
+   "cost": 0.009569789999999998,
    "err": null
   },
   {
@@ -103,27 +92,24 @@
     17
    ],
    "note": {
-    "heading": "Logic and valid argumentation",
-    "markdown": "**Why logic?** With logic, we can prove that an argumentation is valid.\n\n**Example argument**\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n\n---\n\n4. Therefore, there were taxis at the airport.\n\nOn the slide, a horizontal rule separates premises 1–3 from conclusion 4. The keywords *If*, *and*, *then*, *not*, *Therefore*, *no* and the phrases *plane did arrive late* and *were taxis* are highlighted in colour.\n\n**Annotations on the argument**\n\n- A yellow outline encloses premises 1–3, with an arrow pointing to it labelled: \"Knowledge that we have. Facts that we know are true.\"\n- A blue outline encloses conclusion 4, with an arrow pointing to it from the label: \"Deduce new knowledge: Prove that sentence 4 follows from the sentences 1, 2, and 3.\"\n\n**Intuitive reasoning**\n\n- If there were no taxis, Alice would have been late for her appointment since the plane was delayed.\n- However, since she was not late, there must have been available taxis at the airport.\n\n**Symbolic notation**\n\n- $planeLate$: The plane arrives late.\n- $taxi$: There are taxis at the airport.\n- $appLate$: Alice is late for the appointment.",
-    "skip": false
+    "heading": "Why are we interested in Logic?",
+    "markdown": "Logic lets us prove that an argumentation is valid.\n\n**Example argument**\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n\nA horizontal line separates the premises from the conclusion.\n\n4. Therefore, there were taxis at the airport.\n\n**Knowledge and deduction**\n\n- Sentences 1–3 are the knowledge we have: facts that we know are true.\n- Sentence 4 is new knowledge that we want to deduce. The task is to prove that sentence 4 follows from sentences 1, 2, and 3.\n\n**Symbols**\n\n- $planeLate$: the plane arrives late.\n- $taxi$: there are taxis at the airport.\n- $appLate$: Alice is late for the appointment.\n\n**Intuitive reasoning**\n\n- If there were no taxis, Alice would have been late for her appointment, since the plane was delayed.\n- However, since she was not late, there must have been available taxis at the airport.",
+    "skip": false,
+    "svgs": []
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The keywords If, and, then, not, Therefore, no and the phrases 'plane did arrive late' and 'were taxis' are highlighted in colour.",
-      "kind": "distorted"
-     },
-     {
-      "claim": "Omitted the slide 15 prompt 'Intuitive Reasoning?' that introduces the shift from the formal argument to intuitive reasoning.",
+      "claim": "Slide 12 uses color and bold emphasis on logical keywords (\"If\", \"and\", \"no\", \"then\", \"not\", \"Therefore\") and on predicate words. The NOTE does not mention this emphasis or the role of these connectives in the argument.",
       "kind": "omitted-key-point"
      },
      {
-      "claim": "Omitted the thinking-person figure with a question mark on slide 15, which accompanies the 'Intuitive Reasoning?' prompt.",
+      "claim": "Slide 15 shows a figure of a person in a thinking pose with a question mark, next to the prompt \"Intuitive Reasoning?\". The NOTE does not include this figure.",
       "kind": "figure-missing-or-wrong"
      }
     ]
    },
-   "cost": 0.00580785,
+   "cost": 0.0060038900000000004,
    "err": null
   },
   {
@@ -134,14 +120,15 @@
     20
    ],
    "note": {
-    "heading": "Logic: proving that an argument is valid",
-    "markdown": "With logic, we can prove that an argumentation is valid.\n\n**Example 1: plane, taxis and Alice**\n\nAn argument with three premises and a conclusion:\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n4. Therefore, there were taxis at the airport.\n\nOn the slide, a horizontal line separates premises 1–3 from the conclusion 4.\n\nSymbolisation used on the slide:\n\n- $planeLate$: the plane arrives late.\n- $taxi$: there are taxis at the airport.\n- $appLate$: Alice is late for the appointment.\n\nThe same argument in formal notation (a horizontal line separates premises 1–3 from conclusion 4):\n\n1. $(planeLate \\land \\neg taxi) \\rightarrow appLate$\n2. $\\neg appLate$\n3. $planeLate$\n4. $taxi$\n\n**How can we prove that?**\n\nThe slide poses the question \"How can we prove that?\" and gives these points:\n\n- Natural Deduction, to be covered next week\n- Defines a fixed set of rewriting rules\n- Creates proofs that can be checked automatically\n\n**Example 2: sunscreen and sunburn**\n\n1. If the sun is shining and John has no sunscreen, then John gets a sunburn.\n2. John has no sunburn.\n3. The sun was shining.\n4. Therefore, John had sunscreen with him.\n\nNo symbolisation is given for this example on the slide.",
-    "skip": false
+    "heading": "Why are we interested in Logic?",
+    "markdown": "With logic, we can prove that an argumentation is valid.\n\n**Example 1 (plane and Alice)**\n\nNatural-language argument:\n\n1. If the plane arrives late and there are no taxis at the airport, then Alice is late for her appointment.\n2. Alice is not late for her appointment.\n3. The plane did arrive late.\n\nConclusion (line 4, \"Therefore\"): there were taxis at the airport.\n\nSymbol definitions:\n\n| Symbol | Meaning |\n|---|---|\n| $planeLate$ | The plane arrives late. |\n| $taxi$ | There are taxis at the airport. |\n| $appLate$ | Alice is late for the appointment. |\n\nFormalised argument:\n\n1. $(planeLate \\wedge \\neg taxi) \\rightarrow appLate$\n2. $\\neg appLate$\n3. $planeLate$\n\n---\n\n4. $taxi$\n\n**How can we prove that?**\n\n- Natural Deduction, covered next week.\n- It defines a fixed set of rewriting rules.\n- It creates proofs that can be checked automatically.\n\n**Example 2 (sun and sunscreen)**\n\n1. If the sun is shining and John has no sunscreen, then John gets a sunburn.\n2. John has no sunburn.\n3. The sun was shining.\n\nConclusion (line 4, \"Therefore\"): John had sunscreen with him.",
+    "skip": false,
+    "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.00489925,
+   "cost": 0.004369990000000001,
    "err": null
   }
  ]

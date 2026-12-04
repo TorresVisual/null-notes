@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 525" width="940" height="525" font-family="Calibri, Arial, sans-serif">
+  <rect width="940" height="525" fill="#ffffff"/>
+  <!-- ring -->
+  <circle cx="465" cy="300" r="178" fill="none" stroke="#4a86c5" stroke-width="1.5"/>
+  <!-- divider -->
+  <line x1="423" y1="95" x2="488" y2="425" stroke="#4a86c5" stroke-width="1.5"/>
+  <!-- MSB badges -->
+  <rect x="460" y="225" width="72" height="26" fill="#1e7e1e"/>
+  <text x="466" y="244" font-size="16" fill="#ffffff">MSB is 0</text>
+  <rect x="350" y="316" width="74" height="26" fill="#c0504d"/>
+  <text x="357" y="335" font-size="16" fill="#ffffff">MSB is 1</text>
+  <!-- sign symbols -->
+  <text x="496" y="302" font-size="38" font-weight="bold" fill="#1e8c1e">+</text>
+  <text x="416" y="312" font-size="38" font-weight="bold" fill="#d00000">-</text>
+  <!-- negative side: codes (red leading bit) and values (red) -->
+  <text x="352" y="124" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>111</text>
+  <text x="402" y="185" font-size="20" fill="#d00000">-1</text>
+  <text x="283" y="158" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>110</text>
+  <text x="357" y="219" font-size="20" fill="#d00000">-2</text>
+  <text x="233" y="218" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>101</text>
+  <text x="330" y="264" font-size="20" fill="#d00000">-3</text>
+  <text x="216" y="306" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>100</text>
+  <text x="317" y="306" font-size="20" fill="#d00000">-4</text>
+  <text x="330" y="361" font-size="20" fill="#d00000">-5</text>
+  <text x="233" y="406" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>011</text>
+  <text x="362" y="401" font-size="20" fill="#d00000">-6</text>
+  <text x="411" y="421" font-size="20" fill="#d00000">-7</text>
+  <!-- positive side: codes and values (green) -->
+  <text x="440" y="114" font-size="20" fill="#1e8c1e">0000</text>
+  <text x="458" y="176" font-size="20" fill="#1e8c1e">+0</text>
+  <text x="524" y="124" font-size="20" fill="#1e8c1e">0001</text>
+  <text x="508" y="194" font-size="20" fill="#1e8c1e">+1</text>
+  <text x="598" y="161" font-size="20" fill="#1e8c1e">0010</text>
+  <text x="557" y="219" font-size="20" fill="#1e8c1e">+2</text>
+  <text x="652" y="218" font-size="20" fill="#1e8c1e">0011</text>
+  <text x="591" y="263" font-size="20" fill="#1e8c1e">+3</text>
+  <text x="667" y="306" font-size="20" fill="#1e8c1e">0100</text>
+  <text x="602" y="306" font-size="20" fill="#1e8c1e">+4</text>
+  <text x="583" y="354" font-size="20" fill="#1e8c1e">+5</text>
+  <text x="654" y="401" font-size="20" fill="#1e8c1e">0101</text>
+  <text x="557" y="402" font-size="20" fill="#1e8c1e">+6</text>
+  <text x="498" y="429" font-size="20" fill="#1e8c1e">+7</text>
+  <!-- bottom code -->
+  <text x="452" y="462" font-size="20" fill="#000000"><tspan fill="#d00000" font-weight="bold">1</tspan>000</text>
+</svg>

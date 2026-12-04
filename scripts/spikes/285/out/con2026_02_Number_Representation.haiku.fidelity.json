@@ -7,11 +7,12 @@
     1
    ],
    "note": {
-    "heading": "Computer Organization and Networks – Chapter 2: Number Representation",
-    "markdown": "**Course:** Computer Organization and Networks (IDB04002UF)\n**Chapter:** 2 – Number Representation\n**Term:** Winter 2026/2027\n**Lecturer:** Stefan Mangard, isec.tugraz.at",
-    "skip": true
+    "heading": "Computer Organization and Networks (IDB04002UF) – Chapter 2: Number Representation",
+    "markdown": "**Computer Organization and Networks (IDB04002UF)**\nChapter 2 – Number Representation\nWinter 2026/2027\nStefan Mangard, isec.tugraz.at",
+    "skip": true,
+    "svgs": []
    },
-   "cost": 0.0009491,
+   "cost": 0.0011605400000000003,
    "err": null
   },
   {
@@ -22,12 +23,13 @@
    "note": {
     "heading": "How to Represent Information?",
     "markdown": "Combinational circuits allow to compute a logic function that takes $N$ input wires and that calculates $M$ output wires.\n\nIn order to create circuits for all kinds of data, we need to agree how to represent information. In particular, we need an agreement for:\n\n- Numbers\n- Text\n- Pictures, photos\n- Audio\n- Video\n- Executables",
-    "skip": false
+    "skip": false,
+    "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.00222475,
+   "cost": 0.00187928,
    "err": null
   },
   {
@@ -36,23 +38,20 @@
     3
    ],
    "note": {
-    "heading": "Slide 3",
-    "markdown": "The slide has no text beyond the site label \"isec.tugraz.at\" in the top-right corner and the slide number \"3\" in the bottom-right corner. The body consists of four photographs of wooden matchsticks with blue heads, placed on a white background from left to right:\n\n- Group 1: 1 matchstick.\n- Group 2: 2 matchsticks, lying at a slight angle to each other.\n- Group 3: 3 matchsticks, arranged side by side.\n- Group 4: 4 matchsticks, bunched closely together.\n\nThe groups increase in count from left to right (1, 2, 3, 4). The slide gives no caption, label or explanation of what the groups represent.",
-    "skip": false
-   },
-   "check": {
-    "unsupported": [
+    "heading": "Slide 3: Matchsticks",
+    "markdown": "The slide shows four groups of matchsticks with blue heads, from left to right containing one, two, three and four matches.\n\n![Four groups of blue-tipped matchsticks containing one, two, three and four matches](matchsticks-groups.svg)",
+    "skip": false,
+    "svgs": [
      {
-      "claim": "The body is placed on a white background from left to right, with the photographs presented on that white background.",
-      "kind": "distorted"
-     },
-     {
-      "claim": "The slide's photographs show the matchsticks on a brown wooden surface, which the NOTE does not mention. Only the group 1 photo sits on white. Groups 2, 3 and 4 include a visible wood-grain backdrop.",
-      "kind": "omitted-key-point"
+      "name": "matchsticks-groups",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 530\" width=\"940\" height=\"530\"><rect x=\"0\" y=\"0\" width=\"940\" height=\"530\" fill=\"#ffffff\"/><g id=\"group-1\"><line x1=\"283\" y1=\"186\" x2=\"277\" y2=\"290\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"283\" cy=\"188\" r=\"7\" fill=\"#5b84e0\"/></g><g id=\"group-2\"><rect x=\"412\" y=\"175\" width=\"48\" height=\"215\" fill=\"#a07a52\"/><line x1=\"427\" y1=\"190\" x2=\"418\" y2=\"365\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"427\" cy=\"192\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"451\" y1=\"203\" x2=\"436\" y2=\"378\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"451\" cy=\"205\" r=\"7\" fill=\"#5b84e0\"/></g><g id=\"group-3\"><rect x=\"555\" y=\"168\" width=\"74\" height=\"176\" fill=\"#a07a52\"/><line x1=\"570\" y1=\"186\" x2=\"563\" y2=\"340\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"570\" cy=\"188\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"594\" y1=\"198\" x2=\"585\" y2=\"342\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"594\" cy=\"200\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"623\" y1=\"192\" x2=\"620\" y2=\"342\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"623\" cy=\"194\" r=\"7\" fill=\"#5b84e0\"/></g><g id=\"group-4\"><rect x=\"682\" y=\"168\" width=\"78\" height=\"101\" fill=\"#a07a52\"/><line x1=\"698\" y1=\"195\" x2=\"696\" y2=\"266\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"698\" cy=\"196\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"712\" y1=\"199\" x2=\"712\" y2=\"268\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"712\" cy=\"200\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"722\" y1=\"186\" x2=\"727\" y2=\"266\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"722\" cy=\"187\" r=\"7\" fill=\"#5b84e0\"/><line x1=\"735\" y1=\"194\" x2=\"740\" y2=\"266\" stroke=\"#e6cf9f\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"735\" cy=\"195\" r=\"7\" fill=\"#5b84e0\"/></g></svg>"
      }
     ]
    },
-   "cost": 0.00308975,
+   "check": {
+    "unsupported": []
+   },
+   "cost": 0.0038175899999999996,
    "err": null
   },
   {
@@ -62,23 +61,24 @@
     5
    ],
    "note": {
-    "heading": "Roman numerals counted with matchsticks",
-    "markdown": "Roman numerals are introduced by counting matchsticks. Each group of matchsticks is paired with a written numeral.\n\n**Version 1 (slide 4)**\n\nFour photographed groups of matchsticks sit above four rows of black vertical bars, one row per group:\n\n- 1 matchstick, written as `I`\n- 2 matchsticks, written as `II`\n- 3 matchsticks, written as `III`\n- 4 matchsticks, written as `IIII`\n\nThe fourth numeral on this slide is written `IIII`, not `IV`.\n\n**Version 2.0 (slide 5)**\n\nThe same four matchstick groups appear, now with Roman numerals below them:\n\n- 1 matchstick: `I`\n- 2 matchsticks: `II`\n- 3 matchsticks: `III`\n- 4 matchsticks: `IV`\n\nThe `IV` is set in red, which marks it as the changed symbol compared with version 1.",
-    "skip": false
-   },
-   "check": {
-    "unsupported": [
+    "heading": "Roman numerals with matchsticks",
+    "markdown": "Each matchstick stands for one unit, and a group of matchsticks is written as the same number of marks, one for each stick:\n\n- one matchstick: I\n- two matchsticks: II\n- three matchsticks: III\n- four matchsticks: IIII (first version of the slide)\n\n![Matchstick groups of one to four, each with its tally bars underneath](romans-matchsticks-tally.svg)\n\nThe revised version (ver 2.0) writes four as IV, shown in red, instead of IIII. The other numerals stay the same: I, II, III.\n\n![Matchstick groups of one to four with Roman numerals I, II, III and IV, where IV is in red](romans-matchsticks-numerals-v2.svg)",
+    "skip": false,
+    "svgs": [
      {
-      "claim": "Four photographed groups of matchsticks sit above four rows of black vertical bars, one row per group",
-      "kind": "figure-missing-or-wrong"
+      "name": "romans-matchsticks-tally",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 520\" width=\"940\" height=\"520\"><rect width=\"940\" height=\"520\" fill=\"#ffffff\"/><g stroke=\"#b8a070\" stroke-width=\"1\" fill=\"#f3e3b5\"><rect x=\"268\" y=\"175\" width=\"24\" height=\"118\"/><rect x=\"412\" y=\"175\" width=\"22\" height=\"215\"/><rect x=\"436\" y=\"190\" width=\"22\" height=\"200\"/><rect x=\"556\" y=\"178\" width=\"22\" height=\"165\"/><rect x=\"580\" y=\"186\" width=\"22\" height=\"157\"/><rect x=\"604\" y=\"183\" width=\"22\" height=\"160\"/><rect x=\"694\" y=\"186\" width=\"20\" height=\"82\"/><rect x=\"708\" y=\"190\" width=\"20\" height=\"78\"/><rect x=\"720\" y=\"180\" width=\"20\" height=\"88\"/><rect x=\"734\" y=\"186\" width=\"20\" height=\"82\"/></g><g fill=\"#2f5bd3\"><circle cx=\"280\" cy=\"186\" r=\"8\"/><circle cx=\"423\" cy=\"186\" r=\"8\"/><circle cx=\"447\" cy=\"196\" r=\"8\"/><circle cx=\"567\" cy=\"186\" r=\"8\"/><circle cx=\"591\" cy=\"196\" r=\"8\"/><circle cx=\"615\" cy=\"190\" r=\"8\"/><circle cx=\"704\" cy=\"192\" r=\"7\"/><circle cx=\"716\" cy=\"197\" r=\"7\"/><circle cx=\"728\" cy=\"184\" r=\"7\"/><circle cx=\"742\" cy=\"194\" r=\"7\"/></g><g fill=\"#000000\"><rect x=\"268\" y=\"405\" width=\"8\" height=\"67\"/><rect x=\"422\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"447\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"552\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"580\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"607\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"683\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"706\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"729\" y=\"405\" width=\"7\" height=\"67\"/><rect x=\"752\" y=\"405\" width=\"7\" height=\"67\"/></g></svg>"
      },
      {
-      "claim": "The IV is set in red, which marks it as the changed symbol compared with version 1",
-      "kind": "invented"
+      "name": "romans-matchsticks-numerals-v2",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 520\" width=\"940\" height=\"520\"><rect width=\"940\" height=\"520\" fill=\"#ffffff\"/><g stroke=\"#b8a070\" stroke-width=\"1\" fill=\"#f3e3b5\"><rect x=\"268\" y=\"175\" width=\"24\" height=\"118\"/><rect x=\"412\" y=\"175\" width=\"22\" height=\"215\"/><rect x=\"436\" y=\"190\" width=\"22\" height=\"200\"/><rect x=\"556\" y=\"178\" width=\"22\" height=\"165\"/><rect x=\"580\" y=\"186\" width=\"22\" height=\"157\"/><rect x=\"604\" y=\"183\" width=\"22\" height=\"160\"/><rect x=\"694\" y=\"186\" width=\"20\" height=\"82\"/><rect x=\"708\" y=\"190\" width=\"20\" height=\"78\"/><rect x=\"720\" y=\"180\" width=\"20\" height=\"88\"/><rect x=\"734\" y=\"186\" width=\"20\" height=\"82\"/></g><g fill=\"#2f5bd3\"><circle cx=\"280\" cy=\"186\" r=\"8\"/><circle cx=\"423\" cy=\"186\" r=\"8\"/><circle cx=\"447\" cy=\"196\" r=\"8\"/><circle cx=\"567\" cy=\"186\" r=\"8\"/><circle cx=\"591\" cy=\"196\" r=\"8\"/><circle cx=\"615\" cy=\"190\" r=\"8\"/><circle cx=\"704\" cy=\"192\" r=\"7\"/><circle cx=\"716\" cy=\"197\" r=\"7\"/><circle cx=\"728\" cy=\"184\" r=\"7\"/><circle cx=\"742\" cy=\"194\" r=\"7\"/></g><g font-family=\"Calibri, Arial, sans-serif\" font-size=\"92\" fill=\"#000000\"><text x=\"266\" y=\"470\">I</text><text x=\"418\" y=\"470\">II</text><text x=\"546\" y=\"470\">III</text><text x=\"676\" y=\"470\" fill=\"#ff0000\">IV</text></g></svg>"
      }
     ]
    },
-   "cost": 0.00421735,
+   "check": {
+    "unsupported": []
+   },
+   "cost": 0.005492390000000001,
    "err": null
   },
   {
@@ -87,23 +87,20 @@
     6
    ],
    "note": {
-    "heading": "Al-Chwarizmi and the positional number system",
-    "markdown": "Al-Chwarizmi introduced the **positional number system**.\n\nThe slide shows a statue of Muhammad ibn Musa al-Khwarizmi holding an astrolabe, with a callout pointing to him that reads \"Al-Chwarizmi introduced the **positional number system**\". To the right is a page of Arabic manuscript text, with the title \"كتاب الجبر والمقابلة\" (Kitab al-jabr wa'l-muqabala) at the top. Below the statue is an excerpt from Wikipedia:\n\n- Muhammad ibn Musa al-Khwarizmi (Persian: محمد بن موسی خوارزمی; c. 780 – c. 850), Arabized as al-Khwarizmi and formerly Latinized as Algorithmi, was a Persian polymath who produced vastly influential works in mathematics, astronomy, and geography.\n- Around 820 CE he was appointed as the astronomer and head of the library of the House of Wisdom in Baghdad.",
-    "skip": false
-   },
-   "check": {
-    "unsupported": [
+    "heading": "Al-Khwarizmi and the positional number system",
+    "skip": false,
+    "markdown": "**Al-Chwarizmi introduced the positional number system.**\n\n![Slide layout: a blue callout box reading \"Al-Chwarizmi introduced the positional number system\" points to a photo of the statue of Muhammad ibn Musa al-Khwarizmi, and a manuscript page is shown on the right](slide6-callout-layout.svg)\n\nThe slide also reproduces an excerpt from Wikipedia, \"From Wikipedia, the free encyclopedia\":\n\n> **Muḥammad ibn Mūsā al-Khwārizmī** (Persian: محمد بن موسی خوارزمی Muhammad Khwarizmi; c. 780 – c. 850), Arabized as al-Khwarizmi and formerly Latinized as *Algorithmi*, was a Persian polymath who produced vastly influential works in mathematics, astronomy, and geography. Around 820 CE he was appointed as the astronomer and head of the library of the House of Wisdom in Baghdad.\n\nOther lines on the slide: \"*al-Khwarizmi*\" redirects here. For other uses, see *al-Khwarizmi (disambiguation)*.\n\nSource given on the slide: isec.tugraz.at",
+    "svgs": [
      {
-      "claim": "The manuscript page on the right has the title \"كتاب الجبر والمقابلة\" (Kitab al-jabr wa'l-muqabala) at the top.",
-      "kind": "wrong"
-     },
-     {
-      "claim": "The slide's source attribution \"isec.tugraz.at\" is not mentioned in the NOTE.",
-      "kind": "omitted-key-point"
+      "name": "slide6-callout-layout",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"300\" viewBox=\"0 0 600 300\">\n  <rect x=\"0\" y=\"0\" width=\"600\" height=\"300\" fill=\"#ffffff\"/>\n  <rect x=\"10\" y=\"10\" width=\"180\" height=\"280\" fill=\"#d9d9d9\" stroke=\"#333333\"/>\n  <text x=\"100\" y=\"150\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" fill=\"#000000\">Statue photo</text>\n  <text x=\"100\" y=\"170\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"12\" fill=\"#000000\">Muhammad ibn Musa al-Khwarizmi</text>\n  <polygon points=\"190,150 300,50 300,110\" fill=\"#3a8ad8\"/>\n  <rect x=\"300\" y=\"20\" width=\"270\" height=\"90\" rx=\"6\" fill=\"#3a8ad8\"/>\n  <text x=\"435\" y=\"56\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" fill=\"#ffffff\">Al-Chwarizmi introduced the</text>\n  <text x=\"435\" y=\"84\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"16\" font-weight=\"bold\" fill=\"#ffffff\">positional number system</text>\n  <rect x=\"400\" y=\"150\" width=\"190\" height=\"130\" fill=\"#f5efe0\" stroke=\"#333333\"/>\n  <text x=\"495\" y=\"212\" text-anchor=\"middle\" font-family=\"Arial\" font-size=\"14\" fill=\"#000000\">Manuscript page photo</text>\n</svg>"
      }
     ]
    },
-   "cost": 0.00331845,
+   "check": {
+    "unsupported": []
+   },
+   "cost": 0.00448329,
    "err": null
   },
   {
@@ -113,13 +110,14 @@
    ],
    "note": {
     "heading": "Decimal Numbers",
-    "markdown": "- The decimal system uses ten symbols: $0, 1, 2, \\ldots, 9$.\n- With $n$ positions, there are $10^n$ possible different values.",
-    "skip": false
+    "markdown": "- The decimal system uses ten symbols: $0, 1, 2, \\ldots, 9$\n- With $n$ positions, there are $10^{n}$ possible different values.",
+    "skip": false,
+    "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.00221735,
+   "cost": 0.00212559,
    "err": null
   },
   {
@@ -129,13 +127,19 @@
    ],
    "note": {
     "heading": "Positional Number System",
-    "markdown": "## Positional number system\n\nA positional number system has base $b$, which means there are $b$ different symbols.\n\nDigit positions are written as powers of $b$, with a comma (radix point) between the $b^0$ and $b^{-1}$ positions:\n\n$$\\dots\\ b^{3}\\quad b^{2}\\quad b^{1}\\quad b^{0}\\ ,\\ b^{-1}\\quad b^{-2}\\quad b^{-3}\\ \\dots$$\n\nA blue arrow labelled \"comma\" points up to the gap between the $b^0$ and $b^{-1}$ positions.\n\n### Decimal system (base ten)\n\n| Position name | Power of 10 |\n|---|---|\n| ... | ... |\n| Hundredth | $10^{-2}$ |\n| Tenth | $10^{-1}$ |\n| Ones (highlighted in red) | $10^{0}$ |\n| Tens | $10^{1}$ |\n| Hundreds | $10^{2}$ |\n| Thousands | $10^{3}$ |\n| ... | ... |\n\n### Examples in the decimal system\n\nInteger part:\n\n$$2345 = 2\\cdot 10^{3} + 3\\cdot 10^{2} + 4\\cdot 10^{1} + 5\\cdot 10^{0}$$\n\nFractional part:\n\n$$345.67 = 3\\cdot 100 + 4\\cdot 10 + 5\\cdot 1 + 6\\cdot \\frac{1}{10} + 7\\cdot \\frac{1}{100}$$",
-    "skip": false
+    "markdown": "Positional number system with base $b$ (we have $b$ different symbols):\n\n- $\\ldots\\, b^3 \\quad b^2 \\quad b^1 \\quad b^0 \\,.\\, b^{-1} \\quad b^{-2} \\quad b^{-3} \\ldots$\n\n![Positional number system: powers of b with the comma between b^0 and b^{-1}](positional-number-system-comma.svg)\n\n**Decimal system (base is \"ten\"):**\n\n| Position | Value |\n|---|---|\n| ... | ... |\n| Hundredth | $10^{-2}$ |\n| Tenth | $10^{-1}$ |\n| Ones | $10^{0}$ |\n| Tens | $10^{1}$ |\n| Hundreds | $10^{2}$ |\n| Thousands | $10^{3}$ |\n| ... | ... |\n\nIn the case of the decimal system:\n\n- $2345 = 2 \\cdot 10^3 + 3 \\cdot 10^2 + 4 \\cdot 10^1 + 5 \\cdot 10^0 \\ldots$\n- $345.67 = 3 \\cdot 100 + 4 \\cdot 10 + 5 \\cdot 1 + 6 \\cdot \\frac{1}{10} + 7 \\cdot \\frac{1}{100}$",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "positional-number-system-comma",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"740\" height=\"170\" viewBox=\"0 0 740 170\"><rect width=\"740\" height=\"170\" fill=\"#ffffff\"/><defs><style>text{font-family:Calibri,Arial,sans-serif;fill:#000000}</style></defs><g font-size=\"24\"><text x=\"15\" y=\"60\">...</text><text x=\"90\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">3</tspan></text><text x=\"180\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">2</tspan></text><text x=\"270\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">1</tspan></text><text x=\"360\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">0</tspan></text><text x=\"418\" y=\"60\">.</text><text x=\"450\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">-1</tspan></text><text x=\"530\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">-2</tspan></text><text x=\"610\" y=\"60\">b<tspan baseline-shift=\"super\" font-size=\"15\">-3</tspan></text><text x=\"690\" y=\"60\">...</text></g><line x1=\"330\" y1=\"150\" x2=\"389.8\" y2=\"87.9\" stroke=\"#4A90D9\" stroke-width=\"22\"/><polygon points=\"405,72 400.6,98.3 379,77.5\" fill=\"#4A90D9\"/><text x=\"360\" y=\"124\" font-size=\"15\" text-anchor=\"middle\" fill=\"#ffffff\" transform=\"rotate(-46 360 119)\">comma</text></svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.0032273500000000004,
+   "cost": 0.00469479,
    "err": null
   },
   {
@@ -145,13 +149,14 @@
    ],
    "note": {
     "heading": "Base b = 2",
-    "markdown": "Base $b = 2$ uses the two symbols $0$ and $1$. Each position is a power of 2, and positions to the right of the binary point have negative exponents.\n\n| Name | Value |\n|---|---|\n| … | … |\n| Quarters | $2^{-2}$ |\n| Halves | $2^{-1}$ |\n| **Ones** (red on the slide) | $2^{0}$ |\n| Twos | $2^{1}$ |\n| Fours | $2^{2}$ |\n| Eights | $2^{3}$ |\n| … | … |\n\n- With $n$ positions there are $2^{n}$ possible different values.\n\n**Examples**\n\n- $(1011)_2 = 1 \\cdot 2^3 + 0 \\cdot 2^2 + 1 \\cdot 2^1 + 1 \\cdot 2^0$\n- $(011.01101)_2 = 2 + 1 + \\tfrac{1}{4} + \\tfrac{1}{8} + \\tfrac{1}{32}$",
-    "skip": false
+    "markdown": "Base $b = 2$\n\nIn base 2, each position is a power of 2. Positions to the right of the ones position use negative exponents.\n\n| Position name | Power of 2 |\n|---|---|\n| … | … |\n| Quarters | $2^{-2}$ |\n| Halves | $2^{-1}$ |\n| **Ones** | **$2^{0}$** |\n| Twos | $2^{1}$ |\n| Fours | $2^{2}$ |\n| Eights | $2^{3}$ |\n| … | … |\n\n- Two symbols: 0, 1\n- With $n$ positions: $2^n$ possible different values\n\nExamples:\n\n- $(1011)_2 = 1 \\cdot 2^3 + 0 \\cdot 2^2 + 1 \\cdot 2^1 + 1 \\cdot 2^0$\n- $(011.01101)_2 = 2 + 1 + \\frac{1}{4} + \\frac{1}{8} + \\frac{1}{32}$",
+    "skip": false,
+    "svgs": []
    },
    "check": {
     "unsupported": []
    },
-   "cost": 0.0032707500000000002,
+   "cost": 0.00316849,
    "err": null
   },
   {
@@ -160,19 +165,20 @@
     10
    ],
    "note": {
-    "heading": "Binary \"numbers\" with 4 bits (sorted)",
-    "markdown": "The 16 four-bit binary patterns are placed on a circle in sorted order. 0000 sits at the top (12 o'clock), and the sequence runs clockwise up to 1111, which is directly before 0000. The arrowhead near 1111 shows this clockwise direction.\n\n```mermaid\nflowchart LR\n    B0000[\"0000\"] --> B0001[\"0001\"]\n    B0001 --> B0010[\"0010\"]\n    B0010 --> B0011[\"0011\"]\n    B0011 --> B0100[\"0100\"]\n    B0100 --> B0101[\"0101\"]\n    B0101 --> B0110[\"0110\"]\n    B0110 --> B0111[\"0111\"]\n    B0111 --> B1000[\"1000\"]\n    B1000 --> B1001[\"1001\"]\n    B1001 --> B1010[\"1010\"]\n    B1010 --> B1011[\"1011\"]\n    B1011 --> B1100[\"1100\"]\n    B1100 --> B1101[\"1101\"]\n    B1101 --> B1110[\"1110\"]\n    B1110 --> B1111[\"1111\"]\n    B1111 --> B0000\n```",
-    "skip": false
-   },
-   "check": {
-    "unsupported": [
+    "heading": "Binary „numbers“ with 4 bits (sorted)",
+    "markdown": "The 16 four-bit binary \"numbers\" are arranged sorted on a circle. Starting at the top with 0000, the values run clockwise in order: 0000, 0001, 0010, 0011, 0100, 0101, 0110, 0111, 1000, 1001, 1010, 1011, 1100, 1101, 1110, 1111. The arrow between 1111 and 0000 shows that 1111 is followed by 0000 on the circle.\n\n![Ring of the 16 four-bit binary numbers sorted clockwise from 0000 at the top to 1111, with an arrow from 1111 back to 0000](four-bit-binary-ring.svg)",
+    "skip": false,
+    "svgs": [
      {
-      "claim": "The NOTE's mermaid flowchart (LR) redraws the slide's figure as a linear chain of nodes 0000 to 1111 with a closing edge 1111 to 0000. The slide's figure is a circle with tick marks at each pattern and a clockwise arrowhead near 1111, and the circular layout is not represented. The NOTE does not reproduce the circle figure.",
-      "kind": "figure-missing-or-wrong"
+      "name": "four-bit-binary-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 520\" width=\"600\" height=\"520\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"18\" fill=\"#000\"><defs><marker id=\"ah\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#3a8fd0\"/></marker></defs><circle cx=\"300\" cy=\"260\" r=\"180\" fill=\"none\" stroke=\"#3a8fd0\" stroke-width=\"1.5\"/><g stroke=\"#3a8fd0\" stroke-width=\"1.5\"><line x1=\"300\" y1=\"92\" x2=\"300\" y2=\"68\"/><line x1=\"364.33\" y1=\"104.79\" x2=\"373.47\" y2=\"82.61\"/><line x1=\"418.79\" y1=\"141.21\" x2=\"435.76\" y2=\"124.24\"/><line x1=\"455.21\" y1=\"195.67\" x2=\"477.39\" y2=\"186.53\"/><line x1=\"468\" y1=\"260\" x2=\"492\" y2=\"260\"/><line x1=\"455.21\" y1=\"324.33\" x2=\"477.39\" y2=\"333.47\"/><line x1=\"418.79\" y1=\"378.79\" x2=\"435.76\" y2=\"395.76\"/><line x1=\"364.33\" y1=\"415.21\" x2=\"373.47\" y2=\"437.39\"/><line x1=\"300\" y1=\"428\" x2=\"300\" y2=\"452\"/><line x1=\"235.67\" y1=\"415.21\" x2=\"226.53\" y2=\"437.39\"/><line x1=\"181.21\" y1=\"378.79\" x2=\"164.24\" y2=\"395.76\"/><line x1=\"144.79\" y1=\"324.33\" x2=\"122.61\" y2=\"333.47\"/><line x1=\"132\" y1=\"260\" x2=\"108\" y2=\"260\"/><line x1=\"144.79\" y1=\"195.67\" x2=\"122.61\" y2=\"186.53\"/><line x1=\"181.21\" y1=\"141.21\" x2=\"164.24\" y2=\"124.24\"/><line x1=\"235.67\" y1=\"104.79\" x2=\"226.53\" y2=\"82.61\"/></g><path d=\"M256.5 85.3 A180 180 0 0 1 281.2 81.0\" fill=\"none\" stroke=\"#3a8fd0\" stroke-width=\"2.5\" marker-end=\"url(#ah)\"/><text x=\"300\" y=\"48\" text-anchor=\"middle\">0000</text><text x=\"386\" y=\"58\" text-anchor=\"start\">0001</text><text x=\"459\" y=\"107\" text-anchor=\"start\">0010</text><text x=\"508\" y=\"180\" text-anchor=\"start\">0011</text><text x=\"525\" y=\"266\" text-anchor=\"start\">0100</text><text x=\"508\" y=\"352\" text-anchor=\"start\">0101</text><text x=\"459\" y=\"425\" text-anchor=\"start\">0110</text><text x=\"386\" y=\"474\" text-anchor=\"start\">0111</text><text x=\"300\" y=\"492\" text-anchor=\"middle\">1000</text><text x=\"214\" y=\"474\" text-anchor=\"end\">1001</text><text x=\"141\" y=\"425\" text-anchor=\"end\">1010</text><text x=\"92\" y=\"352\" text-anchor=\"end\">1011</text><text x=\"75\" y=\"266\" text-anchor=\"end\">1100</text><text x=\"92\" y=\"180\" text-anchor=\"end\">1101</text><text x=\"141\" y=\"107\" text-anchor=\"end\">1110</text><text x=\"214\" y=\"58\" text-anchor=\"end\">1111</text></svg>"
      }
     ]
    },
-   "cost": 0.00357085,
+   "check": {
+    "unsupported": []
+   },
+   "cost": 0.00603889,
    "err": null
   },
   {
@@ -181,19 +187,25 @@
     11
    ],
    "note": {
-    "heading": "Interpretation as Unsigned Numbers",
-    "markdown": "The 4-bit patterns are arranged on a circle of 16 positions, each labelled with its binary pattern (black) and its unsigned decimal value (red). Starting at the top (12 o'clock) with $0000$ and value $0$, the values increase clockwise: $0001 \\to 1$, $0010 \\to 2$, and so on up to $1111 \\to 15$, which sits just counter-clockwise of the top. The arc arrow next to $1110 / 15$ points in the clockwise direction. After $1111$ (value $15$) the sequence wraps back to $0000$ (value $0$).\n\n```mermaid\nflowchart LR\n    n0[\"0000<br/>0\"] --> n1[\"0001<br/>1\"]\n    n1 --> n2[\"0010<br/>2\"]\n    n2 --> n3[\"0011<br/>3\"]\n    n3 --> n4[\"0100<br/>4\"]\n    n4 --> n5[\"0101<br/>5\"]\n    n5 --> n6[\"0110<br/>6\"]\n    n6 --> n7[\"0111<br/>7\"]\n    n7 --> n8[\"1000<br/>8\"]\n    n8 --> n9[\"1001<br/>9\"]\n    n9 --> n10[\"1010<br/>10\"]\n    n10 --> n11[\"1011<br/>11\"]\n    n11 --> n12[\"1100<br/>12\"]\n    n12 --> n13[\"1101<br/>13\"]\n    n13 --> n14[\"1110<br/>14\"]\n    n14 --> n15[\"1111<br/>15\"]\n    n15 --> n0\n```",
-    "skip": false
+    "heading": "Unsigned 4-bit ring",
+    "markdown": "![Ring of 4-bit patterns 0000 to 1111 (black, outside) with their unsigned decimal values 0 to 15 (red, inside)](unsigned-ring.svg)\n\nThe black outer labels are the 4-bit patterns 0000 to 1111, placed clockwise from the top. The red inner labels give the value of each pattern read as an unsigned number, from 0 to 15. An arrow on the ring near 15 points in the direction of increasing values.",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "unsigned-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 530\" width=\"940\" height=\"530\" font-family=\"Calibri, Arial, sans-serif\"><defs><marker id=\"arrow\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\" markerUnits=\"userSpaceOnUse\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#1f7fd1\"/></marker></defs><circle cx=\"465\" cy=\"303\" r=\"168\" fill=\"none\" stroke=\"#1f7fd1\" stroke-width=\"2\"/><path d=\"M381,157.5 A168,168 0 0 1 413.1,143.2\" fill=\"none\" stroke=\"#1f7fd1\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/><g stroke=\"#1f7fd1\" stroke-width=\"2\"><line x1=\"465\" y1=\"145\" x2=\"465\" y2=\"125\"/><line x1=\"525.5\" y1=\"157\" x2=\"533.1\" y2=\"138.5\"/><line x1=\"576.7\" y1=\"191.3\" x2=\"590.9\" y2=\"177.1\"/><line x1=\"611\" y1=\"242.5\" x2=\"629.4\" y2=\"234.9\"/><line x1=\"623\" y1=\"303\" x2=\"643\" y2=\"303\"/><line x1=\"611\" y1=\"363.5\" x2=\"629.4\" y2=\"371.1\"/><line x1=\"576.7\" y1=\"414.3\" x2=\"590.9\" y2=\"428.9\"/><line x1=\"525.5\" y1=\"449\" x2=\"533.1\" y2=\"467.5\"/><line x1=\"465\" y1=\"461\" x2=\"465\" y2=\"481\"/><line x1=\"404.5\" y1=\"449\" x2=\"396.9\" y2=\"467.5\"/><line x1=\"353.3\" y1=\"414.3\" x2=\"339.1\" y2=\"428.9\"/><line x1=\"319\" y1=\"363.5\" x2=\"300.6\" y2=\"371.1\"/><line x1=\"307\" y1=\"303\" x2=\"287\" y2=\"303\"/><line x1=\"319\" y1=\"242.5\" x2=\"300.6\" y2=\"234.9\"/><line x1=\"353.3\" y1=\"191.3\" x2=\"339.1\" y2=\"177.1\"/><line x1=\"404.5\" y1=\"157\" x2=\"396.9\" y2=\"138.5\"/></g><g font-size=\"20\" fill=\"#000\" dominant-baseline=\"middle\"><text x=\"465\" y=\"98\" text-anchor=\"middle\">0000</text><text x=\"543\" y=\"114\" text-anchor=\"middle\">0001</text><text x=\"610\" y=\"158\" text-anchor=\"start\">0010</text><text x=\"654\" y=\"224.5\" text-anchor=\"start\">0011</text><text x=\"670\" y=\"303\" text-anchor=\"start\">0100</text><text x=\"654\" y=\"381.5\" text-anchor=\"start\">0101</text><text x=\"610\" y=\"448\" text-anchor=\"start\">0110</text><text x=\"543\" y=\"492\" text-anchor=\"middle\">0111</text><text x=\"465\" y=\"508\" text-anchor=\"middle\">1000</text><text x=\"387\" y=\"492\" text-anchor=\"middle\">1001</text><text x=\"320\" y=\"448\" text-anchor=\"end\">1010</text><text x=\"275\" y=\"381.5\" text-anchor=\"end\">1011</text><text x=\"260\" y=\"303\" text-anchor=\"end\">1100</text><text x=\"275\" y=\"224.5\" text-anchor=\"end\">1101</text><text x=\"320\" y=\"158\" text-anchor=\"end\">1110</text><text x=\"387\" y=\"114\" text-anchor=\"middle\">1111</text></g><g font-size=\"20\" fill=\"#e00000\" text-anchor=\"middle\" dominant-baseline=\"middle\"><text x=\"465\" y=\"168\">0</text><text x=\"517\" y=\"178\">1</text><text x=\"560\" y=\"208\">2</text><text x=\"590\" y=\"251\">3</text><text x=\"600\" y=\"303\">4</text><text x=\"590\" y=\"355\">5</text><text x=\"560\" y=\"398\">6</text><text x=\"517\" y=\"428\">7</text><text x=\"465\" y=\"438\">8</text><text x=\"413\" y=\"428\">9</text><text x=\"370\" y=\"398\">10</text><text x=\"340\" y=\"355\">11</text><text x=\"330\" y=\"303\">12</text><text x=\"340\" y=\"251\">13</text><text x=\"370\" y=\"208\">14</text><text x=\"413\" y=\"178\">15</text></g></svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The NOTE's mermaid flowchart redraws the slide's circular figure as a linear left-to-right chain (n0 to n15, then a back edge n15 to n0). The slide shows 16 positions on a circle, with 0000 at 12 o'clock and the wrap from 1111 to 0000 as adjacency on the circle, not as a return edge. The circular layout is missing from the redrawn figure.",
-      "kind": "figure-missing-or-wrong"
+      "claim": "The NOTE does not state that the ring wraps around, so the sequence continues from 15 back to 0 (1111 is adjacent to 0000). The slide shows this through the circular layout and the arrow near 15, but the NOTE leaves it unstated.",
+      "kind": "omitted-key-point"
      }
     ]
    },
-   "cost": 0.00399595,
+   "cost": 0.00741619,
    "err": null
   },
   {
@@ -203,26 +215,24 @@
    ],
    "note": {
     "heading": "Addition Using Unsigned Numbers",
-    "markdown": "Unsigned 4-bit values are arranged on a circle, and adding 5 is shown as moving clockwise by 5 positions. The slide asks $3 + 5 = ?$ and $13 + 5 = ?$.\n\nThe circle lists the 16 values clockwise from the top, with 0000 at the top. Binary labels are black and decimal values are red on the slide.\n\n```mermaid\nflowchart TD\n    n0[\"0000 (0)\"] --> n1[\"0001 (1)\"]\n    n1 --> n2[\"0010 (2)\"]\n    n2 --> n3[\"0011 (3)\"]\n    n3 --> n4[\"0100 (4)\"]\n    n4 --> n5[\"0101 (5)\"]\n    n5 --> n6[\"0110 (6)\"]\n    n6 --> n7[\"0111 (7)\"]\n    n7 --> n8[\"1000 (8)\"]\n    n8 --> n9[\"1001 (9)\"]\n    n9 --> n10[\"1010 (10)\"]\n    n10 --> n11[\"1011 (11)\"]\n    n11 --> n12[\"1100 (12)\"]\n    n12 --> n13[\"1101 (13)\"]\n    n13 --> n14[\"1110 (14)\"]\n    n14 --> n15[\"1111 (15)\"]\n    n15 --> n0\n```\n\nWorked examples shown on the slide:\n\n**$3 + 5$**\n\n| | Binary | Decimal |\n|---|---|---|\n| Operand | 0101 | 5 |\n| Operand | 0011 | 3 |\n| Sum | 1000 | 8 |\n\n**$13 + 5$**\n\n| | Binary | Decimal |\n|---|---|---|\n| Operand | 1101 | 13 |\n| Operand | 0101 | 5 |\n| Sum | 0010 | 2 |",
-    "skip": false
+    "markdown": "Questions on the slide:\n\n- $3 + 5 = ?$\n- $13 + 5 = ?$\n\nAdding 5 is going clockwise by 5 positions.\n\n![Unsigned 4-bit values arranged on a ring: 0000 at the top, binary labels in black outside the ring, decimal values 0 to 15 in red inside it, numbered clockwise. Adding 5 means moving clockwise by 5 positions.](ring-addition.svg)\n\nBinary addition of $0101 + 0011$:\n\n```\n0 1 0 1    (5)\n0 0 1 1    (3)\n---------\n1 0 0 0    (8)\n```\n\nBinary addition of $1101 + 0101$:\n\n```\n1 1 0 1    (13)\n0 1 0 1    (5)\n---------\n0 0 1 0    (2)\n```",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "ring-addition",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 520\" width=\"640\" height=\"520\" font-family=\"Calibri, Arial, sans-serif\">\n  <defs>\n    <marker id=\"ahBig\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"22\" markerHeight=\"22\" markerUnits=\"userSpaceOnUse\" orient=\"auto\">\n      <path d=\"M0,0 L10,5 L0,10 z\" fill=\"#4a7fb5\"/>\n    </marker>\n    <marker id=\"ahThin\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"9\" markerHeight=\"9\" markerUnits=\"userSpaceOnUse\" orient=\"auto\">\n      <path d=\"M0,0 L10,5 L0,10 z\" fill=\"#3a8fd9\"/>\n    </marker>\n  </defs>\n\n  <!-- Blue ring -->\n  <circle cx=\"340\" cy=\"260\" r=\"175\" fill=\"none\" stroke=\"#3a8fd9\" stroke-width=\"2\"/>\n\n  <!-- Small arrow inside ring, top-left, clockwise -->\n  <path d=\"M 264.2 111.2 A 167 167 0 0 1 316.8 94.6\" fill=\"none\" stroke=\"#3a8fd9\" stroke-width=\"2\" marker-end=\"url(#ahThin)\"/>\n\n  <!-- Tick marks -->\n  <g stroke=\"#3a8fd9\" stroke-width=\"2\">\n    <line x1=\"340\" y1=\"92\" x2=\"340\" y2=\"78\"/>\n    <line x1=\"404.3\" y1=\"104.8\" x2=\"409.6\" y2=\"91.9\"/>\n    <line x1=\"458.8\" y1=\"141.2\" x2=\"468.7\" y2=\"131.3\"/>\n    <line x1=\"495.2\" y1=\"195.7\" x2=\"508.1\" y2=\"190.4\"/>\n    <line x1=\"508\" y1=\"260\" x2=\"522\" y2=\"260\"/>\n    <line x1=\"495.2\" y1=\"324.3\" x2=\"508.1\" y2=\"329.6\"/>\n    <line x1=\"458.8\" y1=\"378.8\" x2=\"468.7\" y2=\"388.7\"/>\n    <line x1=\"404.3\" y1=\"415.2\" x2=\"409.6\" y2=\"428.1\"/>\n    <line x1=\"340\" y1=\"428\" x2=\"340\" y2=\"442\"/>\n    <line x1=\"275.7\" y1=\"415.2\" x2=\"270.4\" y2=\"428.1\"/>\n    <line x1=\"221.2\" y1=\"378.8\" x2=\"211.3\" y2=\"388.7\"/>\n    <line x1=\"184.8\" y1=\"324.3\" x2=\"171.9\" y2=\"329.6\"/>\n    <line x1=\"172\" y1=\"260\" x2=\"158\" y2=\"260\"/>\n    <line x1=\"184.8\" y1=\"195.7\" x2=\"171.9\" y2=\"190.4\"/>\n    <line x1=\"221.2\" y1=\"141.2\" x2=\"211.3\" y2=\"131.3\"/>\n    <line x1=\"275.7\" y1=\"104.8\" x2=\"270.4\" y2=\"91.9\"/>\n  </g>\n\n  <!-- Binary labels (black, outside) -->\n  <g font-size=\"17\" fill=\"#000\">\n    <text x=\"340\" y=\"50\" text-anchor=\"middle\">0000</text>\n    <text x=\"417\" y=\"75\" text-anchor=\"start\">0001</text>\n    <text x=\"481\" y=\"119\" text-anchor=\"start\">0010</text>\n    <text x=\"517\" y=\"184\" text-anchor=\"start\">0011</text>\n    <text x=\"540\" y=\"265\" text-anchor=\"start\">0100</text>\n    <text x=\"517\" y=\"337\" text-anchor=\"start\">0101</text>\n    <text x=\"481\" y=\"401\" text-anchor=\"start\">0110</text>\n    <text x=\"417\" y=\"445\" text-anchor=\"start\">0111</text>\n    <text x=\"340\" y=\"480\" text-anchor=\"middle\">1000</text>\n    <text x=\"264\" y=\"445\" text-anchor=\"end\">1001</text>\n    <text x=\"199\" y=\"401\" text-anchor=\"end\">1010</text>\n    <text x=\"163\" y=\"337\" text-anchor=\"end\">1011</text>\n    <text x=\"140\" y=\"265\" text-anchor=\"end\">1100</text>\n    <text x=\"163\" y=\"184\" text-anchor=\"end\">1101</text>\n    <text x=\"199\" y=\"119\" text-anchor=\"end\">1110</text>\n    <text x=\"264\" y=\"75\" text-anchor=\"end\">1111</text>\n  </g>\n\n  <!-- Decimal labels (red, inside) -->\n  <g font-size=\"19\" fill=\"#e00000\" text-anchor=\"middle\">\n    <text x=\"340\" y=\"141\">0</text>\n    <text x=\"388\" y=\"151\">1</text>\n    <text x=\"428\" y=\"178\">2</text>\n    <text x=\"456\" y=\"218\">3</text>\n    <text x=\"465\" y=\"266\">4</text>\n    <text x=\"456\" y=\"314\">5</text>\n    <text x=\"428\" y=\"354\">6</text>\n    <text x=\"388\" y=\"382\">7</text>\n    <text x=\"340\" y=\"391\">8</text>\n    <text x=\"292\" y=\"382\">9</text>\n    <text x=\"252\" y=\"354\">10</text>\n    <text x=\"225\" y=\"314\">11</text>\n    <text x=\"215\" y=\"266\">12</text>\n    <text x=\"225\" y=\"218\">13</text>\n    <text x=\"252\" y=\"178\">14</text>\n    <text x=\"292\" y=\"151\">15</text>\n  </g>\n\n  <!-- Large curved arrow at lower left -->\n  <path d=\"M 30 390 C 30 300, 110 300, 120 372\" fill=\"none\" stroke=\"#4a7fb5\" stroke-width=\"14\" marker-end=\"url(#ahBig)\"/>\n\n  <!-- Caption for the curved arrow -->\n  <g font-size=\"14\" fill=\"#000\">\n    <text x=\"20\" y=\"416\">Adding 5 is going</text>\n    <text x=\"20\" y=\"434\">clockwise by 5</text>\n    <text x=\"20\" y=\"452\">positions</text>\n  </g>\n</svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The circle is redrawn as a linear mermaid flowchart (flowchart TD) with 16 nodes in a chain, which drops the circular layout the slide uses.",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The diagram omits the slide's large curved blue arrow showing the +5 clockwise jump, which the NOTE mentions only in text, and the arrow pointing clockwise from 15 toward 0000 at the top of the circle.",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The NOTE does not explain that 13 + 5 wraps past 0000 (15 to 0) and gives 2 rather than 18, i.e. the result is taken modulo 16 and the carry out of the 4-bit result is discarded. This wrap-around/overflow is the key point of the circle picture and the 13 + 5 example.",
+      "claim": "The NOTE does not explain that the ring wraps around (modular arithmetic, 4-bit overflow). The slide's 13 + 5 example moves past 15 and wraps to 2, and the NOTE's 1101 + 0101 = 0010 example shows the result without saying why.",
       "kind": "omitted-key-point"
      }
     ]
    },
-   "cost": 0.00531315,
+   "cost": 0.00897309,
    "err": null
   },
   {
@@ -231,23 +241,25 @@
     13
    ],
    "note": {
-    "heading": "Slide 13: Hexadecimal digits and their 4-bit binary values",
-    "markdown": "A circular diagram places the hexadecimal digits 0 to F clockwise around a circle, each with its 4-bit binary value.\n\n```mermaid\nflowchart LR\n    N0[\"0 : 0000\"] --> N1[\"1 : 0001\"]\n    N1 --> N2[\"2 : 0010\"]\n    N2 --> N3[\"3 : 0011\"]\n    N3 --> N4[\"4 : 0100\"]\n    N4 --> N5[\"5 : 0101\"]\n    N5 --> N6[\"6 : 0110\"]\n    N6 --> N7[\"7 : 0111\"]\n    N7 --> N8[\"8 : 1000\"]\n    N8 --> N9[\"9 : 1001\"]\n    N9 --> NA[\"A : 1010\"]\n    NA --> NB[\"B : 1011\"]\n    NB --> NC[\"C : 1100\"]\n    NC --> ND[\"D : 1101\"]\n    ND --> NE[\"E : 1110\"]\n    NE --> NF[\"F : 1111\"]\n    NF --> N0\n```",
-    "skip": false
+    "heading": "Hexadecimal digits and their 4-bit binary values",
+    "markdown": "The slide shows the hexadecimal digits 0 to F arranged on a circle, each paired with its 4-bit binary value. Going clockwise from 0 (0000), the digits and their binary values run in order up to F (1111), and the arrow near F marks this direction. Each hexadecimal digit therefore abbreviates a group of four binary digits.\n\n![Hexadecimal digits 0 to F on a circle, each with its 4-bit binary equivalent, running clockwise from 0 = 0000 to F = 1111](hex-binary-circle.svg)",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "hex-binary-circle",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 938 527\" width=\"938\" height=\"527\" font-family=\"Calibri, Arial, sans-serif\"><defs><marker id=\"arr\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#2E86DE\"/></marker></defs><rect width=\"938\" height=\"527\" fill=\"#ffffff\"/><circle cx=\"465\" cy=\"305\" r=\"170\" fill=\"none\" stroke=\"#2E86DE\" stroke-width=\"1.5\"/><path d=\"M355.7 174.8 A170 170 0 0 1 406.9 145.3\" fill=\"none\" stroke=\"#2E86DE\" stroke-width=\"2\" marker-end=\"url(#arr)\"/><g stroke=\"#2E86DE\" stroke-width=\"1.5\"><line x1=\"465\" y1=\"140\" x2=\"465\" y2=\"105\"/><line x1=\"528.2\" y1=\"152.5\" x2=\"541.5\" y2=\"120.2\"/><line x1=\"581.7\" y1=\"188.3\" x2=\"606.4\" y2=\"163.6\"/><line x1=\"617.4\" y1=\"241.8\" x2=\"649.8\" y2=\"228.5\"/><line x1=\"630\" y1=\"305\" x2=\"665\" y2=\"305\"/><line x1=\"617.4\" y1=\"368.2\" x2=\"649.8\" y2=\"381.5\"/><line x1=\"581.7\" y1=\"421.7\" x2=\"606.4\" y2=\"446.4\"/><line x1=\"528.2\" y1=\"457.5\" x2=\"541.5\" y2=\"489.8\"/><line x1=\"465\" y1=\"470\" x2=\"465\" y2=\"505\"/><line x1=\"401.8\" y1=\"457.5\" x2=\"388.5\" y2=\"489.8\"/><line x1=\"348.3\" y1=\"421.7\" x2=\"323.6\" y2=\"446.4\"/><line x1=\"312.6\" y1=\"368.2\" x2=\"300.2\" y2=\"381.5\"/><line x1=\"300\" y1=\"305\" x2=\"265\" y2=\"305\"/><line x1=\"312.6\" y1=\"241.8\" x2=\"300.2\" y2=\"228.5\"/><line x1=\"348.3\" y1=\"188.3\" x2=\"323.6\" y2=\"163.6\"/><line x1=\"401.8\" y1=\"152.5\" x2=\"388.5\" y2=\"120.2\"/></g><g font-size=\"22\" fill=\"#2E86DE\" text-anchor=\"middle\" dominant-baseline=\"central\"><text x=\"463\" y=\"170\">0</text><text x=\"513\" y=\"188\">1</text><text x=\"563\" y=\"213\">2</text><text x=\"594\" y=\"256\">3</text><text x=\"607\" y=\"300\">4</text><text x=\"588\" y=\"349\">5</text><text x=\"562\" y=\"398\">6</text><text x=\"513\" y=\"424\">7</text><text x=\"465\" y=\"440\">8</text><text x=\"415\" y=\"418\">9</text><text x=\"368\" y=\"395\">A</text><text x=\"336\" y=\"354\">B</text><text x=\"323\" y=\"300\">C</text><text x=\"337\" y=\"257\">D</text><text x=\"363\" y=\"213\">E</text><text x=\"407\" y=\"178\">F</text></g><g font-size=\"19\" fill=\"#000000\" text-anchor=\"middle\" dominant-baseline=\"central\"><text x=\"463\" y=\"107\">0000</text><text x=\"547\" y=\"118\">0001</text><text x=\"622\" y=\"156\">0010</text><text x=\"676\" y=\"212\">0011</text><text x=\"690\" y=\"305\">0100</text><text x=\"677\" y=\"394\">0101</text><text x=\"630\" y=\"457\">0110</text><text x=\"557\" y=\"490\">0111</text><text x=\"465\" y=\"508\">1000</text><text x=\"383\" y=\"497\">1001</text><text x=\"313\" y=\"459\">1010</text><text x=\"256\" y=\"402\">1011</text><text x=\"238\" y=\"300\">1100</text><text x=\"256\" y=\"212\">1101</text><text x=\"305\" y=\"152\">1110</text><text x=\"375\" y=\"117\">1111</text></g></svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The circular figure is redrawn as a left-to-right mermaid flowchart (0 → 1 → … → F → 0) instead of a circle. The slide's circular layout, with 0 at the top and digits running clockwise, is not reproduced, so the NOTE's figure does not match the slide's diagram.",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The NOTE omits the slide's central point: the title 'Abbreviation with Hexadecimal Numbers' signals that each hex digit is a shorthand for one 4-bit binary group.",
+      "claim": "Worked example from the slide text not covered in the NOTE: the binary number 1111 0000 0001 is split into 4-bit groups and abbreviated in hexadecimal (F01). The NOTE only says each hex digit abbreviates four bits, without this example of grouping a longer binary number.",
       "kind": "omitted-key-point"
      }
     ]
    },
-   "cost": 0.00378175,
+   "cost": 0.00816009,
    "err": null
   },
   {
@@ -257,13 +269,19 @@
    ],
    "note": {
     "heading": "Translation from Binary to Hexadecimal",
-    "markdown": "Binary number to convert, split into groups of four bits (colour-coded on the slide):\n\n$$1011\\,1100\\,0011\\,0101_2$$\n\nEach 4-bit group is translated to one hexadecimal digit:\n\n| Binary group | Hex digit |\n|---|---|\n| 1011 | B |\n| 1100 | C |\n| 0011 | 3 |\n| 0101 | 5 |\n\nThe result is written in the following notations:\n\n- $0xBC35$\n- $(BC35)_{16}$\n- `16'h BC35`\n\nReference table (hex / binary / dec), as shown on the slide:\n\n| hex | binary | dec |\n|---|---|---|\n| 0 | 0000 | 00 |\n| 1 | 0001 | 01 |\n| 2 | 0010 | 02 |\n| 3 | 0011 | 03 |\n| 4 | 0100 | 04 |\n| 5 | 0101 | 05 |\n| 6 | 0110 | 06 |\n| 7 | 0111 | 07 |\n| 8 | 1000 | 08 |\n| 9 | 1001 | 09 |\n| A | 1010 | 10 |\n| B | 1011 | 11 |\n| C | 1100 | 12 |\n| D | 1101 | 13 |\n| E | 1110 | 14 |\n| F | 1111 | 15 |\n\nOn the slide, the binary digits of the table rows that are highlighted in yellow are the bits set to 1 for each row.",
-    "skip": false
+    "skip": false,
+    "svgs": [],
+    "markdown": "Binary number $1011\\,1100\\,0011\\,0101$ (shown as `1011110000110101`, with the digits colored in groups of four: red, green, blue, purple) is translated to hexadecimal by mapping each group of four bits to one hex digit:\n\n- $1011 \\rightarrow$ **B** (red)\n- $1100 \\rightarrow$ **C** (green)\n- $0011 \\rightarrow$ **3** (blue)\n- $0101 \\rightarrow$ **5** (purple)\n\nThe result is written in the following notations:\n\n- $0xBC35$\n- $(BC35)_{16}$\n- `16'h BC35`\n\nConversion table (hex, binary, decimal):\n\n| hex | binary | dec |\n|-----|--------|-----|\n| 0 | 0000 | 00 |\n| 1 | 0001 | 01 |\n| 2 | 0010 | 02 |\n| 3 | 0011 | 03 |\n| 4 | 0100 | 04 |\n| 5 | 0101 | 05 |\n| 6 | 0110 | 06 |\n| 7 | 0111 | 07 |\n| 8 | 1000 | 08 |\n| 9 | 1001 | 09 |\n| A | 1010 | 10 |\n| B | 1011 | 11 |\n| C | 1100 | 12 |\n| D | 1101 | 13 |\n| E | 1110 | 14 |\n| F | 1111 | 15 |"
    },
    "check": {
-    "unsupported": []
+    "unsupported": [
+     {
+      "claim": "The conversion table is redrawn without the yellow highlighting of the 1-bits in the binary column. The slide's table highlights the set bits in yellow, and the NOTE table is plain text with no highlighting.",
+      "kind": "figure-missing-or-wrong"
+     }
+    ]
    },
-   "cost": 0.00342385,
+   "cost": 0.00329709,
    "err": null
   },
   {
@@ -273,18 +291,24 @@
    ],
    "note": {
     "heading": "Abbreviation with Hexadecimal Numbers",
-    "markdown": "The slide shows a clockwise cycle of the 16 hexadecimal digits 0 to F, each paired with its 4-bit binary value. The sequence starts at 0 (0000) at the top and runs through 1 (0001), 2 (0010), 3 (0011) and so on up to F (1111), which is followed by 0 again. A blue hand points from the centre to 3 (0011), with the callout \"How do we represent negative numbers?\"\n\n```mermaid\nflowchart LR\n    H0[\"0 = 0000\"] --> H1[\"1 = 0001\"]\n    H1 --> H2[\"2 = 0010\"]\n    H2 --> H3[\"3 = 0011\"]\n    H3 --> H4[\"4 = 0100\"]\n    H4 --> H5[\"5 = 0101\"]\n    H5 --> H6[\"6 = 0110\"]\n    H6 --> H7[\"7 = 0111\"]\n    H7 --> H8[\"8 = 1000\"]\n    H8 --> H9[\"9 = 1001\"]\n    H9 --> HA[\"A = 1010\"]\n    HA --> HB[\"B = 1011\"]\n    HB --> HC[\"C = 1100\"]\n    HC --> HD[\"D = 1101\"]\n    HD --> HE[\"E = 1110\"]\n    HE --> HF[\"F = 1111\"]\n    HF --> H0\n    Q[\"How do we represent negative numbers?\"] -.-> H3\n```",
-    "skip": false
+    "markdown": "Sixteen positions around a circle, going clockwise from the top. Each position pairs a hexadecimal digit (blue, inside the circle) with a 4-bit binary code (black, outside). The hex digits run $0$ to $9$, then $A$ to $F$, and the binary codes run from $0000$ to $1111$.\n\n![Hexadecimal digits 0 to F on a circle, each paired with its 4-bit binary code from 0000 to 1111](hex-binary-circle.svg)\n\nThe slide poses the question: **How do we represent negative numbers?**",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "hex-binary-circle",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 540\" width=\"760\" height=\"540\" font-family=\"Calibri, Arial, sans-serif\">\n  <defs>\n    <marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n      <path d=\"M0,0 L0,6 L7,3 z\" fill=\"#0070C0\"/>\n    </marker>\n  </defs>\n  <!-- outer circle -->\n  <circle cx=\"300\" cy=\"280\" r=\"180\" fill=\"none\" stroke=\"#5B9BD5\" stroke-width=\"1.5\"/>\n  <!-- zero tick and arrow near F -->\n  <path d=\"M235,101 A190,190 0 0 1 283,91\" fill=\"none\" stroke=\"#0070C0\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/>\n  <!-- tick marks -->\n  <g stroke=\"#5B9BD5\" stroke-width=\"1.5\">\n    <line x1=\"300\" y1=\"110\" x2=\"300\" y2=\"90\"/>\n    <line x1=\"365\" y1=\"123\" x2=\"373\" y2=\"105\"/>\n    <line x1=\"420\" y1=\"160\" x2=\"434\" y2=\"146\"/>\n    <line x1=\"457\" y1=\"215\" x2=\"476\" y2=\"207\"/>\n    <line x1=\"470\" y1=\"280\" x2=\"490\" y2=\"280\"/>\n    <line x1=\"457\" y1=\"345\" x2=\"476\" y2=\"353\"/>\n    <line x1=\"420\" y1=\"400\" x2=\"434\" y2=\"414\"/>\n    <line x1=\"365\" y1=\"437\" x2=\"373\" y2=\"456\"/>\n    <line x1=\"300\" y1=\"450\" x2=\"300\" y2=\"470\"/>\n    <line x1=\"235\" y1=\"437\" x2=\"227\" y2=\"456\"/>\n    <line x1=\"180\" y1=\"400\" x2=\"166\" y2=\"414\"/>\n    <line x1=\"143\" y1=\"345\" x2=\"124\" y2=\"353\"/>\n    <line x1=\"130\" y1=\"280\" x2=\"110\" y2=\"280\"/>\n    <line x1=\"143\" y1=\"215\" x2=\"124\" y2=\"207\"/>\n    <line x1=\"180\" y1=\"160\" x2=\"166\" y2=\"146\"/>\n    <line x1=\"235\" y1=\"123\" x2=\"227\" y2=\"105\"/>\n  </g>\n  <!-- hexadecimal labels (blue, inside) -->\n  <g fill=\"#0070C0\" font-size=\"20\" text-anchor=\"middle\" dominant-baseline=\"middle\">\n    <text x=\"300\" y=\"130\">0</text>\n    <text x=\"357\" y=\"141\">1</text>\n    <text x=\"406\" y=\"174\">2</text>\n    <text x=\"439\" y=\"223\">3</text>\n    <text x=\"450\" y=\"280\">4</text>\n    <text x=\"439\" y=\"337\">5</text>\n    <text x=\"406\" y=\"386\">6</text>\n    <text x=\"357\" y=\"419\">7</text>\n    <text x=\"300\" y=\"430\">8</text>\n    <text x=\"243\" y=\"419\">9</text>\n    <text x=\"194\" y=\"386\">A</text>\n    <text x=\"161\" y=\"337\">B</text>\n    <text x=\"150\" y=\"280\">C</text>\n    <text x=\"161\" y=\"223\">D</text>\n    <text x=\"194\" y=\"174\">E</text>\n    <text x=\"243\" y=\"141\">F</text>\n  </g>\n  <!-- binary labels (black, outside) -->\n  <g fill=\"#000000\" font-size=\"18\" text-anchor=\"middle\" dominant-baseline=\"middle\">\n    <text x=\"300\" y=\"55\">0000</text>\n    <text x=\"386\" y=\"72\">0001</text>\n    <text x=\"459\" y=\"121\">0010</text>\n    <text x=\"508\" y=\"194\">0011</text>\n    <text x=\"525\" y=\"280\">0100</text>\n    <text x=\"508\" y=\"366\">0101</text>\n    <text x=\"459\" y=\"439\">0110</text>\n    <text x=\"386\" y=\"488\">0111</text>\n    <text x=\"300\" y=\"505\">1000</text>\n    <text x=\"214\" y=\"488\">1001</text>\n    <text x=\"141\" y=\"439\">1010</text>\n    <text x=\"92\" y=\"366\">1011</text>\n    <text x=\"75\" y=\"280\">1100</text>\n    <text x=\"92\" y=\"194\">1101</text>\n    <text x=\"141\" y=\"121\">1110</text>\n    <text x=\"214\" y=\"72\">1111</text>\n  </g>\n  <!-- callout pointer -->\n  <polygon points=\"262,280 595,108 595,153\" fill=\"#5B9BD5\" stroke=\"#41719C\" stroke-width=\"1\"/>\n  <!-- callout box -->\n  <rect x=\"595\" y=\"36\" width=\"140\" height=\"117\" fill=\"#5B9BD5\" stroke=\"#41719C\" stroke-width=\"1\"/>\n  <g fill=\"#FFFFFF\" font-size=\"14\" text-anchor=\"middle\">\n    <text x=\"665\" y=\"66\">How do we</text>\n    <text x=\"665\" y=\"84\">represent</text>\n    <text x=\"665\" y=\"102\">negative</text>\n    <text x=\"665\" y=\"120\">numbers?</text>\n  </g>\n</svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "The slide's title 'Abbreviation with Hexadecimal Numbers' and its point that each hex digit abbreviates a 4-bit binary group are not stated in the NOTE; the NOTE only says each digit is 'paired with its 4-bit binary value'.",
+      "claim": "The slide's title, 'Abbreviation with Hexadecimal Numbers', frames hex as a shorthand for 4-bit binary groups. The NOTE never says that each hex digit abbreviates one 4-bit binary code.",
       "kind": "omitted-key-point"
      }
     ]
    },
-   "cost": 0.00393695,
+   "cost": 0.00676599,
    "err": null
   },
   {
@@ -293,14 +317,25 @@
     16
    ],
    "note": {
-    "heading": "Counting the other direction",
-    "markdown": "Counting the other direction (from $+0$, the red arrow curves counterclockwise into the negative values) gives the following 4-bit patterns. The slide marks the pattern $1000$ with a blue question mark, so its value is not given.\n\n```mermaid\nflowchart LR\n    n0[\"0000 = +0\"] --> n1[\"1111 = -1\"]\n    n1 --> n2[\"1110 = -2\"]\n    n2 --> n3[\"1101 = -3\"]\n    n3 --> n4[\"1100 = -4\"]\n    n4 --> n5[\"1011 = -5\"]\n    n5 --> n6[\"1010 = -6\"]\n    n6 --> n7[\"1001 = -7\"]\n    n7 --> n8[\"1000 = ?\"]\n    n8 --> n9[\"0111 = +7\"]\n    n9 --> n10[\"0110 = +6\"]\n    n10 --> n11[\"0101 = +5\"]\n    n11 --> n12[\"0100 = +4\"]\n    n12 --> n13[\"0011 = +3\"]\n    n13 --> n14[\"0010 = +2\"]\n    n14 --> n15[\"0001 = +1\"]\n    n15 --> n0\n```\n\n| Binary | Value |\n|--------|-------|\n| 0000 | +0 |\n| 0001 | +1 |\n| 0010 | +2 |\n| 0011 | +3 |\n| 0100 | +4 |\n| 0101 | +5 |\n| 0110 | +6 |\n| 0111 | +7 |\n| 1000 | ? |\n| 1001 | -7 |\n| 1010 | -6 |\n| 1011 | -5 |\n| 1100 | -4 |\n| 1101 | -3 |\n| 1110 | -2 |\n| 1111 | -1 |",
+    "heading": "Counting the other direction on the 4-bit ring",
+    "markdown": "The slide shows 16 four-bit codes on a ring. Starting at $+0$ (0000), a red arrow shows counting in the other direction, so the negative values fall on the codes on the left side of the ring.\n\n![Ring of 4-bit codes with positive values in green, negative values in red, and a blue question mark at 1000](ring-counting-other-direction.svg)\n\n- The positive values $+0$ to $+7$ are shown in green on the codes 0000 to 0111.\n- Counting the other direction from $+0$ gives the negative values in red: $-1 = 1111$, $-2 = 1110$, $-3 = 1101$, $-4 = 1100$, $-5 = 1011$, $-6 = 1010$, $-7 = 1001$.\n- The code 1000 is marked with a blue \"?\", and the slide gives no value for it.",
+    "svgs": [
+     {
+      "name": "ring-counting-other-direction",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 530\" width=\"940\" height=\"530\" font-family=\"Calibri, Arial, sans-serif\">\n  <rect width=\"940\" height=\"530\" fill=\"#ffffff\"/>\n  <circle cx=\"465\" cy=\"300\" r=\"175\" fill=\"none\" stroke=\"#4a90d9\" stroke-width=\"2\"/>\n  <g stroke=\"#4a90d9\" stroke-width=\"2\">\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(0 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(22.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(45 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(67.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(90 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(112.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(135 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(157.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(180 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(202.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(225 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(247.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(270 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(292.5 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(315 465 300)\"/>\n    <line x1=\"465\" y1=\"113\" x2=\"465\" y2=\"137\" transform=\"rotate(337.5 465 300)\"/>\n  </g>\n  <path d=\"M 455 200 Q 385 215 363 300\" fill=\"none\" stroke=\"#e00000\" stroke-width=\"7\"/>\n  <polygon points=\"345,292 381,292 363,316\" fill=\"#e00000\"/>\n  <g font-size=\"22\" fill=\"#000000\">\n    <text x=\"465\" y=\"92\" text-anchor=\"middle\">0000</text>\n    <text x=\"547\" y=\"108\" text-anchor=\"start\">0001</text>\n    <text x=\"617\" y=\"155\" text-anchor=\"start\">0010</text>\n    <text x=\"664\" y=\"225\" text-anchor=\"start\">0011</text>\n    <text x=\"680\" y=\"307\" text-anchor=\"start\">0100</text>\n    <text x=\"664\" y=\"389\" text-anchor=\"start\">0101</text>\n    <text x=\"617\" y=\"459\" text-anchor=\"start\">0110</text>\n    <text x=\"547\" y=\"505\" text-anchor=\"start\">0111</text>\n    <text x=\"465\" y=\"522\" text-anchor=\"middle\">1000</text>\n    <text x=\"383\" y=\"505\" text-anchor=\"end\">1001</text>\n    <text x=\"313\" y=\"459\" text-anchor=\"end\">1010</text>\n    <text x=\"266\" y=\"389\" text-anchor=\"end\">1011</text>\n    <text x=\"250\" y=\"307\" text-anchor=\"end\">1100</text>\n    <text x=\"266\" y=\"225\" text-anchor=\"end\">1101</text>\n    <text x=\"313\" y=\"155\" text-anchor=\"end\">1110</text>\n    <text x=\"383\" y=\"108\" text-anchor=\"end\">1111</text>\n  </g>\n  <g font-size=\"22\" text-anchor=\"middle\">\n    <text x=\"465\" y=\"177\" fill=\"#008000\">+0</text>\n    <text x=\"515\" y=\"187\" fill=\"#008000\">+1</text>\n    <text x=\"557\" y=\"215\" fill=\"#008000\">+2</text>\n    <text x=\"585\" y=\"257\" fill=\"#008000\">+3</text>\n    <text x=\"595\" y=\"307\" fill=\"#008000\">+4</text>\n    <text x=\"585\" y=\"357\" fill=\"#008000\">+5</text>\n    <text x=\"557\" y=\"399\" fill=\"#008000\">+6</text>\n    <text x=\"515\" y=\"427\" fill=\"#008000\">+7</text>\n    <text x=\"465\" y=\"437\" fill=\"#0000ff\">?</text>\n    <text x=\"415\" y=\"427\" fill=\"#e00000\">-7</text>\n    <text x=\"373\" y=\"399\" fill=\"#e00000\">-6</text>\n    <text x=\"345\" y=\"357\" fill=\"#e00000\">-5</text>\n    <text x=\"335\" y=\"307\" fill=\"#e00000\">-4</text>\n    <text x=\"345\" y=\"257\" fill=\"#e00000\">-3</text>\n    <text x=\"373\" y=\"215\" fill=\"#e00000\">-2</text>\n    <text x=\"415\" y=\"187\" fill=\"#e00000\">-1</text>\n  </g>\n</svg>"
+     }
+    ],
     "skip": false
    },
    "check": {
-    "unsupported": []
+    "unsupported": [
+     {
+      "claim": "Embedded figure ring-counting-other-direction.svg: its description (ring with green positive values, red negative values, blue ? at 1000) does not include the large red arrow that starts at +0 and curves counterclockwise into the negative side. The NOTE's text does describe the arrow, but the figure as described omits it. I could not open the SVG itself, so this is based on its alt text.",
+      "kind": "figure-missing-or-wrong"
+     }
+    ]
    },
-   "cost": 0.004534949999999999,
+   "cost": 0.00682739,
    "err": null
   },
   {
@@ -309,19 +344,20 @@
     17
    ],
    "note": {
-    "heading": "Two halves: positive and negative",
-    "markdown": "The slide arranges the 16 four-bit patterns on a circle, read clockwise from the top (0000 at the top). A dividing line runs from between 1111 and 0000 at the top to between 0111 and 1000 at the bottom, splitting the circle into two halves:\n\n- **Right half, marked \"+\" in green:** 0000 = +0, 0001 = +1, 0010 = +2, 0011 = +3, 0100 = +4, 0101 = +5, 0110 = +6, 0111 = +7.\n- **Left half, marked \"−\" in red:** 1000 = −8, 1001 = −7, 1010 = −6, 1011 = −5, 1100 = −4, 1101 = −3, 1110 = −2, 1111 = −1.\n\nA single arrow sits on the outer circle between 1110 (−2) and 1111 (−1) and points clockwise toward 0000.\n\n```mermaid\nflowchart LR\n    n0[\"0000<br/>+0\"]\n    n1[\"0001<br/>+1\"]\n    n2[\"0010<br/>+2\"]\n    n3[\"0011<br/>+3\"]\n    n4[\"0100<br/>+4\"]\n    n5[\"0101<br/>+5\"]\n    n6[\"0110<br/>+6\"]\n    n7[\"0111<br/>+7\"]\n    n8[\"1000<br/>-8\"]\n    n9[\"1001<br/>-7\"]\n    n10[\"1010<br/>-6\"]\n    n11[\"1011<br/>-5\"]\n    n12[\"1100<br/>-4\"]\n    n13[\"1101<br/>-3\"]\n    n14[\"1110<br/>-2\"]\n    n15[\"1111<br/>-1\"]\n    n0---n1\n    n1---n2\n    n2---n3\n    n3---n4\n    n4---n5\n    n5---n6\n    n6---n7\n    n7---n8\n    n8---n9\n    n9---n10\n    n10---n11\n    n11---n12\n    n12---n13\n    n13---n14\n    n14---n15\n    n15---n0\n    classDef pos fill:#e6f5e6,stroke:#080,color:#080\n    classDef neg fill:#fbe6e6,stroke:#c00,color:#c00\n    class n0,n1,n2,n3,n4,n5,n6,n7 pos\n    class n8,n9,n10,n11,n12,n13,n14,n15 neg\n```",
+    "heading": "Positive and negative halves of the 4-bit ring",
+    "markdown": "The slide shows the 4-bit binary patterns arranged on a circle, split by a dividing line into a positive half (green, marked with +) and a negative half (red, marked with -).\n\n![Circle of 4-bit patterns 0000 to 1111 split into a green positive half (+0 to +7) and a red negative half (-8 to -1)](two-halves-ring.svg)\n\n- Positive half: 0000 (+0) through 0111 (+7), on the right of the dividing line.\n- Negative half: 1000 (-8) through 1111 (-1), on the left of the dividing line.\n- An arrow on the circle runs from 1110 (-2) towards 0000 (+0).",
+    "svgs": [
+     {
+      "name": "two-halves-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 540\" width=\"640\" height=\"540\" font-family=\"Calibri, Arial, sans-serif\"><defs><marker id=\"arr\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" fill=\"#5b9bd5\"/></marker></defs><circle cx=\"320\" cy=\"270\" r=\"190\" fill=\"none\" stroke=\"#5b9bd5\" stroke-width=\"2\"/><path d=\"M197.9,124.5 A190,190 0 0 1 261.3,89.3\" fill=\"none\" stroke=\"#5b9bd5\" stroke-width=\"2\" marker-end=\"url(#arr)\"/><line x1=\"277\" y1=\"47\" x2=\"369\" y2=\"498\" stroke=\"#5b9bd5\" stroke-width=\"2\"/><g stroke=\"#5b9bd5\" stroke-width=\"2\"><line x1=\"320\" y1=\"90\" x2=\"320\" y2=\"70\"/><line x1=\"388.9\" y1=\"103.7\" x2=\"396.5\" y2=\"85.2\"/><line x1=\"447.3\" y1=\"142.7\" x2=\"461.4\" y2=\"128.6\"/><line x1=\"486.3\" y1=\"201.1\" x2=\"504.8\" y2=\"193.5\"/><line x1=\"500\" y1=\"270\" x2=\"520\" y2=\"270\"/><line x1=\"486.3\" y1=\"338.9\" x2=\"504.8\" y2=\"346.5\"/><line x1=\"447.3\" y1=\"397.3\" x2=\"461.4\" y2=\"411.4\"/><line x1=\"388.9\" y1=\"436.3\" x2=\"396.5\" y2=\"454.8\"/><line x1=\"320\" y1=\"450\" x2=\"320\" y2=\"470\"/><line x1=\"251.1\" y1=\"436.3\" x2=\"243.5\" y2=\"454.8\"/><line x1=\"192.7\" y1=\"397.3\" x2=\"178.6\" y2=\"411.4\"/><line x1=\"153.7\" y1=\"338.9\" x2=\"135.2\" y2=\"346.5\"/><line x1=\"140\" y1=\"270\" x2=\"120\" y2=\"270\"/><line x1=\"153.7\" y1=\"201.1\" x2=\"135.2\" y2=\"193.5\"/><line x1=\"192.7\" y1=\"142.7\" x2=\"178.6\" y2=\"128.6\"/><line x1=\"251.1\" y1=\"103.7\" x2=\"243.5\" y2=\"85.2\"/></g><g font-size=\"16\" fill=\"#000000\" dominant-baseline=\"middle\"><text x=\"320\" y=\"45\" text-anchor=\"middle\">0000</text><text x=\"406\" y=\"62\" text-anchor=\"start\">0001</text><text x=\"479\" y=\"111\" text-anchor=\"start\">0010</text><text x=\"528\" y=\"184\" text-anchor=\"start\">0011</text><text x=\"545\" y=\"270\" text-anchor=\"start\">0100</text><text x=\"528\" y=\"356\" text-anchor=\"start\">0101</text><text x=\"479\" y=\"429\" text-anchor=\"start\">0110</text><text x=\"406\" y=\"478\" text-anchor=\"start\">0111</text><text x=\"320\" y=\"495\" text-anchor=\"middle\">1000</text><text x=\"234\" y=\"478\" text-anchor=\"end\">1001</text><text x=\"161\" y=\"429\" text-anchor=\"end\">1010</text><text x=\"112\" y=\"356\" text-anchor=\"end\">1011</text><text x=\"95\" y=\"270\" text-anchor=\"end\">1100</text><text x=\"112\" y=\"184\" text-anchor=\"end\">1101</text><text x=\"161\" y=\"111\" text-anchor=\"end\">1110</text><text x=\"234\" y=\"62\" text-anchor=\"end\">1111</text></g><g font-size=\"18\" text-anchor=\"middle\" dominant-baseline=\"middle\"><text x=\"320\" y=\"120\" fill=\"#008000\">+0</text><text x=\"377\" y=\"131\" fill=\"#008000\">+1</text><text x=\"426\" y=\"164\" fill=\"#008000\">+2</text><text x=\"459\" y=\"217\" fill=\"#008000\">+3</text><text x=\"470\" y=\"270\" fill=\"#008000\">+4</text><text x=\"459\" y=\"327\" fill=\"#008000\">+5</text><text x=\"426\" y=\"376\" fill=\"#008000\">+6</text><text x=\"377\" y=\"409\" fill=\"#008000\">+7</text><text x=\"320\" y=\"420\" fill=\"#FF0000\">-8</text><text x=\"263\" y=\"409\" fill=\"#FF0000\">-7</text><text x=\"214\" y=\"376\" fill=\"#FF0000\">-6</text><text x=\"181\" y=\"327\" fill=\"#FF0000\">-5</text><text x=\"170\" y=\"270\" fill=\"#FF0000\">-4</text><text x=\"181\" y=\"217\" fill=\"#FF0000\">-3</text><text x=\"214\" y=\"164\" fill=\"#FF0000\">-2</text><text x=\"263\" y=\"131\" fill=\"#FF0000\">-1</text></g><text x=\"366\" y=\"256\" font-size=\"40\" font-weight=\"bold\" fill=\"#008000\" text-anchor=\"middle\" dominant-baseline=\"middle\">+</text><text x=\"277\" y=\"270\" font-size=\"40\" font-weight=\"bold\" fill=\"#FF0000\" text-anchor=\"middle\" dominant-baseline=\"middle\">-</text></svg>"
+     }
+    ],
     "skip": false
    },
    "check": {
-    "unsupported": [
-     {
-      "claim": "The mermaid flowchart redraw of the circle omits the dividing line between the two halves and the clockwise arrow on the outer circle; it shows only the 16 nodes, their ring edges, and red/green classes.",
-      "kind": "figure-missing-or-wrong"
-     }
-    ]
+    "unsupported": []
    },
-   "cost": 0.004782450000000001,
+   "cost": 0.00776019,
    "err": null
   },
   {
@@ -330,14 +366,33 @@
     18
    ],
    "note": {
-    "heading": "Sign bit as a side effect (4-bit cycle)",
-    "markdown": "The most significant bit (MSB) denotes the sign. The 16 four-bit patterns are arranged on a circle. The MSB is the leftmost bit.\n\n- The MSB of $0000$ to $0111$ is $0$. These patterns represent $+0$ to $+7$ and sit on the right half of the circle, marked \"+\" in green.\n- The MSB of $1000$ to $1111$ is $1$. These patterns represent $-8$ to $-1$ and sit on the left half of the circle, marked \"−\" in red.\n- A vertical line divides the circle into the negative half (left) and the positive half (right). It runs from just above $0000$ at the top to just below $1000$ at the bottom.\n- An arrow on the circle near $1110$ and $1111$ indicates the direction in which the patterns follow each other: $0000 \\to 0001 \\to \\dots \\to 0111 \\to 1000 \\to \\dots \\to 1111 \\to 0000$.\n\n```mermaid\nflowchart TD\n    A[\"0000 (+0)\"] --> B[\"0001 (+1)\"]\n    B --> C[\"0010 (+2)\"]\n    C --> D[\"0011 (+3)\"]\n    D --> E[\"0100 (+4)\"]\n    E --> F[\"0101 (+5)\"]\n    F --> G[\"0110 (+6)\"]\n    G --> H[\"0111 (+7)\"]\n    H --> I[\"1000 (-8)\"]\n    I --> J[\"1001 (-7)\"]\n    J --> K[\"1010 (-6)\"]\n    K --> L[\"1011 (-5)\"]\n    L --> M[\"1100 (-4)\"]\n    M --> N[\"1101 (-3)\"]\n    N --> O[\"1110 (-2)\"]\n    O --> P[\"1111 (-1)\"]\n    P --> A\n    classDef pos fill:#dff5df,stroke:#2e7d32\n    classDef neg fill:#fbe0e0,stroke:#c62828\n    class A,B,C,D,E,F,G,H pos\n    class I,J,K,L,M,N,O,P neg\n```",
-    "skip": false
+    "heading": "Interesting \"side effect\": the most significant bit denotes the sign",
+    "markdown": "The most significant bit (MSB) denotes the sign. In the 4-bit ring, patterns with MSB $0$ (right half, green) represent $+0$ to $+7$ (from $0000$ to $0111$), and patterns with MSB $1$ (left half, red) represent $-1$ to $-8$ (from $1111$ down to $1000$).\n\n![Ring of 4-bit binary patterns with their decimal values; the MSB marks the sign, with a dividing line between the + half and the - half](msb-sign-ring.svg)",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "msb-sign-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 560\" width=\"940\" height=\"560\" font-family=\"Arial, sans-serif\"><defs><marker id=\"ah\" markerWidth=\"10\" markerHeight=\"8\" refX=\"9\" refY=\"4\" orient=\"auto\"><polygon points=\"0 0, 10 4, 0 8\" fill=\"#2e75b6\"/></marker></defs><rect width=\"940\" height=\"560\" fill=\"#ffffff\"/><circle cx=\"465\" cy=\"300\" r=\"177\" fill=\"none\" stroke=\"#2e75b6\" stroke-width=\"1.5\"/><line x1=\"425\" y1=\"95\" x2=\"510\" y2=\"515\" stroke=\"#2e75b6\" stroke-width=\"1.5\"/><path d=\"M363.5 155 A177 177 0 0 1 406 134\" fill=\"none\" stroke=\"#2e75b6\" stroke-width=\"2\" marker-end=\"url(#ah)\"/><g stroke=\"#2e75b6\" stroke-width=\"1.5\"><line x1=\"465\" y1=\"140\" x2=\"465\" y2=\"118\"/><line x1=\"526.2\" y1=\"152.2\" x2=\"539.6\" y2=\"119.8\"/><line x1=\"578.1\" y1=\"186.9\" x2=\"602.9\" y2=\"162.1\"/><line x1=\"612.8\" y1=\"238.8\" x2=\"645.2\" y2=\"225.4\"/><line x1=\"625\" y1=\"300\" x2=\"660\" y2=\"300\"/><line x1=\"612.8\" y1=\"361.2\" x2=\"645.2\" y2=\"374.6\"/><line x1=\"578.1\" y1=\"413.1\" x2=\"602.9\" y2=\"437.9\"/><line x1=\"526.2\" y1=\"447.8\" x2=\"539.6\" y2=\"480.2\"/><line x1=\"465\" y1=\"460\" x2=\"465\" y2=\"495\"/><line x1=\"403.8\" y1=\"447.8\" x2=\"390.4\" y2=\"480.2\"/><line x1=\"351.9\" y1=\"413.1\" x2=\"327.1\" y2=\"437.9\"/><line x1=\"317.2\" y1=\"361.2\" x2=\"284.8\" y2=\"374.6\"/><line x1=\"305\" y1=\"300\" x2=\"270\" y2=\"300\"/><line x1=\"317.2\" y1=\"238.8\" x2=\"284.8\" y2=\"225.4\"/><line x1=\"351.9\" y1=\"186.9\" x2=\"327.1\" y2=\"162.1\"/><line x1=\"403.8\" y1=\"152.2\" x2=\"390.4\" y2=\"119.8\"/></g><g font-size=\"18\"><text x=\"465\" y=\"101\" text-anchor=\"middle\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>000</text><text x=\"548\" y=\"117\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>001</text><text x=\"614\" y=\"161\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>010</text><text x=\"656\" y=\"228\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>011</text><text x=\"670\" y=\"306\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>100</text><text x=\"656\" y=\"385\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>101</text><text x=\"614\" y=\"451\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>110</text><text x=\"548\" y=\"495\" text-anchor=\"start\" fill=\"#008000\"><tspan font-weight=\"bold\">0</tspan>111</text><text x=\"465\" y=\"511\" text-anchor=\"middle\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">000</tspan></text><text x=\"382\" y=\"495\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">001</tspan></text><text x=\"314\" y=\"451\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">010</tspan></text><text x=\"270\" y=\"385\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">011</tspan></text><text x=\"254\" y=\"306\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">100</tspan></text><text x=\"270\" y=\"228\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">101</tspan></text><text x=\"314\" y=\"161\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">110</tspan></text><text x=\"382\" y=\"117\" text-anchor=\"end\"><tspan font-weight=\"bold\" fill=\"#e00000\">1</tspan><tspan fill=\"#000000\">111</tspan></text></g><g font-size=\"18\" text-anchor=\"middle\"><text x=\"465\" y=\"171\" fill=\"#008000\">+0</text><text x=\"516.7\" y=\"181.3\" fill=\"#008000\">+1</text><text x=\"560.5\" y=\"210.5\" fill=\"#008000\">+2</text><text x=\"589.7\" y=\"254.3\" fill=\"#008000\">+3</text><text x=\"600\" y=\"306\" fill=\"#008000\">+4</text><text x=\"589.7\" y=\"357.7\" fill=\"#008000\">+5</text><text x=\"560.5\" y=\"401.5\" fill=\"#008000\">+6</text><text x=\"516.7\" y=\"430.7\" fill=\"#008000\">+7</text><text x=\"465\" y=\"441\" fill=\"#e00000\">-8</text><text x=\"413.3\" y=\"430.7\" fill=\"#e00000\">-7</text><text x=\"369.5\" y=\"401.5\" fill=\"#e00000\">-6</text><text x=\"340.3\" y=\"357.7\" fill=\"#e00000\">-5</text><text x=\"330\" y=\"306\" fill=\"#e00000\">-4</text><text x=\"340.3\" y=\"254.3\" fill=\"#e00000\">-3</text><text x=\"369.5\" y=\"210.5\" fill=\"#e00000\">-2</text><text x=\"413.3\" y=\"181.3\" fill=\"#e00000\">-1</text></g><text x=\"507\" y=\"298\" font-size=\"44\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#008000\">+</text><text x=\"425\" y=\"312\" font-size=\"44\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#e00000\">-</text></svg>"
+     }
+    ]
    },
    "check": {
-    "unsupported": []
+    "unsupported": [
+     {
+      "claim": "The slide's \"side effect\" framing is missing: the slide presents the MSB-as-sign convention as an interesting side effect of how the 4-bit ring is arranged, and the NOTE does not say this.",
+      "kind": "omitted-key-point"
+     },
+     {
+      "claim": "The NOTE does not mention that the ring wraps around: counting up from 0111 (+7) goes to 1000 (-8), and counting up from there runs toward 1111 (-1) and back to 0000 (+0). The sequence reads as one cycle.",
+      "kind": "omitted-key-point"
+     },
+     {
+      "claim": "The NOTE does not mention the asymmetric range the slide shows: there is a single zero (+0, 0000) with no -0, and the negative side reaches -8 (1000) with no matching +8.",
+      "kind": "omitted-key-point"
+     }
+    ]
    },
-   "cost": 0.004535249999999999,
+   "cost": 0.00955779,
    "err": null
   },
   {
@@ -346,19 +401,29 @@
     19
    ],
    "note": {
-    "heading": "Interesting \"side effect\": the most significant bit denotes the sign",
-    "markdown": "Interesting „side effect“: The most significant bit (MSB) denotes the sign.\n\nThe slide shows a circle of 4-bit binary codes with their decimal values, split into two halves by a diagonal line:\n\n- **Right half, green \"+\", labelled \"MSB is 0\":**\n  - 0000 = +0\n  - 0001 = +1\n  - 0010 = +2\n  - 0011 = +3\n  - 0100 = +4\n  - 0101 = +5\n  - 0110 = +6\n  - 0111 = +7\n- **Left half, red \"−\", labelled \"MSB is 1\":**\n  - 1000 = −8\n  - 1001 = −7\n  - 1010 = −6\n  - 1011 = −5\n  - 1100 = −4\n  - 1101 = −3\n  - 1110 = −2\n  - 1111 = −1\n\nAn arrow on the rim points from 1111 (−1) towards 0000 (+0). In each code the MSB is drawn in bold (red for 1, green for 0 in the decimal labels).",
-    "skip": false
+    "heading": "Side effect: the MSB denotes the sign",
+    "markdown": "Interesting „side effect“: the most significant bit (MSB) denotes the sign.\n\n![4-bit numbers on a ring: MSB 0 marks the + side with +0 to +7, MSB 1 marks the − side with −8 to −1](msb-sign-ring.svg)\n\n- MSB is 0: the + side (0000 to 0111 = +0 to +7)\n- MSB is 1: the − side (1000 to 1111 = −8 to −1)",
+    "skip": false,
+    "svgs": [
+     {
+      "name": "msb-sign-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"940\" height=\"530\" viewBox=\"0 0 940 530\" font-family=\"Arial, sans-serif\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L8,4 L0,8 z\" fill=\"#000\"/></marker></defs><rect width=\"940\" height=\"530\" fill=\"#fff\"/><circle cx=\"465\" cy=\"300\" r=\"177\" fill=\"none\" stroke=\"#3a7ebf\" stroke-width=\"1.5\"/><g stroke=\"#3a7ebf\" stroke-width=\"1.5\"><line x1=\"497.2\" y1=\"138.2\" x2=\"501.9\" y2=\"114.6\"/><line x1=\"556.7\" y1=\"162.8\" x2=\"570.0\" y2=\"142.8\"/><line x1=\"602.2\" y1=\"208.3\" x2=\"622.2\" y2=\"195.0\"/><line x1=\"626.8\" y1=\"267.8\" x2=\"650.4\" y2=\"263.1\"/><line x1=\"626.8\" y1=\"332.2\" x2=\"650.4\" y2=\"336.9\"/><line x1=\"602.2\" y1=\"391.7\" x2=\"622.2\" y2=\"405.0\"/><line x1=\"556.7\" y1=\"437.2\" x2=\"570.0\" y2=\"457.2\"/><line x1=\"497.2\" y1=\"461.8\" x2=\"501.9\" y2=\"485.4\"/><line x1=\"432.8\" y1=\"461.8\" x2=\"428.1\" y2=\"485.4\"/><line x1=\"373.3\" y1=\"437.2\" x2=\"360.0\" y2=\"457.2\"/><line x1=\"327.8\" y1=\"391.7\" x2=\"308.8\" y2=\"405.0\"/><line x1=\"303.2\" y1=\"332.2\" x2=\"279.6\" y2=\"336.9\"/><line x1=\"303.2\" y1=\"267.8\" x2=\"279.6\" y2=\"263.1\"/><line x1=\"327.8\" y1=\"208.3\" x2=\"308.8\" y2=\"195.0\"/><line x1=\"373.3\" y1=\"162.8\" x2=\"360.0\" y2=\"142.8\"/><line x1=\"432.8\" y1=\"138.2\" x2=\"428.1\" y2=\"114.6\"/></g><line x1=\"425\" y1=\"95\" x2=\"510\" y2=\"505\" stroke=\"#3a7ebf\" stroke-width=\"1.5\"/><path d=\"M340 175 A177 177 0 0 1 385 142\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" marker-end=\"url(#arr)\"/><g font-size=\"18\" text-anchor=\"middle\"><text x=\"465\" y=\"106\" fill=\"#008000\">0000</text><text x=\"541\" y=\"121\" fill=\"#008000\">0001</text><text x=\"606\" y=\"165\" fill=\"#008000\">0010</text><text x=\"650\" y=\"230\" fill=\"#008000\">0011</text><text x=\"665\" y=\"306\" fill=\"#008000\">0100</text><text x=\"650\" y=\"388\" fill=\"#008000\">0101</text><text x=\"606\" y=\"453\" fill=\"#008000\">0110</text><text x=\"541\" y=\"496\" fill=\"#008000\">0111</text><text x=\"465\" y=\"506\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">000</tspan></text><text x=\"388\" y=\"496\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">001</tspan></text><text x=\"324\" y=\"453\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">010</tspan></text><text x=\"280\" y=\"388\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">011</tspan></text><text x=\"265\" y=\"306\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">100</tspan></text><text x=\"280\" y=\"230\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">101</tspan></text><text x=\"324\" y=\"165\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">110</tspan></text><text x=\"388\" y=\"121\"><tspan fill=\"#e00000\" font-weight=\"bold\">1</tspan><tspan fill=\"#000\">111</tspan></text></g><g font-size=\"18\" text-anchor=\"middle\"><text x=\"465\" y=\"176\" fill=\"#008000\">+0</text><text x=\"515\" y=\"186\" fill=\"#008000\">+1</text><text x=\"557\" y=\"214\" fill=\"#008000\">+2</text><text x=\"585\" y=\"256\" fill=\"#008000\">+3</text><text x=\"595\" y=\"306\" fill=\"#008000\">+4</text><text x=\"585\" y=\"356\" fill=\"#008000\">+5</text><text x=\"557\" y=\"398\" fill=\"#008000\">+6</text><text x=\"515\" y=\"426\" fill=\"#008000\">+7</text><text x=\"465\" y=\"436\" fill=\"#e00000\">-8</text><text x=\"415\" y=\"426\" fill=\"#e00000\">-7</text><text x=\"373\" y=\"398\" fill=\"#e00000\">-6</text><text x=\"345\" y=\"356\" fill=\"#e00000\">-5</text><text x=\"335\" y=\"306\" fill=\"#e00000\">-4</text><text x=\"345\" y=\"256\" fill=\"#e00000\">-3</text><text x=\"373\" y=\"214\" fill=\"#e00000\">-2</text><text x=\"415\" y=\"186\" fill=\"#e00000\">-1</text></g><rect x=\"460\" y=\"224\" width=\"72\" height=\"26\" fill=\"#00703c\"/><text x=\"496\" y=\"242\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\">MSB is 0</text><rect x=\"350\" y=\"315\" width=\"74\" height=\"27\" fill=\"#c0504d\"/><text x=\"387\" y=\"333\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\">MSB is 1</text><text x=\"507\" y=\"298\" font-size=\"40\" font-weight=\"bold\" fill=\"#008000\" text-anchor=\"middle\">+</text><rect x=\"417\" y=\"299\" width=\"18\" height=\"6\" fill=\"#e00000\"/></svg>"
+     }
+    ]
    },
    "check": {
     "unsupported": [
      {
-      "claim": "In each code the MSB is drawn in bold (red for 1, green for 0 in the decimal labels).",
-      "kind": "distorted"
+      "claim": "The NOTE's ring figure (msb-sign-ring.svg) is described only as 'MSB 0 marks the + side, MSB 1 marks the − side' and omits the 4-bit pattern labels (e.g., 0000, 0111, 1000, 1111) that the slide draws on every position, with the MSB highlighted. The redrawn figure's content cannot be verified from the alt text, so it may be incomplete.",
+      "kind": "figure-missing-or-wrong"
+     },
+     {
+      "claim": "The NOTE does not state that the values form a continuous ring, so that counting wraps around: +7 (0111) is followed by −8 (1000), and −1 (1111) is followed by +0 (0000). The slide's main point is this wrap-around ordering.",
+      "kind": "omitted-key-point"
      }
     ]
    },
-   "cost": 0.00392915,
+   "cost": 0.008767589999999999,
    "err": null
   },
   {
@@ -367,35 +432,20 @@
     20
    ],
    "note": {
-    "heading": "The Most Significant Bit Indicates the Sign",
-    "markdown": "The most significant bit (MSB) is the sign bit in this representation, but not \"sign followed by magnitude\". Instead, the MSB indicates whether the number is positive or negative.\n\nThe slide shows a circular ring of 4-bit codes, split by a vertical line from the top (0000, +0) to the bottom:\n\n- **Right half, MSB is 0 (marked \"+\")**: codes 0000 to 0111 are read clockwise from the top as $+0, +1, +2, +3, +4, +5, +6, +7$. The codes 0000 to 0100 and the value labels are clearly legible, and 0101 is printed next to $+5$/$+6$.\n- **Left half, MSB is 1 (marked \"−\")**: codes 1111, 1110, 1101, 1100 are labelled $-1, -2, -3, -4$ going counter-clockwise from the top. Further down, $-5$, $-6$ and $-7$ appear, with 1011 printed next to them. The bottom of the ring, including the $+7$ label and the remaining codes, is partly covered by a caption box. The code 1000 is printed near the bottom right of that box.\n- The ring has a clockwise arrow near the top-left, between 1110 and 1111, pointing towards 0000.\n\n```mermaid\nflowchart LR\n    P0[\"0000 (+0)\"] --> P1[\"0001 (+1)\"]\n    P1 --> P2[\"0010 (+2)\"]\n    P2 --> P3[\"0011 (+3)\"]\n    P3 --> P4[\"0100 (+4)\"]\n    P4 --> P5[\"+5 (0101 printed nearby)\"]\n    P5 --> P6[\"+6\"]\n    P6 --> P7[\"+7 (partly hidden)\"]\n    P7 --> M7[\"-7\"]\n    M7 --> M6[\"-6 (1011 printed nearby)\"]\n    M6 --> M5[\"-5\"]\n    M5 --> M4[\"1100 (-4)\"]\n    M4 --> M3[\"1101 (-3)\"]\n    M3 --> M2[\"1110 (-2)\"]\n    M2 --> M1[\"1111 (-1)\"]\n    M1 --> P0\n```\n\nThe slide also states the following in a caption:\n\n> Important: The most significant bit is not the sign in the traditional sense. Here, we do not have the usual representation as \"sign\" followed by \"magnitude of number\". However, the most significant bit \"indicates\" whether the number is positive or negative.",
-    "skip": false
-   },
-   "check": {
-    "unsupported": [
+    "heading": "Side effect: the MSB denotes the sign",
+    "skip": false,
+    "markdown": "An interesting \"side effect\": the most significant bit (MSB) denotes the sign.\n\nNumbers with MSB 0 are positive (+0 to +7, codes 0000 to 0111). Numbers with MSB 1 are negative (-1 to -8, codes 1111 down to 1000). The figure shows this as a ring of 4-bit patterns.\n\n![Ring of 4-bit patterns: MSB 0 is positive, MSB 1 is negative](side-effect-msb-sign-ring.svg)\n\n**Important:** The most significant bit is not the sign in the traditional sense. Here, we do not have the usual representation as \"sign\" followed by \"magnitude of number\". However, the most significant bit \"indicates\" whether the number is positive or negative.",
+    "svgs": [
      {
-      "claim": "The NOTE says codes 0000 to 0111 are read clockwise as +0 to +7. Codes 0110 and 0111 are not legible on the slide, and the +7 label is partly hidden by the caption box.",
-      "kind": "distorted"
-     },
-     {
-      "claim": "The mermaid flowchart places '0101 printed nearby' next to +5. On the slide, 0101 sits at the same height as +6, not beside +5.",
-      "kind": "wrong"
-     },
-     {
-      "claim": "The NOTE's mermaid flowchart redraws the circular ring as a linear chain. It drops the circular layout, the vertical divider, the MSB-is-0 and MSB-is-1 region labels, the +/- region markers, and the clockwise arrow. The ring figure itself is not reproduced in the NOTE.",
-      "kind": "figure-missing-or-wrong"
-     },
-     {
-      "claim": "The NOTE states that the MSB 'is the sign bit in this representation'. The slide's caption says the MSB is not the sign in the traditional sense. The NOTE drops that qualifier.",
-      "kind": "distorted"
-     },
-     {
-      "claim": "The slide's framing of the MSB property as an 'interesting side effect' is omitted from the NOTE.",
-      "kind": "omitted-key-point"
+      "name": "side-effect-msb-sign-ring",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 525\" width=\"940\" height=\"525\" font-family=\"Calibri, Arial, sans-serif\">\n  <rect width=\"940\" height=\"525\" fill=\"#ffffff\"/>\n  <!-- ring -->\n  <circle cx=\"465\" cy=\"300\" r=\"178\" fill=\"none\" stroke=\"#4a86c5\" stroke-width=\"1.5\"/>\n  <!-- divider -->\n  <line x1=\"423\" y1=\"95\" x2=\"488\" y2=\"425\" stroke=\"#4a86c5\" stroke-width=\"1.5\"/>\n  <!-- MSB badges -->\n  <rect x=\"460\" y=\"225\" width=\"72\" height=\"26\" fill=\"#1e7e1e\"/>\n  <text x=\"466\" y=\"244\" font-size=\"16\" fill=\"#ffffff\">MSB is 0</text>\n  <rect x=\"350\" y=\"316\" width=\"74\" height=\"26\" fill=\"#c0504d\"/>\n  <text x=\"357\" y=\"335\" font-size=\"16\" fill=\"#ffffff\">MSB is 1</text>\n  <!-- sign symbols -->\n  <text x=\"496\" y=\"302\" font-size=\"38\" font-weight=\"bold\" fill=\"#1e8c1e\">+</text>\n  <text x=\"416\" y=\"312\" font-size=\"38\" font-weight=\"bold\" fill=\"#d00000\">-</text>\n  <!-- negative side: codes (red leading bit) and values (red) -->\n  <text x=\"352\" y=\"124\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>111</text>\n  <text x=\"402\" y=\"185\" font-size=\"20\" fill=\"#d00000\">-1</text>\n  <text x=\"283\" y=\"158\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>110</text>\n  <text x=\"357\" y=\"219\" font-size=\"20\" fill=\"#d00000\">-2</text>\n  <text x=\"233\" y=\"218\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>101</text>\n  <text x=\"330\" y=\"264\" font-size=\"20\" fill=\"#d00000\">-3</text>\n  <text x=\"216\" y=\"306\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>100</text>\n  <text x=\"317\" y=\"306\" font-size=\"20\" fill=\"#d00000\">-4</text>\n  <text x=\"330\" y=\"361\" font-size=\"20\" fill=\"#d00000\">-5</text>\n  <text x=\"233\" y=\"406\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>011</text>\n  <text x=\"362\" y=\"401\" font-size=\"20\" fill=\"#d00000\">-6</text>\n  <text x=\"411\" y=\"421\" font-size=\"20\" fill=\"#d00000\">-7</text>\n  <!-- positive side: codes and values (green) -->\n  <text x=\"440\" y=\"114\" font-size=\"20\" fill=\"#1e8c1e\">0000</text>\n  <text x=\"458\" y=\"176\" font-size=\"20\" fill=\"#1e8c1e\">+0</text>\n  <text x=\"524\" y=\"124\" font-size=\"20\" fill=\"#1e8c1e\">0001</text>\n  <text x=\"508\" y=\"194\" font-size=\"20\" fill=\"#1e8c1e\">+1</text>\n  <text x=\"598\" y=\"161\" font-size=\"20\" fill=\"#1e8c1e\">0010</text>\n  <text x=\"557\" y=\"219\" font-size=\"20\" fill=\"#1e8c1e\">+2</text>\n  <text x=\"652\" y=\"218\" font-size=\"20\" fill=\"#1e8c1e\">0011</text>\n  <text x=\"591\" y=\"263\" font-size=\"20\" fill=\"#1e8c1e\">+3</text>\n  <text x=\"667\" y=\"306\" font-size=\"20\" fill=\"#1e8c1e\">0100</text>\n  <text x=\"602\" y=\"306\" font-size=\"20\" fill=\"#1e8c1e\">+4</text>\n  <text x=\"583\" y=\"354\" font-size=\"20\" fill=\"#1e8c1e\">+5</text>\n  <text x=\"654\" y=\"401\" font-size=\"20\" fill=\"#1e8c1e\">0101</text>\n  <text x=\"557\" y=\"402\" font-size=\"20\" fill=\"#1e8c1e\">+6</text>\n  <text x=\"498\" y=\"429\" font-size=\"20\" fill=\"#1e8c1e\">+7</text>\n  <!-- bottom code -->\n  <text x=\"452\" y=\"462\" font-size=\"20\" fill=\"#000000\"><tspan fill=\"#d00000\" font-weight=\"bold\">1</tspan>000</text>\n</svg>"
      }
     ]
    },
-   "cost": 0.00678075,
+   "check": {
+    "unsupported": []
+   },
+   "cost": 0.00772359,
    "err": null
   }
  ]

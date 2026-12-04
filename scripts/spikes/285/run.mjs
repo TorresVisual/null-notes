@@ -21,7 +21,7 @@ mkdirSync(join(here, 'out'), { recursive: true });
 
 const BASE = ['-p', '--model', model, '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--tools', '', '--disable-slash-commands', '--setting-sources', 'project', '--no-session-persistence', '--system-prompt', 'Answer exactly in the requested format.'];
 
-const NOTE_SCHEMA = { type: 'object', properties: { heading: { type: 'string' }, markdown: { type: 'string' }, skip: { type: 'boolean' } }, required: ['heading', 'markdown', 'skip'] };
+const NOTE_SCHEMA = { type: 'object', properties: { heading: { type: 'string' }, markdown: { type: 'string' }, skip: { type: 'boolean' }, svgs: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, svg: { type: 'string' } }, required: ['name', 'svg'] } } }, required: ['heading', 'markdown', 'skip', 'svgs'] };
 const CHECK_SCHEMA = { type: 'object', properties: { unsupported: { type: 'array', items: { type: 'object', properties: { claim: { type: 'string' }, kind: { type: 'string', enum: ['invented', 'wrong', 'distorted', 'omitted-key-point', 'figure-missing-or-wrong'] } }, required: ['claim', 'kind'] } } }, required: ['unsupported'] };
 const LANG_SCHEMA = { type: 'object', properties: { language: { type: 'string', description: 'English name of the language the slides are written in' } }, required: ['language'] };
 
@@ -73,7 +73,7 @@ for (const pdf of PDFS) {
   const rows = await pool(groups, 4, async (g) => {
     const range = g.length > 1 ? `slides ${g[0].n}-${g.at(-1).n}` : `slide ${g[0].n}`;
     const note = await run(NOTE_SCHEMA, [
-      text(`Turn ${g.length > 1 ? 'these consecutive lecture slides, which continue one topic,' : 'this lecture slide'} into ONE block of study notes in Markdown. Write in ${language}. Use only what the slides say, invent nothing, no recap or "key points" section, no repeated title heading. Maths in LaTeX with $...$. Every figure, diagram, graph, circuit or table on a slide must be redrawn: as a \`\`\`mermaid block when it is a graph, flow, state machine, tree or cycle (keep labels, values and arrows exactly), as a Markdown table when it is a table, otherwise as a precise description of what it shows. Set skip true only if the slides are just a title, agenda or decoration.`),
+      text(`Turn ${g.length > 1 ? 'these consecutive lecture slides, which continue one topic,' : 'this lecture slide'} into ONE block of study notes in Markdown. Write in ${language}. Use only what the slides say, invent nothing, no recap or "key points" section, no repeated title heading. Maths in LaTeX with $...$. Every figure, diagram, graph, circuit or table on a slide must be redrawn: as a \`\`\`mermaid block when it is a graph, flow, state machine, tree or cycle (keep labels, values and arrows exactly), as a Markdown table when it is a table, otherwise (rings, number lines, circuits, geometry, anything spatial) as a self-contained SVG: put it in svgs with a short kebab-case name and reference it in the markdown as ![caption](NAME.svg); reproduce geometry, labels, values, colours and arrows, text elements for every label. Set skip true only if the slides are just a title, agenda or decoration.`),
       ...slidesBlock(g),
     ]);
     if (!note.data || note.data.skip) return { range, slides: g.map((s) => s.n), note: note.data, cost: note.cost, err: note.err };
@@ -88,7 +88,10 @@ for (const pdf of PDFS) {
 
   const tag = `${basename(pdf, '.pdf')}.${model}`;
   const md = rows.filter((r) => r.note && !r.note.skip).map((r) => `## ${r.note.heading} <!-- ${r.range} -->\n\n${r.note.markdown}\n`).join('\n');
-  writeFileSync(join(here, 'out', `${tag}.md`), md);
+  const svgDir = join(here, 'out', `${tag}.diagrams`);
+  let svgCount = 0;
+  for (const r of rows) for (const f of r.note?.svgs ?? []) { mkdirSync(svgDir, { recursive: true }); writeFileSync(join(svgDir, `${f.name}.svg`), f.svg); svgCount++; }
+  writeFileSync(join(here, 'out', `${tag}.md`), md.replace(/\]\(([\w-]+)\.svg\)/g, `](${tag}.diagrams/$1.svg)`));
   writeFileSync(join(here, 'out', `${tag}.fidelity.json`), JSON.stringify({ language, rows }, null, 1));
-  console.log(`${pdf} (${language}): ${slides.length} slides, ${groups.length} groups, ${rows.filter((r) => r.note && !r.note.skip).length} noted, ${rows.filter((r) => r.check?.unsupported?.length).length} flagged, ${rows.filter((r) => r.err).length} errors, $${cost.toFixed(3)}`);
+  console.log(`${pdf} (${language}): ${slides.length} slides, ${groups.length} groups, ${rows.filter((r) => r.note && !r.note.skip).length} noted, ${rows.filter((r) => r.check?.unsupported?.length).length} flagged, ${svgCount} svgs, ${rows.filter((r) => r.err).length} errors, $${cost.toFixed(3)}`);
 }

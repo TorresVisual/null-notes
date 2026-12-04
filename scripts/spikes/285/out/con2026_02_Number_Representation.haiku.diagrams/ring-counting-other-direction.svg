@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 530" width="940" height="530" font-family="Calibri, Arial, sans-serif">
+  <rect width="940" height="530" fill="#ffffff"/>
+  <circle cx="465" cy="300" r="175" fill="none" stroke="#4a90d9" stroke-width="2"/>
+  <g stroke="#4a90d9" stroke-width="2">
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(0 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(22.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(45 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(67.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(90 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(112.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(135 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(157.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(180 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(202.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(225 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(247.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(270 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(292.5 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(315 465 300)"/>
+    <line x1="465" y1="113" x2="465" y2="137" transform="rotate(337.5 465 300)"/>
+  </g>
+  <path d="M 455 200 Q 385 215 363 300" fill="none" stroke="#e00000" stroke-width="7"/>
+  <polygon points="345,292 381,292 363,316" fill="#e00000"/>
+  <g font-size="22" fill="#000000">
+    <text x="465" y="92" text-anchor="middle">0000</text>
+    <text x="547" y="108" text-anchor="start">0001</text>
+    <text x="617" y="155" text-anchor="start">0010</text>
+    <text x="664" y="225" text-anchor="start">0011</text>
+    <text x="680" y="307" text-anchor="start">0100</text>
+    <text x="664" y="389" text-anchor="start">0101</text>
+    <text x="617" y="459" text-anchor="start">0110</text>
+    <text x="547" y="505" text-anchor="start">0111</text>
+    <text x="465" y="522" text-anchor="middle">1000</text>
+    <text x="383" y="505" text-anchor="end">1001</text>
+    <text x="313" y="459" text-anchor="end">1010</text>
+    <text x="266" y="389" text-anchor="end">1011</text>
+    <text x="250" y="307" text-anchor="end">1100</text>
+    <text x="266" y="225" text-anchor="end">1101</text>
+    <text x="313" y="155" text-anchor="end">1110</text>
+    <text x="383" y="108" text-anchor="end">1111</text>
+  </g>
+  <g font-size="22" text-anchor="middle">
+    <text x="465" y="177" fill="#008000">+0</text>
+    <text x="515" y="187" fill="#008000">+1</text>
+    <text x="557" y="215" fill="#008000">+2</text>
+    <text x="585" y="257" fill="#008000">+3</text>
+    <text x="595" y="307" fill="#008000">+4</text>
+    <text x="585" y="357" fill="#008000">+5</text>
+    <text x="557" y="399" fill="#008000">+6</text>
+    <text x="515" y="427" fill="#008000">+7</text>
+    <text x="465" y="437" fill="#0000ff">?</text>
+    <text x="415" y="427" fill="#e00000">-7</text>
+    <text x="373" y="399" fill="#e00000">-6</text>
+    <text x="345" y="357" fill="#e00000">-5</text>
+    <text x="335" y="307" fill="#e00000">-4</text>
+    <text x="345" y="257" fill="#e00000">-3</text>
+    <text x="373" y="215" fill="#e00000">-2</text>
+    <text x="415" y="187" fill="#e00000">-1</text>
+  </g>
+</svg>
