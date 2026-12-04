@@ -2,6 +2,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
 #[cfg(windows)]
+pub mod ai;
 pub mod cli_server;
 pub mod commands;
 pub mod course;
