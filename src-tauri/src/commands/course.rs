@@ -82,9 +82,81 @@ pub async fn list_courses(
     workspace: String,
     db: State<'_, DbPool>,
 ) -> Result<Vec<db::courses::CourseOverview>, String> {
-    db::courses::overview(&db, &workspace)
+    let mut courses = db::courses::overview(&db, &workspace)
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    for lecture in courses.iter_mut().flat_map(|c| c.lectures.iter_mut()) {
+        lecture.materials = materials_of(&lecture.path).await;
+    }
+    Ok(courses)
+}
+
+/// Supplementary files live in the lecture's `.pdf` sidecar, which rename,
+/// move and trash already carry along with the note.
+fn materials_dir(note_path: &str) -> std::path::PathBuf {
+    Path::new(&super::sidecar_dir_for(note_path, "pdf")).join("materials")
+}
+
+pub(crate) async fn materials_of(note_path: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    if let Ok(mut dir) = tokio::fs::read_dir(materials_dir(note_path)).await {
+        while let Ok(Some(entry)) = dir.next_entry().await {
+            if entry.file_type().await.is_ok_and(|t| t.is_file()) {
+                names.push(entry.file_name().to_string_lossy().into_owned());
+            }
+        }
+    }
+    names.sort();
+    names
+}
+
+pub(crate) async fn attach_material_at(
+    workspace: &str,
+    note_path: &str,
+    file: &str,
+) -> Result<String, String> {
+    require_within_workspace(workspace, note_path)?;
+    let source = Path::new(file);
+    let name = source
+        .file_name()
+        .ok_or_else(|| format!("not a file: {file}"))?
+        .to_string_lossy()
+        .into_owned();
+    let dir = materials_dir(note_path);
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let stem = Path::new(&name)
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let ext = Path::new(&name)
+        .extension()
+        .map(|e| format!(".{}", e.to_string_lossy()))
+        .unwrap_or_default();
+    let mut target = dir.join(&name);
+    let mut n = 2;
+    while tokio::fs::try_exists(&target)
+        .await
+        .map_err(|e| e.to_string())?
+    {
+        target = dir.join(format!("{stem} {n}{ext}"));
+        n += 1;
+    }
+    tokio::fs::copy(source, &target)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(target.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub async fn attach_material(
+    workspace: String,
+    note_path: String,
+    file: String,
+) -> Result<String, String> {
+    attach_material_at(&workspace, &note_path, &file).await
 }
 
 #[cfg(test)]
@@ -140,6 +212,35 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(row.0, 2);
+    }
+
+    #[tokio::test]
+    async fn attached_materials_land_in_the_lecture_sidecar_and_never_overwrite() {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = dir.path().to_string_lossy().into_owned();
+        let note = dir
+            .path()
+            .join("01 Intro.md")
+            .to_string_lossy()
+            .into_owned();
+        let file = dir.path().join("sheet.pdf");
+        std::fs::write(&file, b"one").unwrap();
+        let file = file.to_string_lossy().into_owned();
+
+        attach_material_at(&ws, &note, &file).await.unwrap();
+        std::fs::write(&file, b"two").unwrap();
+        attach_material_at(&ws, &note, &file).await.unwrap();
+
+        assert_eq!(materials_of(&note).await, vec!["sheet 2.pdf", "sheet.pdf"]);
+        let kept = dir
+            .path()
+            .join("01 Intro.pdf")
+            .join("materials")
+            .join("sheet.pdf");
+        assert_eq!(std::fs::read(kept).unwrap(), b"one");
+        let outside = tempfile::tempdir().unwrap();
+        let escaped = outside.path().join("X.md").to_string_lossy().into_owned();
+        assert!(attach_material_at(&ws, &escaped, &file).await.is_err());
     }
 
     #[tokio::test]

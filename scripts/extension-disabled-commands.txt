@@ -6,6 +6,7 @@ format_code          # code formatting runs a process
 get_git_token        # no Git in the notes editor
 set_git_token
 list_courses         # courses are not in the IDE
+attach_material      # courses are not in the IDE
 list_diagrams        # diagram picker needs the workspace list; the IDE opens diagrams by path
 save_settings        # settings come from the IDE's own configuration
 split_into_tasks     # task view is not in the IDE

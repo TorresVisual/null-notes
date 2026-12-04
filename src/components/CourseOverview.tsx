@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { Paperclip, X } from 'lucide-react'
+import { open } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
@@ -20,6 +21,20 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     if (!workspace) return
     api.course.list(workspace).then(setCourses, (err) => setError(failure('load the courses', err)))
   }, [workspace])
+
+  async function attach(lecturePath: string) {
+    if (!workspace) return
+    try {
+      const picked = await open({ multiple: true })
+      if (!picked) return
+      for (const file of Array.isArray(picked) ? picked : [picked]) {
+        await api.course.attachMaterial(workspace, lecturePath, file)
+      }
+      setCourses(await api.course.list(workspace))
+    } catch (err) {
+      setError(failure('attach the files', err))
+    }
+  }
 
   function openLecture(path: string) {
     openTab(path)
@@ -58,13 +73,26 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 <span>Outdated: 0</span>
               </div>
               {course.lectures.map((lecture) => (
-                <button
-                  key={lecture.path}
-                  className="course-lecture"
-                  onClick={() => openLecture(lecture.path)}
-                >
-                  {lecture.number} · {lecture.title}
-                </button>
+                <div key={lecture.path} className="course-lecture-row">
+                  <button className="course-lecture" onClick={() => openLecture(lecture.path)}>
+                    {lecture.number} · {lecture.title}
+                  </button>
+                  <button
+                    className="settings-panel-close"
+                    onClick={() => void attach(lecture.path)}
+                    aria-label={`Attach files to ${lecture.title}`}
+                    title="Attach files"
+                  >
+                    <Paperclip size={14} />
+                  </button>
+                  {lecture.materials.length > 0 && (
+                    <ul className="course-materials" aria-label={`Materials of ${lecture.title}`}>
+                      {lecture.materials.map((name) => (
+                        <li key={name}>{name}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               ))}
             </section>
           ))}

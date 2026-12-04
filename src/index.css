@@ -6632,7 +6632,24 @@ input[type='checkbox']:focus-visible {
   cursor: pointer;
 }
 
-.course-lecture:last-child { border-bottom: none; }
+.course-lecture-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.course-lecture-row:last-child { border-bottom: none; }
+.course-lecture-row .course-lecture { flex: 1; border-bottom: none; }
+.course-materials {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 0 var(--space-sm) var(--space-md);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
 .course-lecture:hover { color: var(--accent); }
 
 .error-log-filter-input {

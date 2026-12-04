@@ -4,10 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { CourseOverview } from './CourseOverview'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
+import { open } from '@tauri-apps/plugin-dialog'
 
 vi.mock('../lib/tauri', () => ({
-  api: { course: { list: vi.fn() } },
+  api: { course: { list: vi.fn(), attachMaterial: vi.fn() } },
 }))
+
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
 
 const course = {
   path: '/ws/Logic',
@@ -15,8 +18,8 @@ const course = {
   language: 'de',
   codeLanguage: 'pseudocode',
   lectures: [
-    { path: '/ws/Logic/Basics.md', title: 'Basics', number: 1 },
-    { path: '/ws/Logic/Equivalence.md', title: 'Equivalence', number: 3 },
+    { path: '/ws/Logic/Basics.md', title: 'Basics', number: 1, materials: ['sheet.pdf'] },
+    { path: '/ws/Logic/Equivalence.md', title: 'Equivalence', number: 3, materials: [] },
   ],
 }
 
@@ -58,5 +61,20 @@ describe('CourseOverview', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(openTab).toHaveBeenCalledWith('/ws/Logic/Equivalence.md')
+  })
+
+  it('lists the materials of a lecture and attaches picked files', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(open).mockResolvedValue(['/tmp/notes.txt'])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    const list = await screen.findByRole('list', { name: 'Materials of Basics' })
+    expect(list).toHaveTextContent('sheet.pdf')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Attach files to Basics' }))
+
+    await waitFor(() =>
+      expect(api.course.attachMaterial).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics.md', '/tmp/notes.txt'),
+    )
+    await waitFor(() => expect(api.course.list).toHaveBeenCalledTimes(2))
   })
 })

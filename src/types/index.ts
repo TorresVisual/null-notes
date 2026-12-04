@@ -157,7 +157,7 @@ export interface CourseOverview {
   name: string
   language: string
   codeLanguage: string
-  lectures: { path: string; title: string; number: number }[]
+  lectures: { path: string; title: string; number: number; materials: string[] }[]
 }
 
 export interface TrashEntry {

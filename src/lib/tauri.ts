@@ -43,6 +43,8 @@ export const api = {
     createLecture: (workspace: string, course: string, title: string, number?: number) =>
       invoke<NoteMetadata>('create_lecture', { workspace, course, title, number: number ?? null }),
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),
+    attachMaterial: (workspace: string, notePath: string, file: string) =>
+      invoke<string>('attach_material', { workspace, notePath, file }),
   },
   canvas: {
     create: (workspace: string, folder: string, name: string) =>

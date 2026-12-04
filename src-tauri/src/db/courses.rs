@@ -10,6 +10,8 @@ pub struct LectureEntry {
     pub path: String,
     pub title: String,
     pub number: i64,
+    /// File names in the lecture's materials folder; filled by `list_courses`, not the index.
+    pub materials: Vec<String>,
 }
 
 #[derive(Debug, serde::Serialize)]
@@ -47,6 +49,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
                     path: l.1.clone(),
                     title: l.2.clone(),
                     number: l.3,
+                    materials: Vec::new(),
                 })
                 .collect(),
             path,
