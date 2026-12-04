@@ -86,6 +86,26 @@ pub async fn approve_draft(workspace: String, path: String) -> Result<(), String
 }
 
 #[tauri::command]
+pub async fn draft_versions(workspace: String, path: String) -> Result<Vec<String>, String> {
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::draft::version_texts(Path::new(&path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn record_draft_version(
+    workspace: String,
+    path: String,
+    text: String,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::draft::record(Path::new(&path), &text)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn list_courses(
     workspace: String,
     db: State<'_, DbPool>,

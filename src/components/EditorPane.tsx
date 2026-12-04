@@ -6,6 +6,8 @@ import { RawEditor } from '../editor/RawEditor'
 import { BacklinksPanel } from './BacklinksPanel'
 import { NoteHistoryPanel } from './NoteHistoryPanel'
 import { ConflictBar } from './ConflictBar'
+import { DraftBar } from './DraftBar'
+import { propertyOf } from '../lib/draftSections'
 import { PropertiesBlock } from './PropertiesBlock'
 import { LoadingStatus } from './LoadingStatus'
 import { WorkspacePicker } from './WorkspacePicker'
@@ -97,6 +99,7 @@ export const EditorPane = forwardRef<HTMLDivElement, EditorPaneProps>(function E
 
   return (
     <div className="editor-scroll" ref={scrollRef}>
+      {notePath && propertyOf(content, 'status') === 'draft' && <DraftBar path={notePath} />}
       {conflict && <ConflictBar noteName={currentNote?.title} onKeepMine={onKeepMine} onReloadTheirs={onReloadTheirs} />}
       <div
         ref={ref}

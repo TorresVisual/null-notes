@@ -146,6 +146,8 @@ pub async fn generate<P: Provider>(
         sections = usable.len(),
         "lecture draft"
     );
+    let body = crate::properties::set_property(&body, "slides", &source.into())
+        .map_err(anyhow::Error::msg)?;
     let outcome = draft::submit(note, &body).await?;
     Ok(Report {
         outcome,
@@ -232,6 +234,7 @@ mod tests {
             .unwrap();
         let text = tokio::fs::read_to_string(&note).await.unwrap();
         assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
+        assert!(text.contains("slides: L3"));
         assert_eq!(draft::versions(&note).await.len(), 1);
     }
 

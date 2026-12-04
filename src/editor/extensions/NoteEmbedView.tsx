@@ -38,7 +38,7 @@ function Placeholder({ children }: { children: ReactNode }) {
   )
 }
 
-function EmbedBody({ markdown, path }: { markdown: string; path: string }) {
+export function EmbedBody({ markdown, path }: { markdown: string; path: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const editor = useEditor({
     extensions: extensionsFor(path).filter((extension) => !INTERACTIVE_EXTENSIONS.has(extension.name)),

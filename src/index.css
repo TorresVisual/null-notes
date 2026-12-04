@@ -232,7 +232,7 @@ button, [role="button"], .tree-row, .tab, .search-result, .slash-menu-item,
 
 .context-menu, .slash-menu, .math-editor, .math-snippet-menu, .block-handle-menu,
 .search-modal, .settings-panel, .import-mode-dialog, .graph-view, .task-view,
-.review-session, .formula-sheet-prompt, .toast, .error-log-dialog, .update-dialog, .trash-dialog, .course-overview, .image-lightbox {
+.review-session, .formula-sheet-prompt, .toast, .error-log-dialog, .update-dialog, .trash-dialog, .course-overview, .draft-review, .image-lightbox {
   animation: surface-in var(--duration-base) var(--ease-out);
 }
 
@@ -6601,6 +6601,37 @@ input[type='checkbox']:focus-visible {
   width: min(560px, calc(100vw - 40px));
   max-height: min(600px, calc(100vh - 60px));
 }
+
+/* Draft review — .settings-panel chrome, .trash-action buttons, .course-counts labels. */
+.draft-review {
+  width: min(960px, calc(100vw - 40px));
+  max-height: min(760px, calc(100vh - 60px));
+  max-width: calc(100vw - 40px);
+}
+.draft-tabs { display: flex; gap: var(--space-sm); }
+.draft-tabs button {
+  padding: 2px 8px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.draft-tabs button[aria-selected='true'] { color: var(--text-primary); border-color: var(--text-secondary); }
+.draft-list { gap: var(--space-md); }
+.draft-section { display: flex; flex-direction: column; gap: var(--space-sm); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
+.draft-section:last-child { border-bottom: none; }
+.draft-section-head { display: flex; align-items: center; gap: var(--space-sm); }
+.draft-section-head .course-counts { flex: 1; padding: 0; }
+.draft-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+.draft-reference, .draft-text { min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-sunken); }
+.draft-text { background: var(--bg-raised); }
+.draft-footer { display: flex; align-items: center; justify-content: space-between; }
+.draft-footer .course-counts { padding: 0; }
+.trash-action:disabled { opacity: 0.5; cursor: default; }
+.trash-action[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
 
 .course-list { gap: var(--space-md); }
 

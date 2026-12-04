@@ -279,6 +279,8 @@ pub fn run() {
             commands::course::create_lecture,
             commands::course::list_courses,
             commands::course::approve_draft,
+            commands::course::draft_versions,
+            commands::course::record_draft_version,
             commands::course::attach_material,
             commands::notes::create_canvas,
             commands::notes::rename_canvas,

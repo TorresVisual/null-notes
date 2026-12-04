@@ -40,10 +40,7 @@ pub async fn versions(note: &Path) -> Vec<PathBuf> {
 pub async fn submit(note: &Path, generated: &str) -> anyhow::Result<Outcome> {
     let draft = set_property(generated, "status", &"draft".into()).map_err(anyhow::Error::msg)?;
     let previous = versions(note).await;
-    let dir = sidecar_dir_for(&note.to_string_lossy(), VERSIONS);
-    tokio::fs::create_dir_all(&dir).await?;
-    let version = Path::new(&dir).join(format!("v{:04}.md", previous.len() + 1));
-    write_atomic(&version, &draft).await?;
+    record(note, &draft).await?;
 
     let replaceable = match tokio::fs::read_to_string(note).await {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => true,
@@ -62,6 +59,23 @@ pub async fn submit(note: &Path, generated: &str) -> anyhow::Result<Outcome> {
     }
     write_atomic(note, &draft).await?;
     Ok(Outcome::Written)
+}
+
+/// Appends `text` to the note's history without touching the note.
+pub async fn record(note: &Path, text: &str) -> anyhow::Result<()> {
+    let dir = sidecar_dir_for(&note.to_string_lossy(), VERSIONS);
+    tokio::fs::create_dir_all(&dir).await?;
+    let next = versions(note).await.len() + 1;
+    write_atomic(&Path::new(&dir).join(format!("v{next:04}.md")), text).await
+}
+
+/// Every version's text, oldest first.
+pub async fn version_texts(note: &Path) -> anyhow::Result<Vec<String>> {
+    let mut texts = Vec::new();
+    for path in versions(note).await {
+        texts.push(tokio::fs::read_to_string(path).await?);
+    }
+    Ok(texts)
 }
 
 /// Turns a draft into approved text. Only a note marked `draft` can be approved.
@@ -147,6 +161,29 @@ mod tests {
         tokio::fs::write(&note, "my words\n").await.unwrap();
         assert_eq!(submit(&note, GEN1).await.unwrap(), Outcome::Kept);
         assert_eq!(read(&note).await, "my words\n");
+    }
+
+    #[tokio::test]
+    async fn a_recorded_text_joins_the_history_and_leaves_the_note_alone() {
+        let tmp = tempfile::tempdir().unwrap();
+        let note = tmp.path().join("Halting.md");
+        submit(&note, GEN1).await.unwrap();
+        let before = read(&note).await;
+        record(
+            &note,
+            "rejected
+",
+        )
+        .await
+        .unwrap();
+        assert_eq!(read(&note).await, before);
+        let texts = version_texts(&note).await.unwrap();
+        assert_eq!(texts.len(), 2);
+        assert_eq!(
+            texts[1],
+            "rejected
+"
+        );
     }
 
     #[tokio::test]

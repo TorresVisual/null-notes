@@ -1,0 +1,102 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, cleanup, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { DraftReview } from './DraftReview'
+import { useWorkspaceStore } from '../store/workspace'
+import { useNotesStore } from '../store/notes'
+import { api } from '../lib/tauri'
+
+vi.mock('../lib/tauri', () => ({
+  api: {
+    notes: { open: vi.fn() },
+    course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn() },
+  },
+}))
+
+const note = { content: '', save: vi.fn(), flush: vi.fn(), isLoading: false }
+vi.mock('../hooks/useNote', () => ({ useNote: () => note }))
+
+vi.mock('../editor/extensions/NoteEmbedView', () => ({
+  EmbedBody: ({ markdown }: { markdown: string }) => <div data-testid="body">{markdown}</div>,
+}))
+
+const DRAFT =
+  '---\nstatus: draft\nslides: L3\n---\n\n# Halting\n\n' +
+  '<!--s1-->\nIntro draft.\n\n' +
+  '<!--s2-->\nProof draft.\n'
+const EARLIER = DRAFT.replace('Proof draft.', 'Proof earlier.')
+const SLIDES = '<!--s1-->\nIntro slide\n\n<!--s2-->\nProof slide\n'
+
+beforeEach(() => {
+  useWorkspaceStore.setState({ path: '/ws' })
+  useNotesStore.setState({ notes: [{ path: '/ws/L3.md', title: 'L3' }] } as never)
+  note.content = DRAFT
+  note.save.mockReset()
+  note.flush.mockResolvedValue(undefined)
+  vi.mocked(api.notes.open).mockResolvedValue(SLIDES)
+  vi.mocked(api.course.draftVersions).mockResolvedValue([EARLIER, DRAFT])
+  vi.mocked(api.course.recordDraftVersion).mockResolvedValue(undefined)
+  vi.mocked(api.course.approveDraft).mockResolvedValue(undefined)
+})
+
+afterEach(() => {
+  cleanup()
+  vi.clearAllMocks()
+})
+
+const section = (name: string) => screen.getByRole('region', { name })
+
+describe('DraftReview', () => {
+  it('shows each section beside the slides it cites', async () => {
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await screen.findByText('Intro slide')
+    const s2 = within(section('Section s2'))
+    expect(s2.getByText('Proof slide')).toBeInTheDocument()
+    expect(s2.getByText(/Proof draft\./)).toBeInTheDocument()
+  })
+
+  it('compares with the previous version on its own tab', async () => {
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await userEvent.setup().click(await screen.findByRole('tab', { name: 'Previous version' }))
+    expect(within(section('Section s2')).getByText(/Proof earlier\./)).toBeInTheDocument()
+  })
+
+  it('approves a section only when asked, and the note only once all are approved', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<DraftReview path="/ws/Halting.md" onClose={onClose} />)
+    const approveNote = await screen.findByRole('button', { name: 'Approve note' })
+    expect(approveNote).toBeDisabled()
+
+    await user.click(within(section('Section s1')).getByRole('button', { name: 'Approve' }))
+    expect(approveNote).toBeDisabled()
+    await user.click(within(section('Section s2')).getByRole('button', { name: 'Approve' }))
+    expect(approveNote).toBeEnabled()
+    expect(api.course.approveDraft).not.toHaveBeenCalled()
+
+    await user.click(approveNote)
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md')
+  })
+
+  it('rejecting restores the previous section and keeps the rejected text in history', async () => {
+    note.content = DRAFT.replace('Intro draft.', 'Edited by hand.')
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await screen.findByRole('tab', { name: 'Previous version' })
+    await userEvent.setup().click(within(section('Section s2')).getByRole('button', { name: 'Reject' }))
+
+    await waitFor(() => expect(note.save).toHaveBeenCalled())
+    expect(api.course.recordDraftVersion).toHaveBeenCalledWith('/ws', '/ws/Halting.md', note.content)
+    const saved = note.save.mock.calls[0]?.[0] as string
+    expect(saved).toContain('Proof earlier.')
+    expect(saved).toContain('Edited by hand.')
+  })
+
+  it('does not add a version when the rejected text is already the latest one', async () => {
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await screen.findByRole('tab', { name: 'Previous version' })
+    await userEvent.setup().click(within(section('Section s2')).getByRole('button', { name: 'Reject' }))
+    await waitFor(() => expect(note.save).toHaveBeenCalled())
+    expect(api.course.recordDraftVersion).not.toHaveBeenCalled()
+  })
+})

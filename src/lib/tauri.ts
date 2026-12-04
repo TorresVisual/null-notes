@@ -45,6 +45,12 @@ export const api = {
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),
     attachMaterial: (workspace: string, notePath: string, file: string) =>
       invoke<string>('attach_material', { workspace, notePath, file }),
+    approveDraft: (workspace: string, path: string) =>
+      invoke<void>('approve_draft', { workspace, path }),
+    draftVersions: (workspace: string, path: string) =>
+      invoke<string[]>('draft_versions', { workspace, path }),
+    recordDraftVersion: (workspace: string, path: string, text: string) =>
+      invoke<void>('record_draft_version', { workspace, path, text }),
   },
   canvas: {
     create: (workspace: string, folder: string, name: string) =>
