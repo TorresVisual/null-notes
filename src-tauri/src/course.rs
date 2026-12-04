@@ -36,6 +36,33 @@ pub fn parse_marker(dir: &Path, text: &str) -> Course {
     }
 }
 
+const DE_WORDS: &[&str] = &[
+    "der", "die", "das", "und", "ist", "nicht", "ein", "eine", "mit", "von", "wir", "für", "auf",
+    "den", "zu", "sich", "auch", "wird", "dass", "im", "dem", "des", "es", "als", "sind",
+];
+const EN_WORDS: &[&str] = &[
+    "the", "and", "is", "of", "to", "in", "that", "we", "for", "with", "this", "are", "not", "be",
+    "on", "as", "it", "by", "an", "can", "from", "which", "if", "then",
+];
+
+/// The language code (`de` or `en`) a lecture's text is written in, counting
+/// common function words; ties and text with neither fall back to `en`.
+pub fn detect_language(text: &str) -> &'static str {
+    let (mut de, mut en) = (0, 0);
+    for word in text
+        .split(|c: char| !c.is_alphabetic())
+        .map(str::to_lowercase)
+    {
+        de += DE_WORDS.contains(&word.as_str()) as u32;
+        en += EN_WORDS.contains(&word.as_str()) as u32;
+    }
+    if de > en {
+        "de"
+    } else {
+        "en"
+    }
+}
+
 /// Every folder under `root` (itself included) that holds a marker. Folders
 /// the note scan skips are skipped here too.
 pub async fn discover(root: &Path) -> anyhow::Result<Vec<Course>> {
@@ -107,6 +134,20 @@ mod tests {
             assert_eq!((c.language.as_str(), c.ai), ("en", false));
             assert_eq!(c.code_language, "pseudocode");
         }
+    }
+
+    #[test]
+    fn the_language_default_follows_the_material() {
+        assert_eq!(
+            detect_language("Wir zeigen, dass die Formel nicht erfüllbar ist."),
+            "de"
+        );
+        assert_eq!(
+            detect_language("We show that the formula is not satisfiable."),
+            "en"
+        );
+        assert_eq!(detect_language("∀x. P(x) → Q"), "en");
+        assert_eq!(detect_language(""), "en");
     }
 
     #[test]
