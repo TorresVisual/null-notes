@@ -1,0 +1,117 @@
+{
+ "concepts": [
+  {
+   "name": "Positional number systems",
+   "definition": "A number system with base b uses b distinct symbols, and each digit's value is its symbol times b raised to its position, with positions to the right of the point giving negative exponents.",
+   "slides": [
+    7,
+    8,
+    9
+   ],
+   "requires": []
+  },
+  {
+   "name": "Binary and hexadecimal representation",
+   "definition": "Binary (base 2) and hexadecimal (base 16) notations represent bit patterns, where each group of four bits maps to one hex digit and rational binary values use negative powers of two to the right of the binary point.",
+   "slides": [
+    9,
+    10,
+    13,
+    14,
+    39,
+    40
+   ],
+   "requires": [
+    "Positional number systems"
+   ]
+  },
+  {
+   "name": "Unsigned and signed integer representation",
+   "definition": "With n bits, unsigned numbers cover 0 to 2^n - 1, while two's complement signed numbers use the most significant bit to indicate the sign, with the negative half of the range arranged counterclockwise from the positive half.",
+   "slides": [
+    11,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "requires": [
+    "Binary and hexadecimal representation"
+   ]
+  },
+  {
+   "name": "Two's complement negation and arithmetic",
+   "definition": "Negation is done by inverting all bits and adding one, and subtraction a - b is computed as adding the two's complement of b, with overflow and underflow occurring when the result leaves the representable interval.",
+   "slides": [
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "requires": [
+    "Unsigned and signed integer representation"
+   ]
+  },
+  {
+   "name": "Sign extension",
+   "definition": "When signed values of different bit widths are combined, the MSB of the shorter value is replicated into the new higher positions so that arithmetic remains correct.",
+   "slides": [
+    36,
+    37,
+    38
+   ],
+   "requires": [
+    "Two's complement negation and arithmetic"
+   ]
+  },
+  {
+   "name": "Signed fixed-point rational numbers",
+   "definition": "Signed rational numbers are represented in two's complement with a binary point, where dividing by the base is done by shifting the binary point, and arithmetic shift right preserves the sign while logic shift right fills in zero.",
+   "slides": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+   ],
+   "requires": [
+    "Two's complement negation and arithmetic",
+    "Binary and hexadecimal representation"
+   ]
+  },
+  {
+   "name": "Binary adder circuits",
+   "definition": "Addition is built from a full adder per bit position that takes a_i, b_i and carry-in c_(i-1) and produces sum s_i and carry-out c_i, and a subtractor is an adder with the two's complement of the second operand.",
+   "slides": [
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55
+   ],
+   "requires": [
+    "Two's complement negation and arithmetic",
+    "Sign extension"
+   ]
+  }
+ ]
+}

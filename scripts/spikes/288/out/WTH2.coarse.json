@@ -1,0 +1,70 @@
+{
+ "concepts": [
+  {
+   "name": "Laplace-Experimente",
+   "definition": "Ein Laplace-Experiment hat endlichen Ergebnisraum, in dem alle Elementarereignisse die gleiche Wahrscheinlichkeit besitzen, sodass P(A) = |A|/|Ω| gilt.",
+   "slides": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "requires": []
+  },
+  {
+   "name": "Urnenmodelle ohne Zurücklegen (hypergeometrische Verteilung)",
+   "definition": "Beim Ziehen von n Kugeln ohne Zurücklegen aus einer Urne mit mehrfarbigen Kugeln ist die Wahrscheinlichkeit für k_i Kugeln der Farbe i durch Produkte von Binomialkoeffizienten gegeben (hypergeometrische Verteilung), modelliert als Laplace-Experiment auf n-Teilmengen.",
+   "slides": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "requires": [
+    "Laplace-Experimente"
+   ]
+  },
+  {
+   "name": "Urnenmodelle mit Zurücklegen (Multinomial- und Binomialverteilung)",
+   "definition": "Beim Ziehen von n Kugeln mit Zurücklegen aus einer Urne ist die Wahrscheinlichkeit für k_i Kugeln der Farbe i durch die Multinomialverteilung gegeben, und für L = 2 durch die Binomialverteilung.",
+   "slides": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "requires": [
+    "Laplace-Experimente"
+   ]
+  },
+  {
+   "name": "Grenzübergang von der hypergeometrischen zur Binomialverteilung",
+   "definition": "Bei fixem n und N → ∞ mit N1/N → p nähern sich die hypergeometrischen Wahrscheinlichkeiten den Binomialwahrscheinlichkeiten mit Parameter p an.",
+   "slides": [
+    19,
+    20,
+    21
+   ],
+   "requires": [
+    "Urnenmodelle ohne Zurücklegen (hypergeometrische Verteilung)",
+    "Urnenmodelle mit Zurücklegen (Multinomial- und Binomialverteilung)"
+   ]
+  },
+  {
+   "name": "Diskrete Wahrscheinlichkeitsräume",
+   "definition": "Ein diskreter Wahrscheinlichkeitsraum besteht aus einem endlichen oder abzählbaren Ergebnisraum Ω mit einer Wahrscheinlichkeitsfunktion (PMF) (p_k), die nicht negativ ist und sich zu 1 summiert, wobei P(A) die Summe der p_k über ω_k in A ist.",
+   "slides": [
+    22,
+    23,
+    24,
+    25
+   ],
+   "requires": [
+    "Laplace-Experimente"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,560 @@
+{
+ "concepts": [
+  {
+   "name": "Information representation need",
+   "definition": "Combinational circuits compute logic functions on N input wires and M output wires, so a shared agreement on how to represent data (numbers, text, pictures, audio, video, executables) is needed.",
+   "slides": [
+    2
+   ],
+   "requires": []
+  },
+  {
+   "name": "Decimal number system",
+   "definition": "Decimal numbers use ten symbols (0 to 9), and with n positions there are 10^n possible different values.",
+   "slides": [
+    7
+   ],
+   "requires": []
+  },
+  {
+   "name": "Positional number system with base b",
+   "definition": "A positional number system with base b uses b different symbols, and each digit's value is its symbol times b raised to its position's exponent.",
+   "slides": [
+    8
+   ],
+   "requires": []
+  },
+  {
+   "name": "Positional weights of decimal digits",
+   "definition": "In the decimal system the position weights are ..., 10^3 (thousands), 10^2 (hundreds), 10^1 (tens), 10^0 (ones), 10^-1 (tenths), 10^-2 (hundredths).",
+   "slides": [
+    8
+   ],
+   "requires": [
+    "Positional number system with base b"
+   ]
+  },
+  {
+   "name": "Decimal value expansion",
+   "definition": "A decimal number is evaluated by summing each digit times its power of ten, e.g. 2345 = 2*10^3 + 3*10^2 + 4*10^1 + 5*10^0.",
+   "slides": [
+    8
+   ],
+   "requires": [
+    "Positional weights of decimal digits"
+   ]
+  },
+  {
+   "name": "Binary number system",
+   "definition": "Base 2 uses two symbols (0 and 1), and with n positions there are 2^n possible different values.",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Positional number system with base b"
+   ]
+  },
+  {
+   "name": "Binary positional weights",
+   "definition": "In base 2 the position weights are ..., 2^-2 (quarters), 2^-1 (halves), 2^0 (ones), 2^1 (twos), 2^2 (fours), 2^3 (eights).",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Binary number system"
+   ]
+  },
+  {
+   "name": "Binary to decimal conversion",
+   "definition": "A binary number is converted by summing each bit times its power of two, e.g. (1011)2 = 1*2^3 + 0*2^2 + 1*2^1 + 1*2^0 = 11.",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Binary positional weights"
+   ]
+  },
+  {
+   "name": "Fractional binary conversion",
+   "definition": "Binary fractions are evaluated with negative powers of two, e.g. (011.01101)2 = 2 + 1 + 1/4 + 1/8 + 1/32.",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Binary positional weights"
+   ]
+  },
+  {
+   "name": "Unsigned 4-bit interpretation",
+   "definition": "A 4-bit pattern read as an unsigned number takes values 0 to 15, arranged on a circle in ascending order clockwise.",
+   "slides": [
+    10,
+    11
+   ],
+   "requires": [
+    "Binary number system"
+   ]
+  },
+  {
+   "name": "Unsigned binary addition on circle",
+   "definition": "Adding a constant to an unsigned value corresponds to moving clockwise on the 4-bit circle by that many positions, e.g. 3 + 5 = 8 and 13 + 5 = 2 modulo 16.",
+   "slides": [
+    12
+   ],
+   "requires": [
+    "Unsigned 4-bit interpretation"
+   ]
+  },
+  {
+   "name": "Unsigned binary addition with carry",
+   "definition": "Unsigned binary addition proceeds bit by bit from the least significant bit with carries, e.g. 0101 + 0011 = 1000.",
+   "slides": [
+    12
+   ],
+   "requires": [
+    "Unsigned 4-bit interpretation"
+   ]
+  },
+  {
+   "name": "Hexadecimal number system",
+   "definition": "Hexadecimal uses sixteen symbols 0-9 and A-F, where A=10, B=11, C=12, D=13, E=14, F=15, used as a shorthand for binary.",
+   "slides": [
+    13
+   ],
+   "requires": [
+    "Binary number system"
+   ]
+  },
+  {
+   "name": "Binary to hexadecimal translation",
+   "definition": "A binary number is translated to hexadecimal by grouping its bits into nibbles of four and replacing each group with one hex digit, e.g. 1011110000110101 = BC35.",
+   "slides": [
+    14
+   ],
+   "requires": [
+    "Hexadecimal number system"
+   ]
+  },
+  {
+   "name": "Hexadecimal notation prefixes",
+   "definition": "Hexadecimal values can be written as 0xBC35, (BC35)16, or 16'h BC35.",
+   "slides": [
+    14
+   ],
+   "requires": [
+    "Hexadecimal number system"
+   ]
+  },
+  {
+   "name": "Negative number representation need",
+   "definition": "The 4-bit unsigned interpretation cannot represent negative numbers, so an additional convention is required.",
+   "slides": [
+    15
+   ],
+   "requires": [
+    "Unsigned 4-bit interpretation"
+   ]
+  },
+  {
+   "name": "Counting in the negative direction",
+   "definition": "On the 4-bit circle one can assign the values 0, +1, ..., +7 clockwise and -1, -2, ..., -8 counterclockwise from 0.",
+   "slides": [
+    16,
+    17
+   ],
+   "requires": [
+    "Unsigned 4-bit interpretation"
+   ]
+  },
+  {
+   "name": "Two's complement range",
+   "definition": "A 4-bit two's complement representation covers the interval -8 to +7, with positive and negative halves.",
+   "slides": [
+    17,
+    21,
+    22
+   ],
+   "requires": [
+    "Counting in the negative direction"
+   ]
+  },
+  {
+   "name": "MSB as sign indicator",
+   "definition": "In two's complement the most significant bit indicates whether the number is negative (MSB 1) or non-negative (MSB 0), though it is not a sign bit in the traditional sign-magnitude sense.",
+   "slides": [
+    18,
+    19,
+    20
+   ],
+   "requires": [
+    "Two's complement range"
+   ]
+  },
+  {
+   "name": "One's complement",
+   "definition": "The one's complement of a value is obtained by inverting all of its bits.",
+   "slides": [
+    23,
+    24
+   ],
+   "requires": []
+  },
+  {
+   "name": "Two's complement negation",
+   "definition": "The two's complement of a value is computed by inverting all bits and then adding 1, which negates the value; e.g. +5 = 0101 gives -5 = 1011.",
+   "slides": [
+    23
+   ],
+   "requires": [
+    "One's complement"
+   ]
+  },
+  {
+   "name": "Two's complement works both ways",
+   "definition": "Applying two's complement to a negative value yields its positive counterpart, e.g. -3 = 1101 gives +3 = 0011.",
+   "slides": [
+    24
+   ],
+   "requires": [
+    "Two's complement negation"
+   ]
+  },
+  {
+   "name": "Subtraction as addition",
+   "definition": "Subtraction is performed as addition: a - b is computed as a + (two's complement of b).",
+   "slides": [
+    26
+   ],
+   "requires": [
+    "Two's complement negation"
+   ]
+  },
+  {
+   "name": "Subtraction worked example",
+   "definition": "In 4-bit arithmetic, (+3) + (-5) = 0011 + 1011 = 1110 = -2.",
+   "slides": [
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "requires": [
+    "Subtraction as addition"
+   ]
+  },
+  {
+   "name": "Subtraction as counterclockwise movement",
+   "definition": "Subtracting 5 corresponds to moving counterclockwise by 5 positions on the 4-bit circle.",
+   "slides": [
+    32
+   ],
+   "requires": [
+    "Subtraction as addition"
+   ]
+  },
+  {
+   "name": "Overflow",
+   "definition": "Overflow occurs when a result leaves the representable interval, e.g. (+3) + (+6) = 0011 + 0110 = 1001 = -7 in 4-bit two's complement.",
+   "slides": [
+    33
+   ],
+   "requires": [
+    "Two's complement range"
+   ]
+  },
+  {
+   "name": "Underflow",
+   "definition": "Underflow occurs when a result falls below the representable interval, e.g. (-3) + (-6) = 1101 + 1010 = 0111 = +7 with the carry bit dropped in a 4-bit world.",
+   "slides": [
+    34
+   ],
+   "requires": [
+    "Two's complement range"
+   ]
+  },
+  {
+   "name": "Bit width dependence",
+   "definition": "Arithmetic results depend on the bit width (4-bit, 32-bit, 64-bit) and only the lowest bits are kept, so a carry out of the MSB is discarded.",
+   "slides": [
+    34,
+    35
+   ],
+   "requires": [
+    "Overflow"
+   ]
+  },
+  {
+   "name": "Sign extension",
+   "definition": "Sign extension replicates the MSB of a shorter signed value until it reaches the bit width of the larger value so that arithmetic is correct.",
+   "slides": [
+    36,
+    38
+   ],
+   "requires": [
+    "MSB as sign indicator"
+   ]
+  },
+  {
+   "name": "Incorrect zero extension of negative value",
+   "definition": "Zero-extending a negative 8-bit value to 16 bits before adding gives an incorrect result, e.g. 7 + (-1) becomes 262 decimal (00000001 00000110).",
+   "slides": [
+    37
+   ],
+   "requires": [
+    "Sign extension"
+   ]
+  },
+  {
+   "name": "Correct sign extension example",
+   "definition": "Sign extending -1 (11111111) to 16 bits gives 11111111 11111111, so 7 + (-1) = 6 = 00000000 00000110.",
+   "slides": [
+    38
+   ],
+   "requires": [
+    "Sign extension"
+   ]
+  },
+  {
+   "name": "Rational decimal places",
+   "definition": "Decimal places right of the point have weights 10^-1 (tenths), 10^-2 (hundredths), 10^-3 (thousandths), and multiplying by 10^4 shifts the point to give an integer, e.g. 0.1234 times 10^4 = 1234.",
+   "slides": [
+    39
+   ],
+   "requires": [
+    "Decimal value expansion"
+   ]
+  },
+  {
+   "name": "Rational binary places",
+   "definition": "Binary places right of the point have weights 2^-1 (halves), 2^-2 (quarters), 2^-3 (eighths).",
+   "slides": [
+    40
+   ],
+   "requires": [
+    "Fractional binary conversion"
+   ]
+  },
+  {
+   "name": "Binary fraction conversion example",
+   "definition": "(0.1101)2 = 1/2 + 1/4 + 1/16 = 13/16, and multiplying by 2^4 gives (1101)2 = 13.",
+   "slides": [
+    40
+   ],
+   "requires": [
+    "Rational binary places"
+   ]
+  },
+  {
+   "name": "Signed fixed-point format",
+   "definition": "A signed rational number in binary can use the same two's complement circle with a binary point, so the 4-bit pattern 1.011 represents -5/8.",
+   "slides": [
+    41,
+    45,
+    46,
+    47
+   ],
+   "requires": [
+    "Two's complement range",
+    "Rational binary places"
+   ]
+  },
+  {
+   "name": "Division by 2 in signed format",
+   "definition": "Dividing a signed value by 2 moves the binary point one position left, so the representable interval shifts to [-4, +3.5] in value terms and gaining one fractional bit.",
+   "slides": [
+    42
+   ],
+   "requires": [
+    "Signed fixed-point format"
+   ]
+  },
+  {
+   "name": "Division by 4 and 8 in signed format",
+   "definition": "Dividing by 4 or 8 further adds fractional bits to the signed representation; the representable interval becomes [-1, +7/8] for 1.xxx with three fractional bits.",
+   "slides": [
+    43,
+    44,
+    45
+   ],
+   "requires": [
+    "Division by 2 in signed format"
+   ]
+  },
+  {
+   "name": "Interval for three fractional bits",
+   "definition": "The interval of the signed fixed-point number with one integer bit and three fractional bits is [-1, +7/8].",
+   "slides": [
+    45
+   ],
+   "requires": [
+    "Division by 4 and 8 in signed format"
+   ]
+  },
+  {
+   "name": "Limit of fractional division",
+   "definition": "You cannot divide by 16 with this format since at least one bit must remain left of the binary point.",
+   "slides": [
+    46
+   ],
+   "requires": [
+    "Signed fixed-point format"
+   ]
+  },
+  {
+   "name": "Two's complement of fractional value",
+   "definition": "The two's complement of -5/8 (1.011) is computed by inverting to 0.100, adding 1 to get 0.101 = +5/8.",
+   "slides": [
+    47
+   ],
+   "requires": [
+    "Two's complement negation",
+    "Signed fixed-point format"
+   ]
+  },
+  {
+   "name": "Shift as scaling",
+   "definition": "Multiplying by 2^3 shifts the binary point right by 3 positions, so -5/8 becomes -5, the two's complement gives +5, and dividing by 2^3 gives +5/8.",
+   "slides": [
+    47
+   ],
+   "requires": [
+    "Two's complement of fractional value"
+   ]
+  },
+  {
+   "name": "Division by the base via shift",
+   "definition": "Shifting right by one position corresponds to dividing by the base.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Positional number system with base b"
+   ]
+  },
+  {
+   "name": "Arithmetic shift right",
+   "definition": "Arithmetic shift right (ASR) shifts all bits right by one and duplicates the MSB.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Division by the base via shift"
+   ]
+  },
+  {
+   "name": "Logic shift right",
+   "definition": "Logic shift right (LSR) shifts all bits right by one and fills the MSB with 0.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Division by the base via shift"
+   ]
+  },
+  {
+   "name": "Unsigned halving example",
+   "definition": "Half of (0110)2 is (0011)2 under both ASR and LSR for unsigned values.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Arithmetic shift right",
+    "Logic shift right"
+   ]
+  },
+  {
+   "name": "Signed halving example",
+   "definition": "Half of (-6)10 = (1010)2 under ASR gives (1101)2 = -3.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Arithmetic shift right"
+   ]
+  },
+  {
+   "name": "Negative numbers stay negative under ASR",
+   "definition": "Negative numbers never become 0 under arithmetic shift right; (1111)2 stays (1111)2 regardless of the shift count.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Arithmetic shift right"
+   ]
+  },
+  {
+   "name": "Schoolbook addition method",
+   "definition": "Schoolbook addition adds numbers bit by bit with carries, e.g. 5 + 9 = 0101 + 1001 = 1110 = 14.",
+   "slides": [
+    50
+   ],
+   "requires": [
+    "Unsigned binary addition with carry"
+   ]
+  },
+  {
+   "name": "Identical action per bit position",
+   "definition": "The schoolbook addition performs the same action at each bit position, which allows a circuit to be built from one repeated single-bit cell.",
+   "slides": [
+    50,
+    51
+   ],
+   "requires": [
+    "Schoolbook addition method"
+   ]
+  },
+  {
+   "name": "Full adder inputs and outputs",
+   "definition": "A full adder for one bit position has inputs a_i, b_i, and carry-in c_(i-1), and outputs s_i and carry-out c_i.",
+   "slides": [
+    51
+   ],
+   "requires": [
+    "Identical action per bit position"
+   ]
+  },
+  {
+   "name": "Full adder truth table",
+   "definition": "A full adder outputs s=1 for an odd number of ones among a, b, cin and cout=1 when at least two inputs are 1 (e.g. a=1,b=1,cin=0 gives cout=1, s=0).",
+   "slides": [
+    52
+   ],
+   "requires": [
+    "Full adder inputs and outputs"
+   ]
+  },
+  {
+   "name": "Ripple-carry construction",
+   "definition": "A multi-bit adder is built by chaining full adders so that each carry-out feeds the carry-in of the next bit position (4-bit addition).",
+   "slides": [
+    54
+   ],
+   "requires": [
+    "Full adder truth table"
+   ]
+  },
+  {
+   "name": "SystemVerilog plus operator",
+   "definition": "In SystemVerilog a '+' operator automatically creates an adder of the necessary size.",
+   "slides": [
+    55
+   ],
+   "requires": [
+    "Ripple-carry construction"
+   ]
+  },
+  {
+   "name": "SystemVerilog minus operator",
+   "definition": "In SystemVerilog a '-' operator computes the two's complement of the second operand and builds an adder.",
+   "slides": [
+    55
+   ],
+   "requires": [
+    "SystemVerilog plus operator",
+    "Two's complement negation"
+   ]
+  }
+ ]
+}

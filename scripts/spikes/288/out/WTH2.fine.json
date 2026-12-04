@@ -1,0 +1,558 @@
+{
+ "concepts": [
+  {
+   "name": "Laplace-Experiment",
+   "definition": "Ein Experiment mit Ω = {ω1, …, ωN}, 1 ≤ N < ∞, bei dem jedes Elementarereignis dieselbe Wahrscheinlichkeit besitzt.",
+   "slides": [
+    4
+   ],
+   "requires": []
+  },
+  {
+   "name": "Normierungsaxiom",
+   "definition": "Das Axiom (N) verlangt P(Ω) = 1.",
+   "slides": [
+    4
+   ],
+   "requires": []
+  },
+  {
+   "name": "Additivitätsaxiom",
+   "definition": "Axiom (A) erlaubt es, P(Ω) als Summe der Elementarwahrscheinlichkeiten P(ωi) zu schreiben.",
+   "slides": [
+    4
+   ],
+   "requires": [
+    "Normierungsaxiom"
+   ]
+  },
+  {
+   "name": "Elementarwahrscheinlichkeit im Laplace-Experiment",
+   "definition": "Im Laplace-Experiment gilt P(ω) = 1/N für alle ω ∈ Ω, da N gleich große Summanden die 1 ergeben.",
+   "slides": [
+    4
+   ],
+   "requires": [
+    "Laplace-Experiment",
+    "Normierungsaxiom",
+    "Additivitätsaxiom"
+   ]
+  },
+  {
+   "name": "Laplace-Formel",
+   "definition": "Für ein Ereignis A im Laplace-Experiment gilt P(A) = |A| / |Ω|.",
+   "slides": [
+    4
+   ],
+   "requires": [
+    "Elementarwahrscheinlichkeit im Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Potenzmenge als Ereignisraum",
+   "definition": "Als Ereignisraum wird A = P(Ω), also die Potenzmenge von Ω, gewählt.",
+   "slides": [
+    11,
+    16,
+    22,
+    25
+   ],
+   "requires": []
+  },
+  {
+   "name": "Modellierung durch Symmetrie",
+   "definition": "Viele Fragestellungen und stochastische Modelle lassen sich auf Laplace-Experimente zurückführen oder durch Symmetrie motivieren.",
+   "slides": [
+    5
+   ],
+   "requires": [
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Wahl des richtigen Wahrscheinlichkeitsraums",
+   "definition": "Für jede Fragestellung muss der passende Wahrscheinlichkeitsraum gewählt werden.",
+   "slides": [
+    5
+   ],
+   "requires": [
+    "Laplace-Formel"
+   ]
+  },
+  {
+   "name": "Augenzahl-Ereignis A_k beim Zweiwürfeln",
+   "definition": "Beim Würfeln mit zwei Würfeln wird das Ereignis A_k = {ω : Augenzahl = k} beschrieben und P(A5) berechnet.",
+   "slides": [
+    6
+   ],
+   "requires": [
+    "Laplace-Formel",
+    "Wahl des richtigen Wahrscheinlichkeitsraums"
+   ]
+  },
+  {
+   "name": "Urnenmodell",
+   "definition": "Reale Zufallsexperimente werden zur Vereinheitlichung in das Ziehen von Kugeln aus einer Urne übersetzt.",
+   "slides": [
+    8
+   ],
+   "requires": []
+  },
+  {
+   "name": "Urnenmodell mit L Farben",
+   "definition": "Eine Urne enthält N_i Kugeln der Farbe i (L ≥ 2 Farben) mit N = N1 + … + NL Kugeln insgesamt.",
+   "slides": [
+    9,
+    14
+   ],
+   "requires": [
+    "Urnenmodell"
+   ]
+  },
+  {
+   "name": "Ziehen ohne Zurücklegen",
+   "definition": "Es werden n Kugeln mit 1 ≤ n ≤ N ohne Zurücklegen aus der Urne gezogen.",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Urnenmodell mit L Farben"
+   ]
+  },
+  {
+   "name": "Ziehen mit Zurücklegen",
+   "definition": "Es werden n ≥ 1 Kugeln gezogen, wobei jede Kugel nach dem Ziehen wieder zurückgelegt wird.",
+   "slides": [
+    14
+   ],
+   "requires": [
+    "Urnenmodell mit L Farben"
+   ]
+  },
+  {
+   "name": "Nummerierung der Urnenkugeln",
+   "definition": "Die Kugeln werden nummeriert 1, …, N, wobei die Kugeln 1 bis N1 Farbe 1 haben, N1+1 bis N1+N2 Farbe 2 usw.",
+   "slides": [
+    10,
+    15
+   ],
+   "requires": [
+    "Urnenmodell mit L Farben"
+   ]
+  },
+  {
+   "name": "Stichprobenraum ohne Zurücklegen",
+   "definition": "Jedes Elementarereignis besteht aus einer n-elementigen Teilmenge {j1, …, jn} von {1, …, N}.",
+   "slides": [
+    10,
+    11
+   ],
+   "requires": [
+    "Ziehen ohne Zurücklegen",
+    "Laplace-Experiment",
+    "Nummerierung der Urnenkugeln"
+   ]
+  },
+  {
+   "name": "Stichprobenraum mit Zurücklegen",
+   "definition": "Jedes Elementarereignis ist ein Vektor (j1, …, jn) ∈ {1, …, N}^n.",
+   "slides": [
+    15,
+    16
+   ],
+   "requires": [
+    "Ziehen mit Zurücklegen",
+    "Laplace-Experiment",
+    "Nummerierung der Urnenkugeln"
+   ]
+  },
+  {
+   "name": "Unterschied der Stichprobenräume",
+   "definition": "Ohne Zurücklegen sind Elementarereignisse ungeordnete Teilmengen, mit Zurücklegen geordnete Vektoren.",
+   "slides": [
+    10,
+    15
+   ],
+   "requires": [
+    "Stichprobenraum ohne Zurücklegen",
+    "Stichprobenraum mit Zurücklegen"
+   ]
+  },
+  {
+   "name": "Binomialkoeffizient",
+   "definition": "Der Binomialkoeffizient ist binom(N, n) = N! / (n! (N−n)!).",
+   "slides": [
+    11
+   ],
+   "requires": []
+  },
+  {
+   "name": "Konvention für den Binomialkoeffizienten",
+   "definition": "Es gilt binom(a, b) = 0, falls b > a.",
+   "slides": [
+    11
+   ],
+   "requires": [
+    "Binomialkoeffizient"
+   ]
+  },
+  {
+   "name": "Mächtigkeit ohne Zurücklegen",
+   "definition": "Beim Ziehen ohne Zurücklegen gilt |Ω| = binom(N, n).",
+   "slides": [
+    11
+   ],
+   "requires": [
+    "Stichprobenraum ohne Zurücklegen",
+    "Binomialkoeffizient"
+   ]
+  },
+  {
+   "name": "Mächtigkeit mit Zurücklegen",
+   "definition": "Beim Ziehen mit Zurücklegen gilt |Ω| = N^n.",
+   "slides": [
+    16
+   ],
+   "requires": [
+    "Stichprobenraum mit Zurücklegen"
+   ]
+  },
+  {
+   "name": "Wahrscheinlichkeit eines Elementarereignisses ohne Zurücklegen",
+   "definition": "Beim Ziehen ohne Zurücklegen gilt P({j1, …, jn}) = 1 / binom(N, n).",
+   "slides": [
+    11
+   ],
+   "requires": [
+    "Mächtigkeit ohne Zurücklegen",
+    "Laplace-Formel"
+   ]
+  },
+  {
+   "name": "Wahrscheinlichkeit eines Elementarereignisses mit Zurücklegen",
+   "definition": "Beim Ziehen mit Zurücklegen gilt P({(j1, …, jn)}) = N^(−n).",
+   "slides": [
+    16
+   ],
+   "requires": [
+    "Mächtigkeit mit Zurücklegen",
+    "Laplace-Formel"
+   ]
+  },
+  {
+   "name": "Hypergeometrische Verteilung",
+   "definition": "Beim Ziehen ohne Zurücklegen gilt P(|Farbe i| = ki für alle i) = Produkt von binom(Ni, ki) geteilt durch binom(N, n).",
+   "slides": [
+    11
+   ],
+   "requires": [
+    "Ziehen ohne Zurücklegen",
+    "Mächtigkeit ohne Zurücklegen",
+    "Konvention für den Binomialkoeffizienten"
+   ]
+  },
+  {
+   "name": "Lotto-Beispiel 6 aus 45",
+   "definition": "Die Wahrscheinlichkeit für 4 richtige Zahlen und für einen Lotto-Sechser bei 6 aus 45 Zahlen wird mit der hypergeometrischen Verteilung berechnet.",
+   "slides": [
+    12
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Fragenkatalog-Beispiel",
+   "definition": "Wahrscheinlichkeit, bei 5 aus 32 Fragen mit 20 gelernten mindestens 3 richtige zu haben.",
+   "slides": [
+    12
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Fischteich-Beispiel",
+   "definition": "Wahrscheinlichkeit, beim Fang von 5 Fischen aus 100 Forellen und 50 Karpfen nur Forellen zu fangen.",
+   "slides": [
+    7
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Bridge-Beispiel",
+   "definition": "Wahrscheinlichkeit, bei 5 Karten genau 2 Asse, 2 Könige und 1 Dame zu haben, als Urnenmodell mit mehreren Farben.",
+   "slides": [
+    7
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Abhängigkeit der Hypergeometrie von N1 und N",
+   "definition": "Hypergeometrische Wahrscheinlichkeiten hängen von den absoluten Zahlen N1 und N ab, nicht nur vom Verhältnis N1/N.",
+   "slides": [
+    19
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Multinomialkoeffizient",
+   "definition": "Der Multinomialkoeffizient ist n! / (k1! · k2! · … · kL!).",
+   "slides": [
+    16
+   ],
+   "requires": []
+  },
+  {
+   "name": "Anteile pi = Ni / N",
+   "definition": "Im Urnenmodell mit Zurücklegen bezeichnet pi = Ni / N den Anteil der Kugeln mit Farbe i.",
+   "slides": [
+    16
+   ],
+   "requires": [
+    "Urnenmodell mit L Farben"
+   ]
+  },
+  {
+   "name": "Multinomialverteilung",
+   "definition": "Beim Ziehen mit Zurücklegen gilt P(|Farbe i| = ki für alle i) = (n! / (k1! · … · kL!)) × p1^k1 × … × pL^kL.",
+   "slides": [
+    16
+   ],
+   "requires": [
+    "Multinomialkoeffizient",
+    "Anteile pi = Ni / N",
+    "Wahrscheinlichkeit eines Elementarereignisses mit Zurücklegen"
+   ]
+  },
+  {
+   "name": "Binomialverteilung (L=2)",
+   "definition": "Der Spezialfall L = 2 der Multinomialverteilung ist die Binomialverteilung mit p = N1/N und q = 1 − p.",
+   "slides": [
+    17
+   ],
+   "requires": [
+    "Multinomialverteilung"
+   ]
+  },
+  {
+   "name": "Binomialformel",
+   "definition": "Es gilt P(|Farbe 1| = k) = binom(n, k) × p^k × q^(n−k).",
+   "slides": [
+    17
+   ],
+   "requires": [
+    "Binomialverteilung (L=2)",
+    "Binomialkoeffizient"
+   ]
+  },
+  {
+   "name": "Würfel-Beispiel 5 Würfel",
+   "definition": "Die Wahrscheinlichkeit, mit 5 Würfeln genau zwei 4er zu würfeln, wird mit der Binomialformel berechnet.",
+   "slides": [
+    18
+   ],
+   "requires": [
+    "Binomialformel"
+   ]
+  },
+  {
+   "name": "Flugbuchung-Beispiel",
+   "definition": "Wahrscheinlichkeit, dass bei 200 gebuchten Plätzen und 5% Ausfällen weniger als 180 Personen auftauchen.",
+   "slides": [
+    18,
+    21
+   ],
+   "requires": [
+    "Binomialformel"
+   ]
+  },
+  {
+   "name": "Abhängigkeit der Binomialwahrscheinlichkeiten vom Verhältnis",
+   "definition": "Binomialwahrscheinlichkeiten hängen nur vom Verhältnis N1/N ab, nicht von den absoluten Zahlen N1 und N.",
+   "slides": [
+    19
+   ],
+   "requires": [
+    "Binomialverteilung (L=2)"
+   ]
+  },
+  {
+   "name": "Grenzübergang hypergeometrisch zu binomial",
+   "definition": "Bei fixem n, N → ∞ und N1/N → p nähern sich hypergeometrische Wahrscheinlichkeiten den Binomialwahrscheinlichkeiten an.",
+   "slides": [
+    19,
+    21
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung",
+    "Binomialverteilung (L=2)"
+   ]
+  },
+  {
+   "name": "Umformung der hypergeometrischen Wahrscheinlichkeit",
+   "definition": "P(|Farbe 1| = k) lässt sich als binom(n, k) mal Quotient fallender Produkte N1(N1−1)…(N1−k+1)(N−N1)…(N−N1−n+k+1) durch N(N−1)…(N−n+1) schreiben.",
+   "slides": [
+    20
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Grenzwertbedingungen für fixe k und l",
+   "definition": "Für fixe k, l gilt (N1 − l)/(N − l) → p und (N − N1 − l)/(N − k − l) → 1 − p.",
+   "slides": [
+    20
+   ],
+   "requires": [
+    "Grenzübergang hypergeometrisch zu binomial"
+   ]
+  },
+  {
+   "name": "Grenzwertformel der Hypergeometrie",
+   "definition": "Für fixes n, N → ∞ und N1/N → p gilt P(|Farbe 1| = k) → binom(n, k) p^k (1−p)^(n−k) für 0 ≤ k ≤ n.",
+   "slides": [
+    21
+   ],
+   "requires": [
+    "Grenzübergang hypergeometrisch zu binomial",
+    "Binomialformel"
+   ]
+  },
+  {
+   "name": "Binomialmodell bei großem N",
+   "definition": "Bei sehr großem N darf das Ziehen ohne Zurücklegen (Passagiere) durch das Binomialmodell approximiert werden.",
+   "slides": [
+    21
+   ],
+   "requires": [
+    "Grenzwertformel der Hypergeometrie",
+    "Flugbuchung-Beispiel"
+   ]
+  },
+  {
+   "name": "Endlicher diskreter Wahrscheinlichkeitsraum",
+   "definition": "Für endliches Ω mit nichtnegativen pk und Summe der pk gleich 1 wird P(A) als Summe der pk über ωk ∈ A definiert.",
+   "slides": [
+    22
+   ],
+   "requires": [
+    "Potenzmenge als Ereignisraum"
+   ]
+  },
+  {
+   "name": "Wahrscheinlichkeitsfunktion (PMF)",
+   "definition": "Die Folge (pk) der Wahrscheinlichkeiten der Elementarereignisse heißt Wahrscheinlichkeitsfunktion (PMF).",
+   "slides": [
+    22
+   ],
+   "requires": [
+    "Endlicher diskreter Wahrscheinlichkeitsraum"
+   ]
+  },
+  {
+   "name": "Wahrscheinlichkeitsraum als Tripel",
+   "definition": "Das Tripel (Ω, P(Ω), P) definiert einen Wahrscheinlichkeitsraum.",
+   "slides": [
+    22,
+    25
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)",
+    "Potenzmenge als Ereignisraum"
+   ]
+  },
+  {
+   "name": "Diskrete Gleichverteilung",
+   "definition": "Im Laplace-Experiment mit pk = 1/|Ω| spricht man von der diskreten Gleichverteilung auf Ω.",
+   "slides": [
+    23
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)",
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Binomial-PMF auf {0, …, n}",
+   "definition": "Die Binomialwahrscheinlichkeiten pk = binom(n, k) p^k (1−p)^(n−k) für k = 0, …, n bilden direkt eine PMF auf Ω = {0, …, n}.",
+   "slides": [
+    23
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)",
+    "Binomialformel"
+   ]
+  },
+  {
+   "name": "Parametrische Familie von PMFs",
+   "definition": "Für jedes p ∈ (0, 1) definiert die Binomial-PMF eine PMF, wodurch irrationale p möglich sind.",
+   "slides": [
+    23
+   ],
+   "requires": [
+    "Binomial-PMF auf {0, …, n}"
+   ]
+  },
+  {
+   "name": "Summe zweier Würfel als PMF",
+   "definition": "Die Verteilung der Augensumme zweier Würfel wird mit Ω = {2, …, 12} als PMF bestimmt.",
+   "slides": [
+    24
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)"
+   ]
+  },
+  {
+   "name": "Lotto-PMF der richtigen Zahlen",
+   "definition": "Die Anzahl richtiger Zahlen beim Lotto 6 aus 45 wird mit Ω = {0, …, 6} als PMF modelliert.",
+   "slides": [
+    24
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)",
+    "Hypergeometrische Verteilung"
+   ]
+  },
+  {
+   "name": "Abzählbarer Stichprobenraum",
+   "definition": "Für Ω = {ω1, ω2, …} mit nichtnegativen pk und Summe über k ≥ 1 gleich 1 wird P(A) als Summe der pk über ωk ∈ A definiert.",
+   "slides": [
+    25
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)"
+   ]
+  },
+  {
+   "name": "Tore-Beispiel im Fußball",
+   "definition": "Die Anzahl der Tore wird mit Ω = {0, 1, 2, …} modelliert, mit pk = P(|Tor| = k).",
+   "slides": [
+    25
+   ],
+   "requires": [
+    "Abzählbarer Stichprobenraum"
+   ]
+  },
+  {
+   "name": "Endlicher versus abzählbarer Stichprobenraum",
+   "definition": "Im endlichen Fall läuft die Summe der pk über endlich viele Elementarereignisse, im abzählbaren Fall über k ≥ 1 mit unendlich vielen Termen.",
+   "slides": [
+    22,
+    25
+   ],
+   "requires": [
+    "Endlicher diskreter Wahrscheinlichkeitsraum",
+    "Abzählbarer Stichprobenraum"
+   ]
+  }
+ ]
+}

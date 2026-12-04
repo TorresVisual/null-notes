@@ -1,0 +1,200 @@
+{
+ "concepts": [
+  {
+   "name": "Positional number system",
+   "definition": "A number system with base b that uses b different symbols, where each digit's value depends on its position as a power of b.",
+   "slides": [
+    6,
+    8
+   ],
+   "requires": []
+  },
+  {
+   "name": "Binary number representation",
+   "definition": "Base-2 positional system with two symbols 0 and 1, where n positions give 2^n possible values.",
+   "slides": [
+    7,
+    9
+   ],
+   "requires": [
+    "Positional number system"
+   ]
+  },
+  {
+   "name": "Conversion of binary to decimal",
+   "definition": "Computing a decimal value from binary digits by summing each bit times its power of two, e.g. (1011)2 = 1*2^3 + 0*2^2 + 1*2^1 + 1*2^0.",
+   "slides": [
+    9
+   ],
+   "requires": [
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Rational numbers in binary",
+   "definition": "Representing fractions in base 2 by placing digits to the right of the binary point with weights 2^-1, 2^-2, 2^-3, and so on.",
+   "slides": [
+    39,
+    40
+   ],
+   "requires": [
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Unsigned number interpretation",
+   "definition": "Interpreting an n-bit binary pattern as a non-negative integer ranging from 0 to 2^n - 1, arranged on a circle where adding a constant moves clockwise.",
+   "slides": [
+    11,
+    12
+   ],
+   "requires": [
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Hexadecimal number representation",
+   "definition": "Base-16 abbreviation of binary where each group of four bits is written as one hex digit (0-9, A-F).",
+   "slides": [
+    13,
+    14
+   ],
+   "requires": [
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Two's complement representation",
+   "definition": "Signed binary representation in which the most significant bit indicates whether the number is negative, and negation is done by inverting all bits and adding 1.",
+   "slides": [
+    16,
+    17,
+    18,
+    22,
+    23
+   ],
+   "requires": [
+    "Unsigned number interpretation"
+   ]
+  },
+  {
+   "name": "Negation via two's complement",
+   "definition": "Computing the negative of a value by inverting all bits (one's complement) and adding 1, which works in both directions.",
+   "slides": [
+    23,
+    24
+   ],
+   "requires": [
+    "Two's complement representation"
+   ]
+  },
+  {
+   "name": "Subtraction as addition of two's complement",
+   "definition": "Computing A - B by adding the two's complement of B to A.",
+   "slides": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "requires": [
+    "Negation via two's complement"
+   ]
+  },
+  {
+   "name": "Overflow",
+   "definition": "An error that occurs when the result of a signed addition leaves the representable interval, e.g. (+3)+(+6) = (-7) in 4-bit two's complement.",
+   "slides": [
+    33
+   ],
+   "requires": [
+    "Two's complement representation"
+   ]
+  },
+  {
+   "name": "Underflow",
+   "definition": "An error that occurs when the result of a signed addition falls below the representable interval, e.g. (-3)+(-6) = (+7) in 4-bit two's complement.",
+   "slides": [
+    34
+   ],
+   "requires": [
+    "Two's complement representation"
+   ]
+  },
+  {
+   "name": "Sign extension",
+   "definition": "Replicating the MSB of a shorter signed value to fill the larger bit width so that arithmetic yields correct results.",
+   "slides": [
+    36,
+    37,
+    38
+   ],
+   "requires": [
+    "Two's complement representation"
+   ]
+  },
+  {
+   "name": "Fixed-point two's complement with fractions",
+   "definition": "Two's complement applied to binary fractions, where the binary point is kept at a fixed position and the interval becomes [-1, +7/8] for 4 bits with 3 fractional bits.",
+   "slides": [
+    41,
+    44,
+    45,
+    46
+   ],
+   "requires": [
+    "Rational numbers in binary",
+    "Two's complement representation"
+   ]
+  },
+  {
+   "name": "Arithmetic shift right (division by the base)",
+   "definition": "Shifting bits right by one position divides by the base, where ASR duplicates the MSB and LSR fills the MSB with 0.",
+   "slides": [
+    48
+   ],
+   "requires": [
+    "Two's complement representation",
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Full adder",
+   "definition": "A combinational circuit with inputs a_i, b_i, and carry-in c_(i-1) that produces sum s_i and carry-out c_i, following the truth table of binary addition.",
+   "slides": [
+    51,
+    52,
+    53
+   ],
+   "requires": [
+    "Binary number representation"
+   ]
+  },
+  {
+   "name": "Schoolbook addition method",
+   "definition": "Adding binary numbers bit by bit from least significant bit, carrying to the next position, where the same action is performed at each bit position.",
+   "slides": [
+    50,
+    54
+   ],
+   "requires": [
+    "Full adder"
+   ]
+  },
+  {
+   "name": "Adder and subtractor in SystemVerilog",
+   "definition": "In SystemVerilog, the + operator creates an adder of the required size and the - operator computes the two's complement of the second operand and builds an adder.",
+   "slides": [
+    55
+   ],
+   "requires": [
+    "Schoolbook addition method",
+    "Subtraction as addition of two's complement"
+   ]
+  }
+ ]
+}

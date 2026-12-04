@@ -1,0 +1,164 @@
+{
+ "concepts": [
+  {
+   "name": "Laplace-Experiment",
+   "definition": "Ein Zufallsexperiment mit endlichem Stichprobenraum Ω={ω1,...,ωN}, bei dem jedes Elementarereignis dieselbe Wahrscheinlichkeit 1/N besitzt.",
+   "slides": [
+    4,
+    5
+   ],
+   "requires": []
+  },
+  {
+   "name": "Laplace-Wahrscheinlichkeit",
+   "definition": "Für ein Laplace-Experiment gilt für jedes Ereignis A: P(A) = |A|/|Ω|.",
+   "slides": [
+    4
+   ],
+   "requires": [
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Wahl des richtigen Wahrscheinlichkeitsraums",
+   "definition": "Bei jeder Fragestellung muss der passende Wahrscheinlichkeitsraum (insbesondere ein geeignetes Ω) gewählt werden, wobei Laplace-Modelle oft durch Symmetrie motiviert sind.",
+   "slides": [
+    5,
+    6
+   ],
+   "requires": [
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Binomialkoeffizient",
+   "definition": "Die Anzahl der k-elementigen Teilmengen einer n-elementigen Menge ist (n über k) = n!/(k!(n−k)!), mit der Konvention (a über b) = 0 falls b > a.",
+   "slides": [
+    11,
+    17
+   ],
+   "requires": []
+  },
+  {
+   "name": "Urnenmodell",
+   "definition": "Modell, bei dem Kugeln mit L≥2 Farben (Ni Kugeln der Farbe i, N = N1+...+NL) aus einer Urne gezogen werden, um Zufallsexperimente einheitlich abstrakt zu beschreiben.",
+   "slides": [
+    8,
+    9
+   ],
+   "requires": []
+  },
+  {
+   "name": "Ziehen ohne Zurücklegen",
+   "definition": "Im Urnenmodell werden n Kugeln ohne Zurücklegen gezogen; ein Elementarereignis ist eine n-elementige Teilmenge von {1,...,N} mit |Ω| = (N über n).",
+   "slides": [
+    9,
+    10,
+    11
+   ],
+   "requires": [
+    "Urnenmodell",
+    "Laplace-Experiment",
+    "Binomialkoeffizient"
+   ]
+  },
+  {
+   "name": "Hypergeometrische Verteilung",
+   "definition": "Beim Ziehen ohne Zurücklegen gilt P(|Farbe i| = ki für alle i) = (N1 über k1)·...·(NL über kL) / (N über n).",
+   "slides": [
+    11,
+    12
+   ],
+   "requires": [
+    "Ziehen ohne Zurücklegen"
+   ]
+  },
+  {
+   "name": "Ziehen mit Zurücklegen",
+   "definition": "Im Urnenmodell werden n Kugeln mit Zurücklegen gezogen; ein Elementarereignis ist ein Vektor (j1,...,jn) ∈ {1,...,N}^n mit |Ω| = N^n.",
+   "slides": [
+    14,
+    15,
+    16
+   ],
+   "requires": [
+    "Urnenmodell",
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Multinomialverteilung",
+   "definition": "Beim Ziehen mit Zurücklegen gilt mit pi = Ni/N: P(|Farbe i| = ki für alle i) = n!/(k1!·...·kL!) · p1^k1·...·pL^kL.",
+   "slides": [
+    16
+   ],
+   "requires": [
+    "Ziehen mit Zurücklegen",
+    "Binomialkoeffizient"
+   ]
+  },
+  {
+   "name": "Binomialverteilung",
+   "definition": "Der Spezialfall L=2 der Multinomialverteilung: P(|Farbe 1| = k) = (n über k)·p^k·q^(n−k) mit p=N1/N und q=1−p; sie definiert eine parametrische Familie von PMFs auf {0,...,n}.",
+   "slides": [
+    17,
+    23
+   ],
+   "requires": [
+    "Multinomialverteilung"
+   ]
+  },
+  {
+   "name": "Diskreter Wahrscheinlichkeitsraum (endlicher Stichprobenraum)",
+   "definition": "Ist Ω endlich und sind pk ≥ 0 mit Summe pk = 1, so ist durch P(A) = Summe der pk für ωk in A ein Wahrscheinlichkeitsmaß und (Ω, P(Ω), P) ein Wahrscheinlichkeitsraum definiert.",
+   "slides": [
+    22
+   ],
+   "requires": []
+  },
+  {
+   "name": "Wahrscheinlichkeitsfunktion (PMF)",
+   "definition": "Die Folge (pk) der Einzelwahrscheinlichkeiten eines diskreten Wahrscheinlichkeitsraums, die nicht negativ sind und sich zu 1 summieren, heißt Wahrscheinlichkeitsfunktion (PMF).",
+   "slides": [
+    22
+   ],
+   "requires": [
+    "Diskreter Wahrscheinlichkeitsraum (endlicher Stichprobenraum)"
+   ]
+  },
+  {
+   "name": "Diskrete Gleichverteilung",
+   "definition": "Auf einem Laplace-Experiment mit pk = 1/|Ω| für alle k heißt die Verteilung diskrete Gleichverteilung auf Ω.",
+   "slides": [
+    23
+   ],
+   "requires": [
+    "Wahrscheinlichkeitsfunktion (PMF)",
+    "Laplace-Experiment"
+   ]
+  },
+  {
+   "name": "Abzählbarer Wahrscheinlichkeitsraum",
+   "definition": "Ist Ω = {ω1, ω2, ...} abzählbar unendlich und sind pk ≥ 0 mit Summe pk = 1, so definiert P(A) = Summe der pk für ωk in A einen Wahrscheinlichkeitsraum.",
+   "slides": [
+    25
+   ],
+   "requires": [
+    "Diskreter Wahrscheinlichkeitsraum (endlicher Stichprobenraum)"
+   ]
+  },
+  {
+   "name": "Poisson-artiger Grenzübergang von Hypergeometrischer zu Binomialverteilung",
+   "definition": "Ist n fix, N→∞ und N1/N→p, so konvergiert die hypergeometrische Wahrscheinlichkeit P(|Farbe 1| = k) gegen die Binomialwahrscheinlichkeit (n über k)·p^k·(1−p)^(n−k).",
+   "slides": [
+    19,
+    20,
+    21
+   ],
+   "requires": [
+    "Hypergeometrische Verteilung",
+    "Binomialverteilung"
+   ]
+  }
+ ]
+}
