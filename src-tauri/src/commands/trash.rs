@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 const MANIFEST: &str = "manifest.json";
 const PAYLOAD: &str = "payload";
-const SIDECAR_SUFFIXES: [&str; 4] = ["ink", "pdf", "diagrams", "assets"];
+const SIDECAR_SUFFIXES: [&str; 5] = ["ink", "pdf", "diagrams", "assets", "versions"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

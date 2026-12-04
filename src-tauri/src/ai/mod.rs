@@ -3,6 +3,7 @@
 //! built for a course that has opted in.
 
 pub mod claude;
+pub mod draft;
 pub mod pack;
 
 use crate::course::Course;

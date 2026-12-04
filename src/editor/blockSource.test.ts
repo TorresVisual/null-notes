@@ -32,6 +32,14 @@ describe('saving after an edit', () => {
     )
   })
 
+  it('saves a draft note block by block, keeping its status and every other block', () => {
+    const note = load('---\nstatus: draft\nlecture: 3\n---\n\nAI text\n\n*lecturer*   text\n')
+    type(note, 'AI text')
+    expect(note.save()).toBe(
+      '---\nstatus: draft\nlecture: 3\n---\n\nAI text!\n\n*lecturer*   text\n',
+    )
+  })
+
   it('writes the edited block with CRLF and adds no final newline', () => {
     const note = load('first\r\n\r\n```js\r\nlet a\r\n```\r\n\r\nlast')
     type(note, 'let a')

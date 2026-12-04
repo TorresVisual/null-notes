@@ -78,6 +78,14 @@ pub async fn create_lecture(
 }
 
 #[tauri::command]
+pub async fn approve_draft(workspace: String, path: String) -> Result<(), String> {
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::draft::approve(Path::new(&path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn list_courses(
     workspace: String,
     db: State<'_, DbPool>,

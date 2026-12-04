@@ -26,6 +26,7 @@ CLI: `nullnotes course create <PARENT> <NAME> [--language <CODE>]` and `nullnote
 
 - A folder with a marker is a course even when the marker is blank or broken.
 - Code in slides is pseudocode unless the marker's optional `codeLanguage` says otherwise (default `pseudocode`; `language` is the prose language). Import tags bare fences with it (`tagFences` in [courseCode.ts](../../../src/lib/courseCode.ts)); a `Pseudo` button on each code block in a course note flips it between `pseudocode` and `codeLanguage`. Pseudocode is in neither the run nor the format list, so no code tool touches it.
+- AI output is a draft ([draft.rs](../../../src-tauri/src/ai/draft.rs)): `status: draft` in frontmatter, every generation kept as `<Note>.versions/vNNNN.md` (a sidecar, so it renames, moves and trashes with the note). `submit` replaces the note only if it is missing or still byte-identical to the last version and `draft`; approved, hand-edited and plain notes are kept and the new text lands only as a version. `approve_draft` flips `draft` to `approved`, the only way out of draft. Edits to a draft go through `noteSaving` like any note.
 - Lecture status is the `lecture` property only; nothing is inferred from file names or position.
 - `index.db` holds nothing about courses that files do not: deleting it loses nothing.
 - The pending-draft and outdated counts in the overview are placeholders (0) until the generation work lands.

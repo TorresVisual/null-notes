@@ -913,7 +913,7 @@ const EXCLUDED_DIRS: [&str; 4] = ["node_modules", "target", "dist", "build"];
 /// pasted images. They travel with the notes (see the storage boundary) but
 /// they are not folders the user made, and listing them in the tree offers a
 /// place to file a note that nothing should ever file a note in.
-const SIDECAR_SUFFIXES: [&str; 4] = [".ink", ".pdf", ".assets", ".diagrams"];
+const SIDECAR_SUFFIXES: [&str; 5] = [".ink", ".pdf", ".assets", ".diagrams", ".versions"];
 
 /// The workspace folder templates live in (P6-3). Excluded from the ordinary
 /// scan for the same reason as the sidecar suffixes above: a template is
@@ -1147,7 +1147,7 @@ pub(super) async fn read_note(path: &Path) -> anyhow::Result<String> {
 // A note is only ever replaced wholesale, so a partially written file is
 // always corruption. Write a sibling temp file, fsync it, then rename over
 // the target — the reader sees either the whole old note or the whole new one.
-pub(super) async fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
+pub(crate) async fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
     let dir = path
         .parent()
         .ok_or_else(|| anyhow::anyhow!("note path has no parent directory: {}", path.display()))?;
@@ -1901,7 +1901,7 @@ async fn rename_note_at(
             anyhow::bail!("a note already exists at {desired_path_str}");
         }
         tokio::fs::rename(path, &desired_path).await?;
-        for suffix in ["ink", "pdf", "diagrams", "assets"] {
+        for suffix in ["ink", "pdf", "diagrams", "assets", "versions"] {
             let old_dir = super::sidecar_dir_for(path, suffix);
             if tokio::fs::metadata(&old_dir).await.is_ok() {
                 let new_dir = super::sidecar_dir_for(&desired_path_str, suffix);
@@ -2973,7 +2973,7 @@ async fn move_note_at(path: &str, dest_folder: &str, db: &DbPool) -> anyhow::Res
     // A note dragged into another folder must carry every sidecar with it —
     // a note whose ink, PDF pages, images or diagrams didn't travel with it
     // is a broken note (see the storage boundary contract in CLAUDE.md).
-    for suffix in ["ink", "pdf", "diagrams", "assets"] {
+    for suffix in ["ink", "pdf", "diagrams", "assets", "versions"] {
         let old_dir = super::sidecar_dir_for(path, suffix);
         if tokio::fs::metadata(&old_dir).await.is_ok() {
             let new_dir = super::sidecar_dir_for(&new_path_str, suffix);
@@ -3052,7 +3052,7 @@ async fn duplicate_note_at(
     let new_path = folder.join(note_filename(&new_title));
     let new_path_str = new_path.to_string_lossy().into_owned();
 
-    for suffix in ["ink", "pdf", "diagrams", "assets"] {
+    for suffix in ["ink", "pdf", "diagrams", "assets", "versions"] {
         let old_dir = super::sidecar_dir_for(path, suffix);
         if tokio::fs::metadata(&old_dir).await.is_ok() {
             let new_dir = super::sidecar_dir_for(&new_path_str, suffix);
