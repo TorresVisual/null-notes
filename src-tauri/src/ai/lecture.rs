@@ -16,17 +16,17 @@ pub struct Report {
     pub ambiguities: Vec<String>,
 }
 
-struct Slide {
-    anchor: String,
-    text: String,
+pub(super) struct Slide {
+    pub(super) anchor: String,
+    pub(super) text: String,
 }
 
-fn anchor_of(line: &str) -> Option<&str> {
+pub(super) fn anchor_of(line: &str) -> Option<&str> {
     let n = line.trim().strip_prefix("<!--s")?.strip_suffix("-->")?;
     (!n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())).then_some(n)
 }
 
-fn split_slides(markdown: &str) -> Vec<Slide> {
+pub(super) fn split_slides(markdown: &str) -> Vec<Slide> {
     let mut slides: Vec<Slide> = Vec::new();
     for line in markdown.lines() {
         match (anchor_of(line), slides.last_mut()) {

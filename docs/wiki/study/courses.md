@@ -35,3 +35,4 @@ CLI: `nullnotes course create <PARENT> <NAME> [--language <CODE>]` and `nullnote
 ## Why
 
 Keeping a course a plain folder and a lecture a plain note means sidecars, rename, trash and sync already work, and a course can be opened as a workspace of its own.
+- `ai::fidelity::check(slides, note, flagged)` is the deterministic fidelity layer: per unflagged slide it reports `NoSection` (no section cites it) or, against the sections that cite it, missing numbers, `$…$` formulas (whitespace-insensitive), code identifiers (snake_case, camelCase, `call(`; language fences and inline code only) and bold terms (case-insensitive). Pseudocode fences are checked for numbers only, so reworded pseudocode is not a finding. Sections follow `draftSections.ts`. Spelled-out numbers ("seven" for 7) are reported; semantic checks are a later layer.
