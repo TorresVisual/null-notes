@@ -27,4 +27,7 @@ pub struct PendingImage {
 pub struct PdfMarkdownImport {
     pub markdown: String,
     pub images: Vec<PendingImage>,
+    /// 1-based slide numbers with no usable text layer (only filled when the
+    /// import asks for slide anchors).
+    pub flagged_slides: Vec<usize>,
 }

@@ -84,9 +84,14 @@ pub fn pages_to_markdown_with(
     let mut pending: Vec<models::PendingImage> = Vec::new();
     let mut next_placeholder = 0usize;
 
+    let mut flagged_slides: Vec<usize> = Vec::new();
+
     for (page_number, page) in (1..).zip(pages) {
         if slide_anchors {
             chunks.push(format!("<!--s{page_number}-->"));
+            if page.is_effectively_empty() {
+                flagged_slides.push(page_number);
+            }
         }
         let regions = columns::segment_regions(&page.chars);
 
@@ -142,6 +147,7 @@ pub fn pages_to_markdown_with(
     models::PdfMarkdownImport {
         markdown,
         images: pending,
+        flagged_slides,
     }
 }
 
@@ -751,6 +757,29 @@ mod tests {
                 .replace("<!--s3-->\n\n", ""),
             pages_to_markdown(&pages).markdown
         );
+    }
+
+    #[test]
+    fn slides_without_usable_text_are_flagged_and_nothing_is_written_for_them() {
+        let blank = ExtractedPage {
+            index: 1,
+            chars: vec![],
+            images: Vec::new(),
+            rules: Vec::new(),
+        };
+        let mostly_figure = page_of("Fig. 1");
+        let pages = [
+            page_of("a slide with plenty of real prose text"),
+            blank,
+            mostly_figure,
+            page_of("another slide with plenty of prose"),
+        ];
+
+        let result = pages_to_markdown_with(&pages, true);
+
+        assert_eq!(result.flagged_slides, [2, 3]);
+        assert!(!result.markdown.contains("flagged"));
+        assert!(pages_to_markdown(&pages).flagged_slides.is_empty());
     }
 
     #[test]

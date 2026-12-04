@@ -24,4 +24,5 @@ export interface PendingImage {
 export interface PdfMarkdownImport {
   markdown: string
   images: PendingImage[]
+  flaggedSlides: number[]
 }

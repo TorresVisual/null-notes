@@ -39,7 +39,15 @@ export function useImportLecture() {
         : pagesToMarkdown(await importPages(picked.path, note.path))
       const codeLanguage =
         useNotesStore.getState().courses.find((c) => c.path === course)?.codeLanguage ?? 'pseudocode'
-      const content = tagFences(`${head}\n${body}\n`, codeLanguage)
+      const tagged = tagFences(`${head}\n${body}\n`, codeLanguage)
+      const flagged = converted?.flaggedSlides ?? []
+      const content = flagged.length
+        ? await api.properties.edit(tagged, {
+            type: 'set',
+            key: 'flagged_slides',
+            value: flagged.map((n) => `s${n}`),
+          })
+        : tagged
       await api.notes.save(workspace, note.path, content)
       await api.notes.reindex(note.path, workspace, content)
       await api.pdf.storeSource(workspace, note.path, picked.path)
