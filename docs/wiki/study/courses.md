@@ -1,0 +1,34 @@
+# Courses
+
+## Summary
+
+A course is a folder holding a `.course.json` marker. Lectures are ordinary notes directly in that folder whose frontmatter has `lecture: <n>`. The app lists courses in the workspace tree (a mark on the folder, the lecture number on each lecture row) and in the Courses overview dialog, opened from the rail. A course can be created and lectures added from the `nullnotes` CLI, and a new lecture from the course folder's New lecture menu item.
+
+## Where
+
+- [course.rs](../../../src-tauri/src/course.rs): marker parsing, `course_of`, `lecture_of`.
+- [db/courses.rs](../../../src-tauri/src/db/courses.rs): the `courses` and `lectures` tables, `overview`, `next_lecture_number`.
+- [commands/course.rs](../../../src-tauri/src/commands/course.rs): `create_course`, `create_lecture`, `list_courses`.
+- [CourseOverview.tsx](../../../src/components/CourseOverview.tsx): the dialog.
+- [TreeNode.tsx](../../../src/components/TreeNode.tsx) and [useCreateLecture.ts](../../../src/hooks/useCreateLecture.ts): the tree mark and New lecture.
+- [courses.e2e.ts](../../../e2e/specs/courses.e2e.ts): create a course and lecture through the compiled app.
+- ADR: [0002](../../adr/0002-course-layout.md).
+
+## How it works
+
+`create_course` makes the folder and writes a pretty-printed `.course.json` (`v`, `name`, `language`, `ai: false`) through `write_atomic`. `create_lecture` refuses a folder without a marker, takes the next lecture number unless one is given, and creates a note with `lecture: <n>` through the normal property-writing path.
+
+The index is derived. Scanning a workspace turns each marker into a `courses` row, and `reindex_note` turns `lecture: <n>` into a `lectures` row for the nearest ancestor course. `save_note` does no database work here either. The overview and tree read these tables through `list_courses`; where that command is unavailable (Null IDE) the tree shows no courses.
+
+CLI: `nullnotes course create <PARENT> <NAME> [--language <CODE>]` and `nullnotes lecture create <COURSE> <TITLE> [--number <N>]`.
+
+## Invariants and gotchas
+
+- A folder with a marker is a course even when the marker is blank or broken.
+- Lecture status is the `lecture` property only; nothing is inferred from file names or position.
+- `index.db` holds nothing about courses that files do not: deleting it loses nothing.
+- The pending-draft and outdated counts in the overview are placeholders (0) until the generation work lands.
+
+## Why
+
+Keeping a course a plain folder and a lecture a plain note means sidecars, rename, trash and sync already work, and a course can be opened as a workspace of its own.

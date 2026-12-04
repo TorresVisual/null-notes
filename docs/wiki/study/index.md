@@ -8,4 +8,5 @@ Covers flashcards, tasks and study-system features.
 - [Cram mode](cram-mode.md): drilling a streak group or the struggling group, regardless of due date.
 - [Deck view](deck-view.md): every card with its status, grouping, forecast and tag review.
 - [Schedulers: SM-2 and FSRS](schedulers.md): the per-workspace choice and how cards move between them.
+- [Courses](courses.md): the course marker, lectures as notes, the overview dialog and the CLI.
 - [One-click cards from tasks and callouts](one-click-cards.md): turning a worked task or theorem into a card.
