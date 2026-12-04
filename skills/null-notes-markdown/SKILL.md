@@ -55,6 +55,14 @@ Encode only when writing the Markdown; the file on disk keeps its real name. Wra
 - Inline HTML that renders: `<mark>highlight</mark>`, `<u>`, `<sub>`, `<sup>`, `<kbd>`. These cannot wrap inline code in the rich editor.
 - **Source-only blocks**: a block the rich editor would lose content from (an `<a id>` anchor, `<p align>`, a comment inside text, an unknown or unclosed tag) is read-only there and kept byte for byte. It is edited as source.
 
+## Lecture notes: anchors, provenance, pseudocode
+
+In a course folder (one with a `.course.json`), a lecture is a note whose frontmatter has `lecture: <n>`. Imported slides add three conventions. All are plain Markdown that round-trips; leave them in place.
+
+- **Slide anchors**: each slide opens with a `<!--s12-->` comment. `[[Lecture 03#s12]]` jumps to the block after it. Slides with almost no text are listed in the `flagged_slides` property; do not invent content for them.
+- **Provenance**: a `<!--src:lecturer-->`, `<!--src:me-->` or `<!--src:ai-->` comment on its own line above a block marks whose words it holds. Mark text you write `src:ai`; never remove or change another marker. Unmarked blocks are unlabelled.
+- **Slide code**: fences are tagged `pseudocode` (or the course's `codeLanguage`). A `pseudocode` block is never run or formatted; do not change its tag to make it run.
+
 ## Tags
 
 Inline `#tag` (a `#` preceded by whitespace, then a letter, then letters, digits, `_` or `-`) is a tag only in running prose; put note-level tags in the frontmatter `tags` list instead. A `#` heading marker is not a tag.
