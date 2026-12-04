@@ -2,7 +2,7 @@
 //! list is fixed here; lecture content goes in on stdin only. See "Running the
 //! Claude CLI" in `commands/CLAUDE.md`.
 
-use super::{AiError, Evaluation, Provider};
+use super::{pack, AiError, Evaluation, Provider};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::Stdio;
@@ -13,7 +13,6 @@ use tokio::process::Command;
 use tokio::sync::Semaphore;
 
 const MODEL: &str = "haiku";
-const SYSTEM_PROMPT: &str = "Answer exactly in the requested format.";
 const TIMEOUT: Duration = Duration::from_secs(120);
 const CONCURRENCY: usize = 4;
 
@@ -33,7 +32,13 @@ impl ClaudeCli {
         }
     }
 
-    async fn run(&self, kind: &str, prompt: &str, schema: &Value) -> Result<Value, AiError> {
+    async fn run(
+        &self,
+        kind: &str,
+        system: &str,
+        prompt: &str,
+        schema: &Value,
+    ) -> Result<Value, AiError> {
         let _slot = self
             .slots
             .acquire()
@@ -46,7 +51,7 @@ impl ClaudeCli {
             .arg(schema.to_string())
             .args(["--tools", "", "--disable-slash-commands"])
             .args(["--setting-sources", "project", "--no-session-persistence"])
-            .args(["--system-prompt", SYSTEM_PROMPT])
+            .args(["--system-prompt", system])
             .current_dir(scratch.path())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -77,6 +82,7 @@ impl ClaudeCli {
         let envelope: Option<Value> = serde_json::from_slice(&output.stdout).ok();
         tracing::info!(
             kind,
+            pack = pack::version(),
             bytes_in = prompt.len(),
             bytes_out = output.stdout.len(),
             ms = started.elapsed().as_millis() as u64,
@@ -150,14 +156,16 @@ fn parse_evaluation(v: &Value) -> Result<Evaluation, AiError> {
 
 impl Provider for ClaudeCli {
     async fn generate(&self, prompt: &str, schema: &Value) -> Result<Value, AiError> {
-        self.run("generate", prompt, schema).await
+        self.run("generate", pack::GENERATE, prompt, schema).await
     }
 
     async fn evaluate(&self, item: &str, answer: &str) -> Result<Evaluation, AiError> {
         let prompt = format!(
             "Judge the answer to the study item. Score 0 (wrong) to 1 (fully correct) and give short feedback.\n\nItem:\n{item}\n\nAnswer:\n{answer}"
         );
-        let out = self.run("evaluate", &prompt, &evaluation_schema()).await?;
+        let out = self
+            .run("evaluate", pack::EVALUATE, &prompt, &evaluation_schema())
+            .await?;
         parse_evaluation(&out)
     }
 }
@@ -240,6 +248,16 @@ mod tests {
             !Path::new(&fake.seen("cwd.txt")).exists(),
             "scratch is removed after the call"
         );
+    }
+
+    #[tokio::test]
+    async fn the_prompt_pack_is_the_system_prompt() {
+        let fake = Fake::answering(&ok(json!({})), 0);
+        fake.cli().generate("p", &Value::Null).await.unwrap();
+        let argv = fake.seen("argv.txt");
+        let args: Vec<&str> = argv.split('\n').collect();
+        let at = args.iter().position(|a| *a == "--system-prompt").unwrap();
+        assert_eq!(args[at + 1..].join("\n"), pack::GENERATE);
     }
 
     #[tokio::test]
