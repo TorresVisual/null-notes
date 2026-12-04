@@ -1,0 +1,275 @@
+{
+ "model": "Qwen3.8-27B-UD-IQ3_S.gguf",
+ "extra": [],
+ "loadS": 8.119,
+ "results": [
+  {
+   "pdf": "con2026_02_Number_Representation.pdf",
+   "language": "English",
+   "from": 6,
+   "to": 34,
+   "ms": 34485,
+   "promptTokens": 3796,
+   "outTokens": 1216,
+   "data": {
+    "concepts": [
+     {
+      "name": "Positional Number System",
+      "definition": "A number system where the value of a digit depends on its position, defined by a base $b$ with $b$ different symbols. The value is calculated as the sum of each digit multiplied by the base raised to the power of its position index (e.g., $2345 = 2\\cdot10^3 + 3\\cdot10^2 + 4\\cdot10^1 + 5\\cdot10^0$).",
+      "slides": [
+       6,
+       7,
+       8
+      ],
+      "requires": []
+     },
+     {
+      "name": "Binary Number System",
+      "definition": "A positional number system with base $b=2$ using symbols 0 and 1. With $n$ positions, it can represent $2^n$ different values. The value is calculated as the sum of bits multiplied by powers of 2 (e.g., $(1011)_2 = 1\\cdot2^3 + 0\\cdot2^2 + 1\\cdot2^1 + 1\\cdot2^0$).",
+      "slides": [
+       9
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Unsigned Binary Interpretation",
+      "definition": "The interpretation of binary strings as non-negative integers, where the value is the sum of the weights of the set bits. For 4 bits, the range is 0 to 15.",
+      "slides": [
+       10,
+       11
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Binary Addition (Unsigned)",
+      "definition": "The process of adding two unsigned binary numbers, which corresponds to moving clockwise by the value of the addend on the circular representation of 4-bit numbers.",
+      "slides": [
+       12
+      ],
+      "requires": [
+       "Unsigned Binary Interpretation"
+      ]
+     },
+     {
+      "name": "Hexadecimal Abbreviation",
+      "definition": "A method to abbreviate binary numbers by grouping bits into sets of four and representing each group with a single hexadecimal digit (0-9, A-F). For example, the binary string 1011110000110101 is abbreviated as BC35.",
+      "slides": [
+       13,
+       14,
+       15
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Signed Binary Interpretation (Two's Complement Range)",
+      "definition": "The interpretation of binary strings where the most significant bit (MSB) indicates the sign. In a 4-bit system, the range is -8 to +7. The MSB being 0 indicates a positive number and 1 indicates a negative number, though it is not a traditional sign bit.",
+      "slides": [
+       16,
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "requires": [
+       "Unsigned Binary Interpretation"
+      ]
+     },
+     {
+      "name": "Two's Complement Representation",
+      "definition": "A specific method for representing signed numbers in binary. Negative numbers are represented by the two's complement of their absolute value. The MSB denotes the sign, with the range for 4 bits being -8 to +7.",
+      "slides": [
+       22
+      ],
+      "requires": [
+       "Signed Binary Interpretation (Two's Complement Range)"
+      ]
+     },
+     {
+      "name": "Negation via Two's Complement",
+      "definition": "The method to find the negative of a binary value by inverting all bits (one's complement) and adding 1. This operation works in both directions (positive to negative and negative to positive).",
+      "slides": [
+       23,
+       24
+      ],
+      "requires": [
+       "Two's Complement Representation"
+      ]
+     },
+     {
+      "name": "Binary Subtraction",
+      "definition": "The process of subtracting one binary number from another by adding the two's complement of the subtrahend to the minuend. For example, $3 - 5$ is calculated as $(+3) + (-5)$.",
+      "slides": [
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32
+      ],
+      "requires": [
+       "Negation via Two's Complement",
+       "Binary Addition (Unsigned)"
+      ]
+     },
+     {
+      "name": "Overflow",
+      "definition": "An error condition that occurs when the result of an arithmetic operation exceeds the maximum positive value representable in the given number of bits, causing the result to wrap around to a negative value (e.g., $(+3) + (+6) = (-7)$ in 4-bit arithmetic).",
+      "slides": [
+       33
+      ],
+      "requires": [
+       "Binary Addition (Unsigned)",
+       "Two's Complement Representation"
+      ]
+     },
+     {
+      "name": "Underflow",
+      "definition": "An error condition that occurs when the result of an arithmetic operation is less than the minimum negative value representable in the given number of bits, causing the result to wrap around to a positive value (e.g., $(-3) + (-6) = (+7)$ in 4-bit arithmetic).",
+      "slides": [
+       34
+      ],
+      "requires": [
+       "Binary Addition (Unsigned)",
+       "Two's Complement Representation"
+      ]
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "pdf": "WTH2.pdf",
+   "language": "German",
+   "from": 1,
+   "to": 25,
+   "ms": 42049,
+   "promptTokens": 3899,
+   "outTokens": 1545,
+   "data": {
+    "concepts": [
+     {
+      "name": "Laplace-Experiment",
+      "definition": "Ein endlicher Wahrscheinlichkeitsraum $\\mathcal{F} = \\{\\omega_1, \\dots, \\omega_N\\}$, in dem jedes Elementarereignis $\\omega \\in \\mathcal{F}$ die gleiche Wahrscheinlichkeit $P(\\omega) = 1/N$ besitzt.",
+      "slides": [
+       4,
+       5
+      ],
+      "requires": []
+     },
+     {
+      "name": "Wahrscheinlichkeitsmaß in Laplace-Experimenten",
+      "definition": "Für jedes Ereignis $A$ in einem Laplace-Experiment gilt $P(A) = |A| / |\\mathcal{F}|$.",
+      "slides": [
+       4
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Urnenmodell: Ziehen ohne Zurücklegen",
+      "definition": "Ein Modell, bei dem $n$ Kugeln aus einer Urne mit $N$ Kugeln ($N_i$ Kugeln der Farbe $i$) ohne Zurücklegen gezogen werden. Das Elementarereignis ist eine $n$-Teilmenge der Kugeln.",
+      "slides": [
+       9,
+       10
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Hypergeometrische Verteilung",
+      "definition": "Die Wahrscheinlichkeit, bei $n$ Ziehungen ohne Zurücklegen aus einer Urne mit $N$ Kugeln ($N_i$ Kugeln der Farbe $i$) genau $k_i$ Kugeln der Farbe $i$ zu ziehen, ist $P(|Farbe i| = k_i, 1 \\le i \\le L) = \\frac{\\binom{N_1}{k_1} \\times \\dots \\times \\binom{N_L}{k_L}}{\\binom{N}{n}}$.",
+      "slides": [
+       11
+      ],
+      "requires": [
+       "Urnenmodell: Ziehen ohne Zurücklegen"
+      ]
+     },
+     {
+      "name": "Urnenmodell: Ziehen mit Zurücklegen",
+      "definition": "Ein Modell, bei dem $n$ Kugeln aus einer Urne mit $N$ Kugeln ($N_i$ Kugeln der Farbe $i$) mit Zurücklegen gezogen werden. Das Elementarereignis ist ein Vektor $(j_1, \\dots, j_n) \\in \\{1, \\dots, N\\}^n$.",
+      "slides": [
+       14,
+       15
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Multinomialverteilung",
+      "definition": "Die Wahrscheinlichkeit, bei $n$ Ziehungen mit Zurücklegen aus einer Urne mit $N$ Kugeln ($N_i$ Kugeln der Farbe $i$, $p_i = N_i/N$) genau $k_i$ Kugeln der Farbe $i$ zu ziehen, ist $P(|Farbe i| = k_i, 1 \\le i \\le L) = \\frac{n!}{k_1! \\dots k_L!} p_1^{k_1} \\dots p_L^{k_L}$.",
+      "slides": [
+       16
+      ],
+      "requires": [
+       "Urnenmodell: Ziehen mit Zurücklegen"
+      ]
+     },
+     {
+      "name": "Binomialverteilung",
+      "definition": "Ein Spezialfall der Multinomialverteilung mit $L=2$ Farben. Die Wahrscheinlichkeit, bei $n$ Ziehungen mit Zurücklegen genau $k$ Kugeln der Farbe 1 (Wahrscheinlichkeit $p$) zu ziehen, ist $P(|Farbe 1| = k) = \\binom{n}{k} p^k (1-p)^{n-k}$.",
+      "slides": [
+       17
+      ],
+      "requires": [
+       "Multinomialverteilung"
+      ]
+     },
+     {
+      "name": "Approximation der Hypergeometrischen Verteilung durch die Binomialverteilung",
+      "definition": "Wenn die Anzahl der Kugeln $N$ in einer Urne gegen unendlich geht, während das Verhältnis $p = N_1/N$ und die Anzahl der Ziehungen $n$ fix bleiben, konvergiert die hypergeometrische Wahrscheinlichkeit $P(|Farbe 1| = k)$ gegen die binomiale Wahrscheinlichkeit $\\binom{n}{k} p^k (1-p)^{n-k}$.",
+      "slides": [
+       19,
+       20,
+       21
+      ],
+      "requires": [
+       "Hypergeometrische Verteilung",
+       "Binomialverteilung"
+      ]
+     },
+     {
+      "name": "Diskreter Wahrscheinlichkeitsraum (endlicher Stichprobenraum)",
+      "definition": "Ein Wahrscheinlichkeitsraum $(\\mathcal{F}, \\mathcal{P}(\\mathcal{F}), P)$ mit endlichem $\\mathcal{F}$, definiert durch eine Wahrscheinlichkeitsfunktion (PMF) $p_k = P(\\omega_k)$, wobei $p_k \\ge 0$ und $\\sum p_k = 1$. Für ein Ereignis $A$ gilt $P(A) = \\sum_{\\omega_k \\in A} p_k$.",
+      "slides": [
+       22
+      ],
+      "requires": []
+     },
+     {
+      "name": "Diskrete Gleichverteilung",
+      "definition": "Eine PMF auf einem endlichen Stichprobenraum $\\mathcal{F}$, bei der $p_k = 1/|\\mathcal{F}|$ für alle $k$ gilt. Dies entspricht einem Laplace-Experiment.",
+      "slides": [
+       23
+      ],
+      "requires": [
+       "Diskreter Wahrscheinlichkeitsraum (endlicher Stichprobenraum)",
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Diskreter Wahrscheinlichkeitsraum (abzählbarer Stichprobenraum)",
+      "definition": "Ein Wahrscheinlichkeitsraum $(\\mathcal{F}, \\mathcal{P}(\\mathcal{F}), P)$ mit abzählbarem $\\mathcal{F} = \\{\\omega_1, \\omega_2, \\dots\\}$, definiert durch eine PMF $p_k = P(\\omega_k)$, wobei $p_k \\ge 0$ und $\\sum_{k=1}^\\infty p_k = 1$. Für ein Ereignis $A$ gilt $P(A) = \\sum_{\\omega_k \\in A} p_k$.",
+      "slides": [
+       25
+      ],
+      "requires": []
+     }
+    ]
+   },
+   "err": null
+  }
+ ]
+}

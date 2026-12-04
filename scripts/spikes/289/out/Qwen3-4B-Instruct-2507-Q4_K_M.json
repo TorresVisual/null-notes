@@ -1,0 +1,319 @@
+{
+ "model": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+ "extra": [],
+ "loadS": 3.076,
+ "results": [
+  {
+   "pdf": "con2026_02_Number_Representation.pdf",
+   "language": "English",
+   "from": 6,
+   "to": 34,
+   "ms": 8470,
+   "promptTokens": 3746,
+   "outTokens": 981,
+   "data": {
+    "concepts": [
+     {
+      "name": "Positional Number System",
+      "definition": "A number system where the value of a digit depends on its position within the number, using a base b with b different symbols.",
+      "slides": [
+       6,
+       8
+      ],
+      "requires": []
+     },
+     {
+      "name": "Decimal Number System",
+      "definition": "A positional number system with base 10, using digits 0–9, where each position represents a power of 10 (e.g., 10^0, 10^1, 10^2, etc.).",
+      "slides": [
+       7,
+       8
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Binary Number System",
+      "definition": "A positional number system with base 2, using digits 0 and 1, where each position represents a power of 2 (e.g., 2^0, 2^1, 2^2, etc.).",
+      "slides": [
+       9
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Binary to Decimal Conversion",
+      "definition": "The process of evaluating a binary number by multiplying each bit by its corresponding power of 2 and summing the results.",
+      "slides": [
+       9
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Binary Representation of Numbers",
+      "definition": "A way to represent integers using only the digits 0 and 1, with each bit position corresponding to a power of 2.",
+      "slides": [
+       10
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Unsigned Binary Addition",
+      "definition": "The process of adding two binary numbers without considering sign, using standard binary addition rules.",
+      "slides": [
+       12
+      ],
+      "requires": [
+       "Binary Representation of Numbers"
+      ]
+     },
+     {
+      "name": "Hexadecimal Number System",
+      "definition": "A positional number system with base 16, using digits 0–9 and letters A–F to represent values 10–15.",
+      "slides": [
+       13,
+       14
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Binary to Hexadecimal Conversion",
+      "definition": "The process of grouping binary digits into sets of four and converting each group to its hexadecimal equivalent.",
+      "slides": [
+       14
+      ],
+      "requires": [
+       "Hexadecimal Number System"
+      ]
+     },
+     {
+      "name": "Signed Binary Representation",
+      "definition": "A method of representing signed integers in binary where the most significant bit (MSB) indicates the sign of the number.",
+      "slides": [
+       17,
+       19,
+       21
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Two’s Complement Representation",
+      "definition": "A method of representing negative numbers in binary where the negative of a number is obtained by inverting all bits and adding 1.",
+      "slides": [
+       22,
+       23,
+       24
+      ],
+      "requires": [
+       "Signed Binary Representation"
+      ]
+     },
+     {
+      "name": "Negation via Two’s Complement",
+      "definition": "The process of finding the negative of a binary number by inverting all bits and adding 1.",
+      "slides": [
+       23,
+       24
+      ],
+      "requires": [
+       "Two’s Complement Representation"
+      ]
+     },
+     {
+      "name": "Subtraction as Addition of Two’s Complement",
+      "definition": "Subtracting a number in binary is equivalent to adding its two’s complement representation.",
+      "slides": [
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32
+      ],
+      "requires": [
+       "Two’s Complement Representation"
+      ]
+     },
+     {
+      "name": "Overflow in Binary Arithmetic",
+      "definition": "A condition that occurs when the result of an addition exceeds the range representable by the available number of bits, leading to incorrect results.",
+      "slides": [
+       33
+      ],
+      "requires": [
+       "Unsigned Binary Addition"
+      ]
+     },
+     {
+      "name": "Underflow in Binary Arithmetic",
+      "definition": "A condition that occurs when the result of a subtraction goes below the representable range, leading to incorrect results.",
+      "slides": [
+       34
+      ],
+      "requires": [
+       "Subtraction as Addition of Two’s Complement"
+      ]
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "pdf": "WTH2.pdf",
+   "language": "German",
+   "from": 1,
+   "to": 25,
+   "ms": 12019,
+   "promptTokens": 4034,
+   "outTokens": 1395,
+   "data": {
+    "concepts": [
+     {
+      "name": "Laplace-Experiment",
+      "definition": "Ein Experiment, bei dem ein endlicher Wahrscheinlichkeitsraum Ω = {ω₁, ..., ωₙ} mit n < ∞ gegeben ist und jedes Elementarereignis ω die gleiche Wahrscheinlichkeit P(ω) = 1/n besitzt.",
+      "slides": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8
+      ],
+      "requires": [
+       "diskrete Wahrscheinlichkeitsräume"
+      ]
+     },
+     {
+      "name": "Wahrscheinlichkeitsmaß in Laplace-Experimenten",
+      "definition": "Für ein Ereignis A gilt P(A) = |A| / |Φ|, wobei |A| die Anzahl der Elemente in A und |Φ| die Gesamtanzahl der Elementarereignisse ist.",
+      "slides": [
+       4
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Urnenmodell: Ziehen ohne Zurücklegen",
+      "definition": "Ein Modell, bei dem aus einer Urne mit N Kugeln (mit Farben) n Kugeln ohne Zurücklegen gezogen werden, und die Wahrscheinlichkeit für eine bestimmte Verteilung der Farben berechnet wird.",
+      "slides": [
+       9,
+       10,
+       11
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Hypergeometrische Verteilung",
+      "definition": "Die Wahrscheinlichkeit, dass bei n Ziehungen ohne Zurücklegen genau k Kugeln einer bestimmten Farbe (z. B. Farbe i) gezogen werden, ist gegeben durch P(|Farbe i| = k) = (N₁ᵏ × N₂ⁿ⁻ᵏ) / (Nⁿ) mit der Konvention aᵇ = 0, wenn b > a.",
+      "slides": [
+       11
+      ],
+      "requires": [
+       "Urnenmodell: Ziehen ohne Zurücklegen"
+      ]
+     },
+     {
+      "name": "Urnenmodell: Ziehen mit Zurücklegen",
+      "definition": "Ein Modell, bei dem aus einer Urne mit N Kugeln n-mal mit Zurücklegen gezogen wird, wobei jedes Mal unabhängig gewählt wird.",
+      "slides": [
+       13,
+       14,
+       15
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Multinomialverteilung",
+      "definition": "Die Wahrscheinlichkeit, dass bei n unabhängigen Ziehungen mit Zurücklegen genau kᵢ Kugeln der Farbe i gezogen werden, ist gegeben durch P(|Farbe i| = kᵢ) = n! / (k₁! k₂! ... kₗ!) × p₁ᵏ¹ × p₂ᵏ² × ... × pₗᵏₗ, wobei pᵢ = Nᵢ/N.",
+      "slides": [
+       16
+      ],
+      "requires": [
+       "Urnenmodell: Ziehen mit Zurücklegen"
+      ]
+     },
+     {
+      "name": "Binomialverteilung",
+      "definition": "Ein Spezialfall der Multinomialverteilung mit L = 2 Farben, bei dem die Wahrscheinlichkeit für genau k Erfolge (z. B. 4er beim Würfeln) gegeben ist durch P(|Farbe 1| = k) = C(n,k) × pᵏ × (1−p)ⁿ⁻ᵏ.",
+      "slides": [
+       17
+      ],
+      "requires": [
+       "Multinomialverteilung"
+      ]
+     },
+     {
+      "name": "Übergang von hypergeometrischer zu binomialer Verteilung",
+      "definition": "Wenn die Gesamtanzahl N der Kugeln im Urnenmodell gegen Unendlich geht und das Verhältnis p = N₁/N konstant bleibt, nähern sich die Wahrscheinlichkeiten P(|Farbe 1| = k) der binomialen Verteilung an.",
+      "slides": [
+       19,
+       21
+      ],
+      "requires": [
+       "Hypergeometrische Verteilung",
+       "Binomialverteilung"
+      ]
+     },
+     {
+      "name": "Diskreter Wahrscheinlichkeitsraum (endlich)",
+      "definition": "Ein Wahrscheinlichkeitsraum mit endlichem Stichprobenraum Ω, wobei die Wahrscheinlichkeitsfunktion (PMF) (pᵢ) nicht-negativ ist und ∑ᵢ pᵢ = 1.",
+      "slides": [
+       22
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Diskrete Gleichverteilung",
+      "definition": "Ein Spezialfall des diskreten Wahrscheinlichkeitsraums, bei dem alle Elementarereignisse die gleiche Wahrscheinlichkeit haben, also pᵢ = 1/|Φ| für alle i.",
+      "slides": [
+       23
+      ],
+      "requires": [
+       "Diskreter Wahrscheinlichkeitsraum (endlich)"
+      ]
+     },
+     {
+      "name": "Parametrische Familie von PMFs (Binomialverteilung)",
+      "definition": "Die Wahrscheinlichkeitsfunktion für die Anzahl der Erfolge in n Versuchen mit Erfolgswahrscheinlichkeit p ist gegeben durch pₖ = C(n,k) × pᵏ × (1−p)ⁿ⁻ᵏ für k = 0, ..., n.",
+      "slides": [
+       23
+      ],
+      "requires": [
+       "Binomialverteilung"
+      ]
+     },
+     {
+      "name": "Abzählbarer Wahrscheinlichkeitsraum",
+      "definition": "Ein Wahrscheinlichkeitsraum mit einem abzählbaren Stichprobenraum Ω = {ω₁, ω₂, ...}, bei dem die Wahrscheinlichkeitsfunktion (pₖ) nicht-negativ ist und ∑ₖ pₖ = 1.",
+      "slides": [
+       25
+      ],
+      "requires": [
+       "diskrete Wahrscheinlichkeitsräume"
+      ]
+     }
+    ]
+   },
+   "err": null
+  }
+ ]
+}

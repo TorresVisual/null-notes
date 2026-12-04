@@ -1,0 +1,225 @@
+{
+ "model": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+ "extra": [
+  "--n-cpu-moe",
+  "30"
+ ],
+ "loadS": 10.156,
+ "results": [
+  {
+   "pdf": "con2026_02_Number_Representation.pdf",
+   "language": "English",
+   "from": 6,
+   "to": 34,
+   "ms": 41163,
+   "promptTokens": 3796,
+   "outTokens": 1028,
+   "data": {
+    "concepts": [
+     {
+      "name": "Positional Number System",
+      "definition": "A number system where the value of a digit depends on its position, defined by a base b using b different symbols. The value is calculated as the sum of each symbol multiplied by the base raised to the power of its position index.",
+      "slides": [
+       8
+      ],
+      "requires": []
+     },
+     {
+      "name": "Decimal Number System",
+      "definition": "The positional number system with base 10, using symbols 0-9. It allows for 10^n possible different values with n positions.",
+      "slides": [
+       7,
+       8
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Binary Number System",
+      "definition": "The positional number system with base 2, using symbols 0 and 1. It allows for 2^n possible different values with n positions.",
+      "slides": [
+       9
+      ],
+      "requires": [
+       "Positional Number System"
+      ]
+     },
+     {
+      "name": "Hexadecimal Abbreviation",
+      "definition": "A method to abbreviate binary numbers by grouping bits into sets of four and mapping them to hexadecimal symbols (0-9, A-F).",
+      "slides": [
+       13,
+       14
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Unsigned Binary Interpretation",
+      "definition": "The interpretation of binary numbers where all bits contribute to the magnitude, representing non-negative integers from 0 to 2^n - 1.",
+      "slides": [
+       11
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Unsigned Binary Addition",
+      "definition": "The operation of adding two unsigned binary numbers, which can be visualized as moving clockwise by the value of the added number on a circular number line.",
+      "slides": [
+       12
+      ],
+      "requires": [
+       "Unsigned Binary Interpretation"
+      ]
+     },
+     {
+      "name": "Signed Binary Representation (Two's Complement)",
+      "definition": "A method for representing signed integers where the Most Significant Bit (MSB) indicates the sign (0 for positive, 1 for negative), and the range is split into positive and negative halves.",
+      "slides": [
+       17,
+       18,
+       19,
+       20,
+       21
+      ],
+      "requires": [
+       "Binary Number System"
+      ]
+     },
+     {
+      "name": "Two's Complement Negation",
+      "definition": "The method to find the negative representation of a number by inverting all bits (one's complement) and adding 1.",
+      "slides": [
+       23
+      ],
+      "requires": [
+       "Signed Binary Representation (Two's Complement)"
+      ]
+     },
+     {
+      "name": "Binary Subtraction via Two's Complement",
+      "definition": "The technique of performing subtraction by adding the two's complement of the subtrahend to the minuend, effectively moving counterclockwise on the number line.",
+      "slides": [
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32
+      ],
+      "requires": [
+       "Two's Complement Negation",
+       "Unsigned Binary Addition"
+      ]
+     },
+     {
+      "name": "Overflow",
+      "definition": "An error condition in signed arithmetic where the result of an addition exceeds the maximum positive value representable in the given bit width.",
+      "slides": [
+       33
+      ],
+      "requires": [
+       "Signed Binary Representation (Two's Complement)"
+      ]
+     },
+     {
+      "name": "Underflow",
+      "definition": "An error condition in signed arithmetic where the result of an addition exceeds the minimum negative value representable in the given bit width.",
+      "slides": [
+       34
+      ],
+      "requires": [
+       "Signed Binary Representation (Two's Complement)"
+      ]
+     }
+    ]
+   },
+   "err": null
+  },
+  {
+   "pdf": "WTH2.pdf",
+   "language": "German",
+   "from": 1,
+   "to": 25,
+   "ms": 38143,
+   "promptTokens": 3899,
+   "outTokens": 893,
+   "data": {
+    "concepts": [
+     {
+      "name": "Laplace-Experiment",
+      "definition": "Ein Wahlexperiment mit endlichem Ergebnisraum ℱ = {ω₁, ..., ωₙ}, bei dem jedes Elementarereignis die gleiche Wahrscheinlichkeit P(ω) = 1/N besitzt. Für ein Ereignis A gilt P(A) = |A|/|ℱ|.",
+      "slides": [
+       4
+      ],
+      "requires": []
+     },
+     {
+      "name": "Hypergeometrische Verteilung",
+      "definition": "Beschreibt die Wahrscheinlichkeit, bei n Ziehungen ohne Zurücklegen aus einer Urne mit N Kugeln (Nᵢ Kugeln der Farbe i) genau kᵢ Kugeln der Farbe i zu ziehen. Formel: P(|Farbe i| = kᵢ) = (∏ Nᵢ choose kᵢ) / (N choose n).",
+      "slides": [
+       11
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Multinomialverteilung",
+      "definition": "Beschreibt die Wahrscheinlichkeit, bei n Ziehungen mit Zurücklegen aus einer Urne mit N Kugeln (Nᵢ Kugeln der Farbe i, pᵢ = Nᵢ/N) genau kᵢ Kugeln der Farbe i zu ziehen. Formel: P(|Farbe i| = kᵢ) = (n! / ∏ kᵢ!) × ∏ pᵢ^kᵢ.",
+      "slides": [
+       16
+      ],
+      "requires": [
+       "Laplace-Experiment"
+      ]
+     },
+     {
+      "name": "Binomialverteilung",
+      "definition": "Spezialfall der Multinomialverteilung mit L=2 Farben. Bei n unabhängigen Versuchen mit Erfolgswahrscheinlichkeit p ist die Wahrscheinlichkeit für genau k Erfolge: P(|Farbe 1| = k) = (n choose k) × pᵏ × (1-p)ⁿ⁻ᵏ.",
+      "slides": [
+       17
+      ],
+      "requires": [
+       "Multinomialverteilung"
+      ]
+     },
+     {
+      "name": "Konvergenz Hypergeometrisch zu Binomial",
+      "definition": "Wenn die Anzahl der Kugeln N gegen unendlich geht (N → ∞) bei festem n und festem Verhältnis p = N₁/N, konvergieren die Wahrscheinlichkeiten der hypergeometrischen Verteilung gegen die der Binomialverteilung.",
+      "slides": [
+       21
+      ],
+      "requires": [
+       "Hypergeometrische Verteilung",
+       "Binomialverteilung"
+      ]
+     },
+     {
+      "name": "Diskreter Wahrscheinlichkeitsraum (Endlich)",
+      "definition": "Ein Wahrscheinlichkeitsraum mit endlichem Ergebnisraum ℱ. Die Wahrscheinlichkeit eines Ereignisses A ist definiert als Summe der Wahrscheinlichkeiten pₖ der enthaltenen Elementarereignisse ωₖ. Die Folge (pₖ) heißt Wahrscheinlichkeitsfunktion (PMF).",
+      "slides": [
+       22
+      ],
+      "requires": []
+     },
+     {
+      "name": "Diskreter Wahrscheinlichkeitsraum (Abzählbar)",
+      "definition": "Ein Wahrscheinlichkeitsraum mit abzählbar unendlichem Ergebnisraum ℱ = {ω₁, ω₂, ...}. Die Wahrscheinlichkeit eines Ereignisses A ist definiert als Summe der Wahrscheinlichkeiten pₖ der enthaltenen Elementarereignisse ωₖ, wobei Σ pₖ = 1.",
+      "slides": [
+       25
+      ],
+      "requires": []
+     }
+    ]
+   },
+   "err": null
+  }
+ ]
+}
