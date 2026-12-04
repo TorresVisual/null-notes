@@ -319,8 +319,8 @@ export const api = {
       invoke<number | null>('find_pdf_page', { notePath, term }),
     hasTextLayer: (pdfPath: string) =>
       invoke<boolean>('pdf_has_text_layer', { pdfPath }),
-    importMarkdown: (pdfPath: string) =>
-      invoke<PdfMarkdownImport>('import_pdf_markdown', { pdfPath }),
+    importMarkdown: (pdfPath: string, slideAnchors = false) =>
+      invoke<PdfMarkdownImport>('import_pdf_markdown', { pdfPath, slideAnchors }),
     storeSource: (workspace: string, notePath: string, pdfPath: string) =>
       invoke<string>('store_source_pdf', { workspace, notePath, pdfPath }),
   },

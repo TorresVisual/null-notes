@@ -196,6 +196,17 @@ describe('highlightHeading', () => {
     highlightHeading(editor as Editor, 'PROOFS')
     await waitFor(() => expect(target()).toBe('Proofs'))
   })
+
+  it('jumps to a slide anchor and keeps it through the markdown round trip', async () => {
+    const { container } = mount('<!--s1-->\n\nfirst slide\n\n<!--s2-->\n\nsecond slide')
+    await waitFor(() => expect(editor).not.toBeNull())
+    expect(markdownOf()).toMatch(/<!--s1-->[\s\S]*<!--s2-->/)
+
+    highlightHeading(editor as Editor, 's2')
+    await waitFor(() =>
+      expect(container.querySelector('.search-jump-target')?.textContent).toBe('second slide'),
+    )
+  })
 })
 
 function markdownOf(): string | undefined {

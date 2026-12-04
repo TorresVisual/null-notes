@@ -71,11 +71,23 @@ impl ExtractedPage {
 /// order, to Markdown, one document. Images are referenced by placeholder
 /// — see `pdf::models::PendingImage`.
 pub fn pages_to_markdown(pages: &[ExtractedPage]) -> models::PdfMarkdownImport {
+    pages_to_markdown_with(pages, false)
+}
+
+/// With `slide_anchors`, every page — blank ones too, so numbers match the
+/// PDF's — opens with a `<!--sN-->` comment that `[[Lecture#sN]]` jumps to.
+pub fn pages_to_markdown_with(
+    pages: &[ExtractedPage],
+    slide_anchors: bool,
+) -> models::PdfMarkdownImport {
     let mut chunks: Vec<String> = Vec::new();
     let mut pending: Vec<models::PendingImage> = Vec::new();
     let mut next_placeholder = 0usize;
 
-    for page in pages {
+    for (page_number, page) in (1..).zip(pages) {
+        if slide_anchors {
+            chunks.push(format!("<!--s{page_number}-->"));
+        }
         let regions = columns::segment_regions(&page.chars);
 
         if regions.is_empty() {
@@ -709,6 +721,36 @@ mod tests {
 
         assert_eq!(result.images.len(), 1);
         assert!(result.markdown.contains("![]("), "got: {}", result.markdown);
+    }
+
+    #[test]
+    fn slide_anchors_mark_every_page_once_including_blank_ones() {
+        let blank = ExtractedPage {
+            index: 1,
+            chars: vec![],
+            images: Vec::new(),
+            rules: Vec::new(),
+        };
+        let pages = [
+            page_of("first slide text"),
+            blank,
+            page_of("third slide text"),
+        ];
+
+        let anchored = pages_to_markdown_with(&pages, true).markdown;
+
+        let anchors: Vec<&str> = anchored
+            .lines()
+            .filter(|l| l.starts_with("<!--s"))
+            .collect();
+        assert_eq!(anchors, ["<!--s1-->", "<!--s2-->", "<!--s3-->"]);
+        assert_eq!(
+            anchored
+                .replace("<!--s1-->\n\n", "")
+                .replace("<!--s2-->\n\n", "")
+                .replace("<!--s3-->\n\n", ""),
+            pages_to_markdown(&pages).markdown
+        );
     }
 
     #[test]

@@ -40,6 +40,7 @@ describe('useImportLecture', () => {
     expect(api.notes.save).toHaveBeenCalledWith(
       '/ws', '/ws/C/Slides 3.md', '---\nlecture: 3\n---\n# Slides 3\n\nBody\n',
     )
+    expect(api.pdf.importMarkdown).toHaveBeenCalledWith('/tmp/Slides 3.pdf', true)
     expect(api.pdf.storeSource).toHaveBeenCalledWith('/ws', '/ws/C/Slides 3.md', '/tmp/Slides 3.pdf')
   })
 

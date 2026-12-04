@@ -21,7 +21,7 @@ export function useImportLecture() {
     showToast(`Importing "${picked.title}"…`)
     try {
       const convertible = await api.pdf.hasTextLayer(picked.path)
-      const converted = convertible ? await api.pdf.importMarkdown(picked.path) : null
+      const converted = convertible ? await api.pdf.importMarkdown(picked.path, true) : null
       const note = await api.course.createLecture(workspace, course, picked.title)
       const head = await api.notes.open(workspace, note.path)
       const body = converted

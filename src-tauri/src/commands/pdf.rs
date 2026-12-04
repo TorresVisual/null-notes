@@ -127,6 +127,7 @@ pub async fn pdf_has_text_layer(pdf_path: String) -> Result<bool, String> {
 #[tauri::command]
 pub async fn import_pdf_markdown(
     pdf_path: String,
+    slide_anchors: Option<bool>,
 ) -> Result<crate::pdf::models::PdfMarkdownImport, String> {
     // pdfium is synchronous and a long sheet is real work, so it must not run
     // on the async executor.
@@ -141,7 +142,10 @@ pub async fn import_pdf_markdown(
             );
         }
 
-        Ok(crate::pdf::extract::pages_to_markdown(&pages))
+        Ok(crate::pdf::extract::pages_to_markdown_with(
+            &pages,
+            slide_anchors.unwrap_or(false),
+        ))
     })
     .await
     .map_err(|e| e.to_string())?

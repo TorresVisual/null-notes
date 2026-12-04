@@ -2,7 +2,7 @@
 
 ## Summary
 
-A course is a folder holding a `.course.json` marker. Lectures are ordinary notes directly in that folder whose frontmatter has `lecture: <n>`. The app lists courses in the workspace tree (a mark on the folder, the lecture number on each lecture row) and in the Courses overview dialog, opened from the rail. A course can be created and lectures added from the `nullnotes` CLI, and a new lecture from the course folder's New lecture menu item. Import lecture PDF on the same menu runs the PDF import into a new lecture and keeps the slides as `<Lecture>.pdf/source.pdf` ([useImportLecture.ts](../../../src/hooks/useImportLecture.ts), `store_source_pdf`); progress and failure show as toasts.
+A course is a folder holding a `.course.json` marker. Lectures are ordinary notes directly in that folder whose frontmatter has `lecture: <n>`. The app lists courses in the workspace tree (a mark on the folder, the lecture number on each lecture row) and in the Courses overview dialog, opened from the rail. A course can be created and lectures added from the `nullnotes` CLI, and a new lecture from the course folder's New lecture menu item. Import lecture PDF on the same menu runs the PDF import into a new lecture and keeps the slides as `<Lecture>.pdf/source.pdf` ([useImportLecture.ts](../../../src/hooks/useImportLecture.ts), `store_source_pdf`); progress and failure show as toasts. The import asks for slide anchors: each slide (PDF page, blank ones included) opens with a `<!--sN-->` comment, kept by `HtmlComment`, and `[[Lecture 03#s12]]` jumps to the block after it (`highlightHeading` falls back to anchors).
 
 ## Where
 

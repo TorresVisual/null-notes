@@ -72,8 +72,17 @@ export function highlightSearchMatch(editor: Editor, text: string): void {
 export function highlightHeading(editor: Editor, heading: string): void {
   const wanted = heading.toLowerCase()
   const found: { from: number; to: number; heading: number }[] = []
+  let anchored = false
   editor.state.doc.descendants((node, pos) => {
     if (found.length) return false
+    if (anchored && node.isTextblock) {
+      found.push({ from: pos + 1, to: pos + node.nodeSize - 1, heading: pos })
+      return false
+    }
+    if (node.type.name === 'htmlComment') {
+      anchored = (node.attrs.text as string).trim().toLowerCase() === wanted
+      return false
+    }
     if (node.type.name !== 'heading') return true
     if (node.textContent.trim().toLowerCase() === wanted) {
       found.push({ from: pos + 1, to: pos + node.nodeSize - 1, heading: pos })
