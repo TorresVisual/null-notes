@@ -31,7 +31,7 @@ nullnotes note append Idea.md --content "- follow up"
 | Notes | `note list · read · create · write · append · rename · move · duplicate · delete` |
 | Search and links | `search · tags list/notes/rename · backlinks · backlinks-code · mentions · graph links/tags` |
 | Tasks and cards | `tasks list/toggle · cards due/list/grade/suspend` |
-| Structure | `folder create/rename/delete · template list/read/create · trash list/restore · bookmarks read/write · bases rows · property set` |
+| Structure | `folder create/rename/delete · course create · lecture create · template list/read/create · trash list/restore · bookmarks read/write · bases rows · property set` |
 | Git | `git repo · history · commit` |
 
 Forms worth knowing: `note create --folder <DIR> --title <T> [--content <TEXT|->]`, `note write <PATH> --content <TEXT|->`, `note append <PATH> --content <TEXT|->`, `note move <PATH> --folder <DIR>`, `property set <PATH> <KEY> [--value <JSON>] [--expected <JSON>]`.

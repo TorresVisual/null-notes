@@ -46,6 +46,14 @@ pub const COMMAND_TABLE: &[(&str, &str)] = &[
         "cards suspend <PATH> <POSITION> [--resume]",
     ),
     ("folder.create", "folder create <PARENT> <NAME>"),
+    (
+        "course.create",
+        "course create <PARENT> <NAME> [--language <CODE>]",
+    ),
+    (
+        "lecture.create",
+        "lecture create <COURSE> <TITLE> [--number <N>]",
+    ),
     ("folder.rename", "folder rename <OLD> <NEW>"),
     (
         "folder.delete",
@@ -130,6 +138,10 @@ pub enum Command {
     Cards(CardsCmd),
     #[command(subcommand)]
     Folder(FolderCmd),
+    #[command(subcommand)]
+    Course(CourseCmd),
+    #[command(subcommand)]
+    Lecture(LectureCmd),
     #[command(subcommand)]
     Template(TemplateCmd),
     #[command(subcommand)]
@@ -248,6 +260,26 @@ pub enum FolderCmd {
     Create { parent: String, name: String },
     Rename { old: String, new: String },
     Delete { path: String },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum CourseCmd {
+    Create {
+        parent: String,
+        name: String,
+        #[arg(long, default_value = "en")]
+        language: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum LectureCmd {
+    Create {
+        course: String,
+        title: String,
+        #[arg(long)]
+        number: Option<i64>,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -443,6 +475,22 @@ pub fn build_request(cli: &Cli, stdin: &mut impl Read) -> Result<(String, Value)
             FolderCmd::Rename { old, new } => ("folder.rename", json!({ "old": old, "new": new })),
             FolderCmd::Delete { path } => ("folder.delete", json!({ "path": path })),
         },
+        Command::Course(CourseCmd::Create {
+            parent,
+            name,
+            language,
+        }) => (
+            "course.create",
+            json!({ "parent": parent, "name": name, "language": language }),
+        ),
+        Command::Lecture(LectureCmd::Create {
+            course,
+            title,
+            number,
+        }) => (
+            "lecture.create",
+            json!({ "course": course, "title": title, "number": number }),
+        ),
         Command::Template(cmd) => match cmd {
             TemplateCmd::List => ("template.list", Value::Null),
             TemplateCmd::Read { path } => ("template.read", json!({ "path": path })),

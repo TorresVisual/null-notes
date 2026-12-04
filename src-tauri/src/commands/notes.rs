@@ -2922,7 +2922,7 @@ pub async fn generate_solutions_sheet(
         .map_err(|e| e.to_string())
 }
 
-async fn create_folder_at(parent: &str, name: &str) -> anyhow::Result<String> {
+pub(super) async fn create_folder_at(parent: &str, name: &str) -> anyhow::Result<String> {
     use std::path::Component;
     let mut components = std::path::Path::new(name).components();
     if !matches!(

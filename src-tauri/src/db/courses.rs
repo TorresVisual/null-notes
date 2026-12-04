@@ -13,6 +13,32 @@ async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<Stri
     Ok(rows.into_iter().map(|r| r.0).collect())
 }
 
+pub async fn upsert_course(pool: &SqlitePool, workspace: &str, course: &Course) -> Result<()> {
+    sqlx::query(
+        "INSERT INTO courses (path, workspace, name, language, ai) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(path) DO UPDATE
+         SET workspace = excluded.workspace, name = excluded.name,
+             language = excluded.language, ai = excluded.ai",
+    )
+    .bind(&course.path)
+    .bind(workspace)
+    .bind(&course.name)
+    .bind(&course.language)
+    .bind(course.ai)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn next_lecture_number(pool: &SqlitePool, course_path: &str) -> Result<i64> {
+    let (max,): (Option<i64>,) =
+        sqlx::query_as("SELECT MAX(number) FROM lectures WHERE course_path = ?")
+            .bind(course_path)
+            .fetch_one(pool)
+            .await?;
+    Ok(max.unwrap_or(0) + 1)
+}
+
 pub async fn set_lecture(
     pool: &SqlitePool,
     workspace: &str,

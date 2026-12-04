@@ -37,6 +37,12 @@ export const api = {
       properties: Record<string, unknown>,
     ) => invoke<NoteMetadata>('create_note_with_properties', { workspace, folder, title, properties }),
   },
+  course: {
+    create: (workspace: string, parent: string, name: string, language: string) =>
+      invoke<string>('create_course', { workspace, parent, name, language }),
+    createLecture: (workspace: string, course: string, title: string, number?: number) =>
+      invoke<NoteMetadata>('create_lecture', { workspace, course, title, number: number ?? null }),
+  },
   canvas: {
     create: (workspace: string, folder: string, name: string) =>
       invoke<string>('create_canvas', { workspace, folder, name }),

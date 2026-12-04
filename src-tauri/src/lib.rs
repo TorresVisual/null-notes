@@ -274,6 +274,8 @@ pub fn run() {
             commands::scheduler::get_scheduler,
             commands::scheduler::set_scheduler,
             commands::notes::create_note,
+            commands::course::create_course,
+            commands::course::create_lecture,
             commands::notes::create_canvas,
             commands::notes::rename_canvas,
             commands::bases::create_base,

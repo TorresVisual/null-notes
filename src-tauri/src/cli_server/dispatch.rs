@@ -2,7 +2,7 @@ use super::paths::{relativize_paths, to_absolute, to_relative};
 use super::protocol::{ErrorCode, Request, Response, PROTOCOL_VERSION};
 use super::state::CliState;
 use crate::commands::workspace::InitialWorkspace;
-use crate::commands::{bases, bookmarks, git, notes, trash};
+use crate::commands::{bases, bookmarks, course, git, notes, trash};
 use crate::db::DbPool;
 use crate::sm2::Grade;
 use serde::de::DeserializeOwned;
@@ -84,6 +84,20 @@ struct RenameArgs {
 struct MoveArgs {
     path: String,
     folder: String,
+}
+
+#[derive(Deserialize)]
+struct CourseCreateArgs {
+    parent: String,
+    name: String,
+    language: String,
+}
+
+#[derive(Deserialize)]
+struct LectureCreateArgs {
+    course: String,
+    title: String,
+    number: Option<i64>,
 }
 
 #[derive(Deserialize)]
@@ -389,6 +403,20 @@ impl<R: Runtime> Ctx<'_, R> {
                 let ws = self.ws().await?;
                 let created = notes::create_folder(self.abs(&a.parent).await?, a.name).await?;
                 json(to_relative(&ws, &created))
+            }
+            "course.create" => {
+                let a: CourseCreateArgs = self.args()?;
+                let ws = self.ws().await?;
+                let parent = self.abs(&a.parent).await?;
+                let created =
+                    course::create_course_at(&ws, &parent, &a.name, &a.language, &db()).await?;
+                json(to_relative(&ws, &created))
+            }
+            "lecture.create" => {
+                let a: LectureCreateArgs = self.args()?;
+                let ws = self.ws().await?;
+                let folder = self.abs(&a.course).await?;
+                json(course::create_lecture_at(&ws, &folder, &a.title, a.number, &db()).await?)
             }
             "folder.rename" => {
                 let a: FromToArgs = self.args()?;
