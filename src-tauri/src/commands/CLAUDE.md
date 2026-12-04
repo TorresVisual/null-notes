@@ -18,6 +18,15 @@ A run that dies on `ModuleNotFoundError` offers "Install X and re-run": `install
 
 `code_format.rs` runs `clang-format` (C/C++/Java) or `black` (Python) on a block's text. The program is a fixed table keyed by language — never a frontend or note-supplied string — and the note's text goes in on **stdin only**, never argv. A new language is a new row in `format_argv`, not a configurable command. JSON is formatted in the frontend (`src/lib/codeFormat.ts`). See `docs/wiki/editor/code-blocks.md`.
 
+## Running the Claude CLI
+
+The AI provider spawns `claude -p` with lecture content, which a hand-edited note or slide may try to steer. Structural rules (ADR 0003, `docs/adr/0003-ai-provider-opt-in.md`):
+
+- **Refuse unless the course has `ai: true`** in `.course.json`; the check is in Rust, not the UI.
+- **No shell, fixed argv.** Model alias, `--tools ""`, `--setting-sources project` and the schema are ours; note content goes in on **stdin only**, never argv.
+- **Empty scratch cwd** and `--no-session-persistence`. The program is `claude` on `PATH` or a user-configured path, never a note value.
+- **Success needs a valid `structured_output`**; exit 0 alone is not success. AI commands are not on the CLI pipe allowlist.
+
 ## The CLI pipe
 
 `cli_server/` serves the `nullnotes` CLI over a per-user named pipe (`\\.\pipe\nullnotes-cli-<USERNAME>`, remote clients rejected). Every request carries a per-launch token from `cli-token` in the app-data dir, which is machine-local state like `index.db` and `settings.json`; it is written only after the pipe has bound, so a second instance that loses the bind cannot invalidate the first one's token.

@@ -40,8 +40,9 @@ Markdown editors.
 - **Desktop-primary, Tauri + Windows.** Ships as a real desktop app, not a
   wrapped website — no responsive breakpoints, no touch/mobile target, a
   single fixed-window-class usage pattern.
-- **Local-first and offline.** No accounts, no backend, no network
-  dependency for core use.
+- **Local-first and offline.** No accounts, no backend. Core use needs no
+  network. AI features are opt-in per course and send that course's lecture
+  content to Anthropic (`docs/adr/0003-ai-provider-opt-in.md`).
 - **Storage boundary is deliberate** (`CLAUDE.md`): inside the workspace
   folder (`.md` files, ink/PDF/asset sidecars, `.workspace.json`) travels
   with the notes and syncs via Git/Syncthing/etc.; the OS app-data dir
