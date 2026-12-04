@@ -10,6 +10,7 @@ import { refreshTree } from '../hooks/useWorkspace'
 import { useCreateBase } from '../hooks/useCreateBase'
 import { useCreateCanvas } from '../hooks/useCreateCanvas'
 import { useCreateLecture } from '../hooks/useCreateLecture'
+import { useImportLecture } from '../hooks/useImportLecture'
 import { folderName, isUnderPath } from '../lib/pathPrefix'
 import type { TreeEntry } from '../lib/folderTree'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
@@ -74,6 +75,7 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
   const createCanvas = useCreateCanvas()
   const createBase = useCreateBase()
   const createLecture = useCreateLecture()
+  const importLecture = useImportLecture()
   const courses = useNotesStore((s) => s.courses)
   const isCourse = entry.type === 'folder' && courses.some((c) => c.path === entry.path)
   const lectureNumber =
@@ -254,9 +256,14 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
         <ContextMenuContent className="context-menu">
           <BookmarkMenuItem bookmark={{ kind: 'folder', path: entry.path }} />
           {isCourse && (
+            <>
             <ContextMenuItem onSelect={() => void createLecture(entry.path)}>
               <Plus size={14} /> New lecture
             </ContextMenuItem>
+            <ContextMenuItem onSelect={() => void importLecture(entry.path)}>
+              <Plus size={14} /> Import lecture PDF
+            </ContextMenuItem>
+            </>
           )}
           <ContextMenuItem onSelect={() => void createCanvas(entry.path)}>
             <Plus size={14} /> New canvas

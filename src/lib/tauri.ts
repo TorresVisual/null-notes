@@ -321,6 +321,8 @@ export const api = {
       invoke<boolean>('pdf_has_text_layer', { pdfPath }),
     importMarkdown: (pdfPath: string) =>
       invoke<PdfMarkdownImport>('import_pdf_markdown', { pdfPath }),
+    storeSource: (workspace: string, notePath: string, pdfPath: string) =>
+      invoke<string>('store_source_pdf', { workspace, notePath, pdfPath }),
   },
   terminal: {
     open: (workspace: string, notePath: string | null) =>

@@ -29,6 +29,29 @@ pub async fn ensure_pdf_dir(note_path: String) -> Result<String, String> {
     Ok(dir)
 }
 
+/// Name the source PDF keeps in a lecture's `.pdf/` sidecar.
+pub const SOURCE_PDF_FILE: &str = "source.pdf";
+
+/// Keeps the slides a lecture was imported from beside it, so they travel
+/// with the note ([storage boundary](docs/wiki/storage)).
+#[tauri::command]
+pub async fn store_source_pdf(
+    workspace: String,
+    note_path: String,
+    pdf_path: String,
+) -> Result<String, String> {
+    super::notes::require_within_workspace(&workspace, &note_path)?;
+    let dir = pdf_dir_for(&note_path);
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let target = Path::new(&dir).join(SOURCE_PDF_FILE);
+    tokio::fs::copy(&pdf_path, &target)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(target.to_string_lossy().into_owned())
+}
+
 #[tauri::command]
 pub async fn import_pdf_pages(
     pdf_path: String,
@@ -153,6 +176,36 @@ pub async fn find_pdf_page(note_path: String, term: String) -> Option<usize> {
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[tokio::test]
+    async fn source_pdf_lands_in_the_lecture_sidecar() {
+        let dir = tempdir().unwrap();
+        let ws = dir.path().to_string_lossy().into_owned();
+        let note = dir
+            .path()
+            .join("01 Intro.md")
+            .to_string_lossy()
+            .into_owned();
+        let pdf = dir.path().join("slides.pdf");
+        std::fs::write(&pdf, b"%PDF-1.4").unwrap();
+
+        let stored = store_source_pdf(ws.clone(), note, pdf.to_string_lossy().into_owned())
+            .await
+            .unwrap();
+
+        assert!(stored.ends_with("source.pdf"));
+        assert_eq!(
+            std::fs::read(dir.path().join("01 Intro.pdf").join("source.pdf")).unwrap(),
+            b"%PDF-1.4"
+        );
+        let outside = tempdir().unwrap();
+        let escaped = outside.path().join("X.md").to_string_lossy().into_owned();
+        assert!(
+            store_source_pdf(ws, escaped, pdf.to_string_lossy().into_owned())
+                .await
+                .is_err()
+        );
+    }
 
     #[test]
     fn test_find_page_returns_the_first_matching_page_case_insensitively() {
