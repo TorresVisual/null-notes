@@ -77,6 +77,16 @@ pub async fn create_lecture(
     create_lecture_at(&workspace, &course, &title, number, &db).await
 }
 
+#[tauri::command]
+pub async fn list_courses(
+    workspace: String,
+    db: State<'_, DbPool>,
+) -> Result<Vec<db::courses::CourseOverview>, String> {
+    db::courses::overview(&db, &workspace)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

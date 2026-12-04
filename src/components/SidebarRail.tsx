@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Files,
   GraduationCap,
   Home,
@@ -29,6 +30,7 @@ interface SidebarRailProps {
   onSearchOpen: () => void
   onSettingsOpen: () => void
   onGraphOpen: () => void
+  onCourseOpen: () => void
   onTaskOpen: () => void
   onReviewOpen: () => void
   onFormulaSheetOpen: () => void
@@ -62,6 +64,7 @@ export function SidebarRail({
   onSearchOpen,
   onSettingsOpen,
   onGraphOpen,
+  onCourseOpen,
   onTaskOpen,
   onReviewOpen,
   onFormulaSheetOpen,
@@ -92,6 +95,7 @@ export function SidebarRail({
   const features: RailItem[] = [
     { label: 'Tasks', icon: ListChecks, shortcut: 'Ctrl Shift K', onClick: onTaskOpen, disabled: noWorkspace },
     { label: 'Graph view', icon: Network, shortcut: 'Ctrl G', onClick: onGraphOpen, disabled: noWorkspace },
+    { label: 'Courses', icon: BookOpen, onClick: onCourseOpen, disabled: noWorkspace },
     { label: 'Review', icon: GraduationCap, shortcut: 'Ctrl Shift R', onClick: onReviewOpen, disabled: noWorkspace },
     { label: 'Generate formula sheet', icon: SquareFunction, onClick: onFormulaSheetOpen, disabled: noWorkspace },
   ]

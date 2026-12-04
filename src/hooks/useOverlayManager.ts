@@ -19,6 +19,7 @@ export type OverlayKind =
   | 'diagramPicker'
   | 'deck'
   | 'trash'
+  | 'course'
 
 /**
  * One overlay open at a time, by construction: opening a new one always

@@ -152,6 +152,13 @@ export interface NoteHistoryEntry {
   path: string
 }
 
+export interface CourseOverview {
+  path: string
+  name: string
+  language: string
+  lectures: { path: string; title: string; number: number }[]
+}
+
 export interface TrashEntry {
   id: string
   workspace: string

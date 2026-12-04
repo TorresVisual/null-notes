@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { api } from '../lib/tauri'
+import { failure } from '../lib/failure'
+import { useWorkspaceStore } from '../store/workspace'
+import type { CourseOverview as CourseSummary } from '../types'
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+
+interface CourseOverviewProps {
+  onClose: () => void
+}
+
+export function CourseOverview({ onClose }: CourseOverviewProps) {
+  const workspace = useWorkspaceStore((s) => s.path)
+  const openTab = useWorkspaceStore((s) => s.openTab)
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!workspace) return
+    api.course.list(workspace).then(setCourses, (err) => setError(failure('load the courses', err)))
+  }, [workspace])
+
+  function openLecture(path: string) {
+    openTab(path)
+    onClose()
+  }
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="settings-panel course-overview" showCloseButton={false}>
+        <div className="settings-panel-header">
+          <DialogTitle asChild>
+            <h2>Courses</h2>
+          </DialogTitle>
+          <button
+            className="settings-panel-close"
+            onClick={onClose}
+            aria-label="Close courses"
+            title="Close courses"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="settings-panel-body course-list">
+          {error && <p className="template-empty-hint" role="alert">{error}</p>}
+          {courses?.length === 0 && (
+            <p className="template-empty-hint">
+              No courses yet. A folder with a .course.json file is a course.
+            </p>
+          )}
+          {courses?.map((course) => (
+            <section key={course.path} className="course-section">
+              <h3 className="course-name">{course.name}</h3>
+              <div className="course-counts">
+                <span>Pending drafts: 0</span>
+                <span>Outdated: 0</span>
+              </div>
+              {course.lectures.map((lecture) => (
+                <button
+                  key={lecture.path}
+                  className="course-lecture"
+                  onClick={() => openLecture(lecture.path)}
+                >
+                  {lecture.number} · {lecture.title}
+                </button>
+              ))}
+            </section>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

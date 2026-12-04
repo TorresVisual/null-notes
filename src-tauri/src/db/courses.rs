@@ -5,6 +5,56 @@ use sqlx::SqlitePool;
 use std::collections::HashSet;
 use std::path::Path;
 
+#[derive(Debug, serde::Serialize)]
+pub struct LectureEntry {
+    pub path: String,
+    pub title: String,
+    pub number: i64,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct CourseOverview {
+    pub path: String,
+    pub name: String,
+    pub language: String,
+    pub lectures: Vec<LectureEntry>,
+}
+
+pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOverview>> {
+    let courses: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT path, name, language FROM courses WHERE workspace = ? ORDER BY name, path",
+    )
+    .bind(workspace)
+    .fetch_all(pool)
+    .await?;
+    let lectures: Vec<(String, String, String, i64)> = sqlx::query_as(
+        "SELECT l.course_path, n.path, n.title, l.number
+         FROM lectures l JOIN notes n ON n.path = l.note_path
+         WHERE n.workspace = ?
+         ORDER BY l.number, n.path",
+    )
+    .bind(workspace)
+    .fetch_all(pool)
+    .await?;
+    Ok(courses
+        .into_iter()
+        .map(|(path, name, language)| CourseOverview {
+            lectures: lectures
+                .iter()
+                .filter(|l| l.0 == path)
+                .map(|l| LectureEntry {
+                    path: l.1.clone(),
+                    title: l.2.clone(),
+                    number: l.3,
+                })
+                .collect(),
+            path,
+            name,
+            language,
+        })
+        .collect())
+}
+
 async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<String>> {
     let rows: Vec<(String,)> = sqlx::query_as("SELECT path FROM courses WHERE workspace = ?")
         .bind(workspace)
@@ -206,6 +256,27 @@ mod tests {
             vec![(course_path.clone(), "Logic".into(), "de".into(), true)]
         );
         assert_eq!(lectures, vec![(lecture, course_path, 3)]);
+    }
+
+    #[tokio::test]
+    async fn the_overview_lists_each_course_with_its_lectures_in_number_order() {
+        let (dir, ws, [lecture, intro, loose]) = workspace().await;
+        let pool = make_pool().await;
+        let second = lecture.replace("03 Equivalence Checking", "01 Basics");
+        add_note(&pool, &ws, &lecture, json!({"lecture": 3})).await;
+        add_note(&pool, &ws, &second, json!({"lecture": 1})).await;
+        add_note(&pool, &ws, &intro, json!({})).await;
+        add_note(&pool, &ws, &loose, json!({})).await;
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+
+        let overview = overview(&pool, &ws).await.unwrap();
+
+        assert_eq!(overview.len(), 1);
+        assert_eq!(overview[0].name, "Logic");
+        let numbers: Vec<_> = overview[0].lectures.iter().map(|l| l.number).collect();
+        assert_eq!(numbers, vec![1, 3]);
+        assert_eq!(overview[0].lectures[1].path, lecture);
+        assert_eq!(overview[0].lectures[1].title, lecture);
     }
 
     #[tokio::test]

@@ -276,6 +276,7 @@ pub fn run() {
             commands::notes::create_note,
             commands::course::create_course,
             commands::course::create_lecture,
+            commands::course::list_courses,
             commands::notes::create_canvas,
             commands::notes::rename_canvas,
             commands::bases::create_base,

@@ -232,7 +232,7 @@ button, [role="button"], .tree-row, .tab, .search-result, .slash-menu-item,
 
 .context-menu, .slash-menu, .math-editor, .math-snippet-menu, .block-handle-menu,
 .search-modal, .settings-panel, .import-mode-dialog, .graph-view, .task-view,
-.review-session, .formula-sheet-prompt, .toast, .error-log-dialog, .update-dialog, .trash-dialog, .image-lightbox {
+.review-session, .formula-sheet-prompt, .toast, .error-log-dialog, .update-dialog, .trash-dialog, .course-overview, .image-lightbox {
   animation: surface-in var(--duration-base) var(--ease-out);
 }
 
@@ -6593,6 +6593,46 @@ input[type='checkbox']:focus-visible {
 
 .trash-action:hover { color: var(--accent); border-color: var(--accent); }
 .trash-action.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+/* Course overview — reuses .settings-panel for chrome and
+   .template-empty-hint for the empty state; sections and lecture rows below. */
+.course-overview {
+  width: min(560px, calc(100vw - 40px));
+  max-height: min(600px, calc(100vh - 60px));
+}
+
+.course-list { gap: var(--space-md); }
+
+.course-section { display: flex; flex-direction: column; }
+
+.course-name {
+  font-size: 13px;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.course-counts {
+  display: flex;
+  gap: var(--space-md);
+  padding: 2px 0 var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.course-lecture {
+  padding: var(--space-sm) 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.course-lecture:last-child { border-bottom: none; }
+.course-lecture:hover { color: var(--accent); }
 
 .error-log-filter-input {
   width: 100%;

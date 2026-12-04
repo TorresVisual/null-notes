@@ -10,6 +10,7 @@ interface SidebarProps {
   onSettingsOpen: () => void
   onTemplateOpen: () => void
   onGraphOpen: () => void
+  onCourseOpen: () => void
   onTaskOpen: () => void
   onReviewOpen: () => void
   onFormulaSheetOpen: () => void
@@ -21,6 +22,7 @@ export function Sidebar({
   onSettingsOpen,
   onTemplateOpen,
   onGraphOpen,
+  onCourseOpen,
   onTaskOpen,
   onReviewOpen,
   onFormulaSheetOpen,
@@ -32,6 +34,7 @@ export function Sidebar({
     onSearchOpen,
     onSettingsOpen,
     onGraphOpen,
+    onCourseOpen,
     onTaskOpen,
     onReviewOpen,
     onFormulaSheetOpen,

@@ -27,6 +27,7 @@ import { DiagramPickerDialog } from './DiagramPickerDialog'
 import { ToastStack } from './ToastStack'
 import { UpdateDialog } from './UpdateDialog'
 import { TrashDialog } from './TrashDialog'
+import { CourseOverview } from './CourseOverview'
 import { useWorkspaceStore } from '../store/workspace'
 import { useNotesStore } from '../store/notes'
 import { useSettingsStore } from '../store/settings'
@@ -622,6 +623,7 @@ export function Layout() {
         />
       )}
       {activeOverlay === 'settings' && <SettingsPanel onClose={closeOverlay} />}
+      {activeOverlay === 'course' && <CourseOverview onClose={closeOverlay} />}
       {activeOverlay === 'trash' && <TrashDialog onClose={closeOverlay} />}
       {activeOverlay === 'shortcuts' && <ShortcutsOverlay onClose={closeOverlay} />}
       <PromptDialog />
@@ -818,6 +820,7 @@ export function Layout() {
           onSettingsOpen={() => openOverlay('settings')}
           onTemplateOpen={() => openOverlay('template')}
           onGraphOpen={() => openOverlay('graph')}
+          onCourseOpen={() => openOverlay('course')}
           onTaskOpen={() => openOverlay('task')}
           onReviewOpen={() => {
             setPendingCram(null)

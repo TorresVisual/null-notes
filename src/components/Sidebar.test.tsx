@@ -24,6 +24,7 @@ const props = {
   onSettingsOpen: vi.fn(),
   onTemplateOpen: vi.fn(),
   onGraphOpen: vi.fn(),
+  onCourseOpen: vi.fn(),
   onTaskOpen: vi.fn(),
   onReviewOpen: vi.fn(),
   onFormulaSheetOpen: vi.fn(),

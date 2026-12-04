@@ -57,6 +57,7 @@
     is_release_build: () => false,
     detect_repo: () => null,
     list_trash: () => [],
+    list_courses: () => [{ path: '/ws/Logic', name: 'Logic and Computability', language: 'de', lectures: [{ path: '/ws/Logic/Basics.md', title: 'Propositional Logic', number: 1 }, { path: '/ws/Logic/Eq.md', title: 'Equivalence Checking', number: 3 }] }],
     backlinks_for_with_context: () => [],
     code_backlinks_for_with_context: () => [],
     unlinked_mentions_for_with_context: () => [],
