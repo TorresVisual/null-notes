@@ -16,6 +16,12 @@ export async function refreshTree(): Promise<void> {
   useNotesStore.getState().setNotes(tree.notes)
   useNotesStore.getState().setFolders(tree.folders)
   useNotesStore.getState().setCanvases(tree.canvases)
+  // The Null IDE host does not handle list_courses; a tree without course marks beats no tree.
+  try {
+    useNotesStore.getState().setCourses(await api.course.list(path))
+  } catch {
+    useNotesStore.getState().setCourses([])
+  }
 }
 
 export async function refreshTags(): Promise<void> {

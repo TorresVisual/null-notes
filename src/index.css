@@ -4740,6 +4740,7 @@ li .fold-toggle { left: -2.4em; }
 
 .tree-note .tree-label { padding-left: 4px; }
 .tree-folder .tree-label { font-weight: 600; }
+.tree-course > svg { flex-shrink: 0; margin-right: 4px; color: var(--accent); }
 
 /* Note rows reach 32px through their action buttons; folders have none. */
 @media (hover: hover) { .tree-folder { min-height: 32px; } }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { NoteMetadata } from '../types'
+import type { CourseOverview, NoteMetadata } from '../types'
 import { forgetPosition } from '../lib/notePositions'
 import { folderName } from '../lib/pathPrefix'
 
@@ -17,10 +17,12 @@ interface NotesStore {
   notes: NoteMetadata[]
   folders: string[]
   canvases: string[]
+  courses: CourseOverview[]
   tags: string[]
   setNotes: (notes: NoteMetadata[]) => void
   setFolders: (folders: string[]) => void
   setCanvases: (canvases: string[]) => void
+  setCourses: (courses: CourseOverview[]) => void
   setTags: (tags: string[]) => void
   addNote: (note: NoteMetadata) => void
   removeNote: (path: string) => void
@@ -30,10 +32,12 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   notes: [],
   folders: [],
   canvases: [],
+  courses: [],
   tags: [],
   setNotes: (notes) => set({ notes }),
   setFolders: (folders) => set({ folders }),
   setCanvases: (canvases) => set({ canvases }),
+  setCourses: (courses) => set({ courses }),
   setTags: (tags) => set({ tags }),
   addNote: (note) => set({ notes: [note, ...get().notes] }),
   removeNote: (path) => {

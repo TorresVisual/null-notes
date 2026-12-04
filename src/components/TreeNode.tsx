@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Archive, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Archive, ChevronRight, GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useWorkspaceStore } from '../store/workspace'
+import { useNotesStore } from '../store/notes'
 import { api } from '../lib/tauri'
 import { deleteFolder, deleteNote, exportZip, moveNoteInto, moveSelectionInto, renameCanvas, renameFolder, renameNote } from '../lib/noteActions'
 import { setDragChip } from '../lib/dragChip'
@@ -8,6 +9,7 @@ import { rangeSelection,toggleSelection } from '../lib/treeSelection'
 import { refreshTree } from '../hooks/useWorkspace'
 import { useCreateBase } from '../hooks/useCreateBase'
 import { useCreateCanvas } from '../hooks/useCreateCanvas'
+import { useCreateLecture } from '../hooks/useCreateLecture'
 import { folderName, isUnderPath } from '../lib/pathPrefix'
 import type { TreeEntry } from '../lib/folderTree'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
@@ -71,6 +73,14 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
   const openTab = useWorkspaceStore((s) => s.openTab)
   const createCanvas = useCreateCanvas()
   const createBase = useCreateBase()
+  const createLecture = useCreateLecture()
+  const courses = useNotesStore((s) => s.courses)
+  const isCourse = entry.type === 'folder' && courses.some((c) => c.path === entry.path)
+  const lectureNumber =
+    entry.type === 'note'
+      ? courses.flatMap((c) => c.lectures).find((l) => l.path === entry.path)?.number
+      : undefined
+  const noteLabel = lectureNumber === undefined ? entry.name : `${lectureNumber} · ${entry.name}`
 
   if (entry.type === 'canvas') {
     const isActive = activeTab === entry.path
@@ -131,7 +141,7 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
               }}
               onKeyDown={(e) => activateOnKey(e, () => openTab(entry.path))}
             >
-              <span className="tree-label" title={entry.name}>{entry.name}</span>
+              <span className="tree-label" title={entry.name}>{noteLabel}</span>
               <button
                 className="tree-rename"
                 onClick={(e) => {
@@ -215,7 +225,7 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
       <ContextMenu>
         <ContextMenuTrigger asChild>
           <div
-            className={`tree-row tree-folder${isSelected ? ' selected' : ''}${inSelection ? ' multi-selected' : ''}${dragOver ? ' drag-over' : ''}${dragging ? ' dragging' : ''}`}
+            className={`tree-row tree-folder${isCourse ? ' tree-course' : ''}${isSelected ? ' selected' : ''}${inSelection ? ' multi-selected' : ''}${dragOver ? ' drag-over' : ''}${dragging ? ' dragging' : ''}`}
             draggable
             role="button"
             tabIndex={0}
@@ -237,11 +247,17 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
             <span className="tree-toggle">
               <ChevronRight size={12} className={`tree-toggle-icon${isExpanded ? ' open' : ''}`} />
             </span>
+            {isCourse && <GraduationCap size={12} aria-hidden />}
             <span className="tree-label" title={entry.name}>{entry.name}</span>
           </div>
         </ContextMenuTrigger>
         <ContextMenuContent className="context-menu">
           <BookmarkMenuItem bookmark={{ kind: 'folder', path: entry.path }} />
+          {isCourse && (
+            <ContextMenuItem onSelect={() => void createLecture(entry.path)}>
+              <Plus size={14} /> New lecture
+            </ContextMenuItem>
+          )}
           <ContextMenuItem onSelect={() => void createCanvas(entry.path)}>
             <Plus size={14} /> New canvas
           </ContextMenuItem>
