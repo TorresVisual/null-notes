@@ -224,7 +224,7 @@ Commit straight to `main` as `type(area): summary`. Push only when asked.
 
 ### Domain docs
 
-Single-context layout — `CONTEXT.md` and `docs/adr/` at the repo root, created lazily when needed. See `docs/agents/domain.md`.
+Single-context layout — `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily when needed. See `docs/agents/domain.md`.
 
 ## graphify
 
