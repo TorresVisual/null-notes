@@ -5,6 +5,7 @@
 pub mod claude;
 pub mod draft;
 pub mod fidelity;
+pub mod judge;
 pub mod lecture;
 pub mod pack;
 
@@ -34,6 +35,15 @@ pub trait Provider {
         prompt: &str,
         schema: &Value,
     ) -> impl Future<Output = Result<Value, AiError>> + Send;
+    /// Like `generate`, with PNG `images` shown to the model after the prompt.
+    fn generate_with_images(
+        &self,
+        _prompt: &str,
+        _images: &[Vec<u8>],
+        _schema: &Value,
+    ) -> impl Future<Output = Result<Value, AiError>> + Send {
+        async { Err(AiError::Provider("this provider cannot read images".into())) }
+    }
     /// Judge the user's `answer` to a study `item`.
     fn evaluate(
         &self,
@@ -56,6 +66,15 @@ impl<P: Provider> Ai<P> {
 
     pub async fn generate(&self, prompt: &str, schema: &Value) -> Result<Value, AiError> {
         self.0.generate(prompt, schema).await
+    }
+
+    pub async fn generate_with_images(
+        &self,
+        prompt: &str,
+        images: &[Vec<u8>],
+        schema: &Value,
+    ) -> Result<Value, AiError> {
+        self.0.generate_with_images(prompt, images, schema).await
     }
 
     pub async fn evaluate(&self, item: &str, answer: &str) -> Result<Evaluation, AiError> {

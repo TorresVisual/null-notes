@@ -28,7 +28,7 @@ pub struct Finding {
 /// The runs of `note` that open with a slide anchor; stacked anchors share a
 /// run (the same rule as `draftSections.ts`). Each run is its cited anchors
 /// and its text.
-fn sections(note: &str) -> Vec<(Vec<String>, String)> {
+pub(super) fn sections(note: &str) -> Vec<(Vec<String>, String)> {
     let mut out: Vec<(Vec<String>, String)> = Vec::new();
     let mut has_content = false;
     for line in note.lines() {

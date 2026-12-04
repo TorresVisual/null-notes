@@ -37,6 +37,7 @@ impl ClaudeCli {
         kind: &str,
         system: &str,
         prompt: &str,
+        images: &[Vec<u8>],
         schema: &Value,
     ) -> Result<Value, AiError> {
         let _slot = self
@@ -46,8 +47,18 @@ impl ClaudeCli {
             .map_err(|e| AiError::Provider(e.to_string()))?;
         let scratch = tempfile::tempdir().map_err(|e| AiError::Provider(e.to_string()))?;
         let mut cmd = Command::new(&self.program);
-        cmd.args(["-p", "--model", MODEL, "--output-format", "json"])
-            .arg("--json-schema")
+        let streaming = !images.is_empty();
+        cmd.args(["-p", "--model", MODEL]);
+        if streaming {
+            cmd.args(["--input-format", "stream-json"]).args([
+                "--output-format",
+                "stream-json",
+                "--verbose",
+            ]);
+        } else {
+            cmd.args(["--output-format", "json"]);
+        }
+        cmd.arg("--json-schema")
             .arg(schema.to_string())
             .args(["--tools", "", "--disable-slash-commands"])
             .args(["--setting-sources", "project", "--no-session-persistence"])
@@ -65,9 +76,14 @@ impl ClaudeCli {
             .spawn()
             .map_err(|e| AiError::Provider(format!("could not start the Claude CLI: {e}")))?;
         let mut stdin = child.stdin.take();
+        let input = if streaming {
+            stream_message(prompt, images)
+        } else {
+            prompt.to_string()
+        };
         let feed = async {
             if let Some(stdin) = stdin.as_mut() {
-                let _ = stdin.write_all(prompt.as_bytes()).await;
+                let _ = stdin.write_all(input.as_bytes()).await;
             }
             drop(stdin.take());
         };
@@ -79,7 +95,15 @@ impl ClaudeCli {
         .map_err(|_| AiError::Provider("the Claude CLI timed out".into()))?;
         let output = output.map_err(|e| AiError::Provider(e.to_string()))?;
 
-        let envelope: Option<Value> = serde_json::from_slice(&output.stdout).ok();
+        let envelope: Option<Value> = if streaming {
+            output
+                .stdout
+                .split(|b| *b == b'\n')
+                .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
+                .find(|v| v["type"] == "result")
+        } else {
+            serde_json::from_slice(&output.stdout).ok()
+        };
         tracing::info!(
             kind,
             pack = pack::version(),
@@ -129,6 +153,21 @@ impl ClaudeCli {
     }
 }
 
+/// One stream-json user turn: the prompt, then each image.
+fn stream_message(prompt: &str, images: &[Vec<u8>]) -> String {
+    use base64::Engine;
+    let mut content = vec![json!({ "type": "text", "text": prompt })];
+    for png in images {
+        content.push(json!({ "type": "image", "source": {
+            "type": "base64",
+            "media_type": "image/png",
+            "data": base64::engine::general_purpose::STANDARD.encode(png),
+        }}));
+    }
+    let turn = json!({ "type": "user", "message": { "role": "user", "content": content } });
+    format!("{turn}\n")
+}
+
 fn evaluation_schema() -> Value {
     json!({
         "type": "object",
@@ -156,7 +195,17 @@ fn parse_evaluation(v: &Value) -> Result<Evaluation, AiError> {
 
 impl Provider for ClaudeCli {
     async fn generate(&self, prompt: &str, schema: &Value) -> Result<Value, AiError> {
-        self.run("generate", pack::GENERATE, prompt, schema).await
+        self.run("generate", pack::GENERATE, prompt, &[], schema)
+            .await
+    }
+
+    async fn generate_with_images(
+        &self,
+        prompt: &str,
+        images: &[Vec<u8>],
+        schema: &Value,
+    ) -> Result<Value, AiError> {
+        self.run("judge", pack::JUDGE, prompt, images, schema).await
     }
 
     async fn evaluate(&self, item: &str, answer: &str) -> Result<Evaluation, AiError> {
@@ -164,7 +213,13 @@ impl Provider for ClaudeCli {
             "Judge the answer to the study item. Score 0 (wrong) to 1 (fully correct) and give short feedback.\n\nItem:\n{item}\n\nAnswer:\n{answer}"
         );
         let out = self
-            .run("evaluate", pack::EVALUATE, &prompt, &evaluation_schema())
+            .run(
+                "evaluate",
+                pack::EVALUATE,
+                &prompt,
+                &[],
+                &evaluation_schema(),
+            )
             .await?;
         parse_evaluation(&out)
     }
@@ -248,6 +303,29 @@ mod tests {
             !Path::new(&fake.seen("cwd.txt")).exists(),
             "scratch is removed after the call"
         );
+    }
+
+    #[tokio::test]
+    async fn images_go_as_a_stream_json_turn_and_the_result_line_is_read() {
+        let stdout = format!(
+            "{}\n{}\n",
+            json!({ "type": "system" }),
+            json!({ "type": "result", "is_error": false, "structured_output": { "ok": true } })
+        );
+        let fake = Fake::answering(&stdout, 0);
+        let out = fake
+            .cli()
+            .generate_with_images("look", &[vec![1, 2, 3]], &json!({ "type": "object" }))
+            .await
+            .unwrap();
+        assert_eq!(out, json!({ "ok": true }));
+        let turn: Value = serde_json::from_str(fake.seen("stdin.txt").trim()).unwrap();
+        let content = &turn["message"]["content"];
+        assert_eq!(content[0]["text"], "look");
+        assert_eq!(content[1]["source"]["data"], "AQID");
+        let argv = fake.seen("argv.txt");
+        assert!(argv.contains("stream-json"));
+        assert!(!argv.contains("look"));
     }
 
     #[tokio::test]

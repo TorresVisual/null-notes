@@ -4,6 +4,7 @@
 
 pub const VERSION: &str = include_str!("../../prompts/note-pack/version.txt");
 pub const GENERATE: &str = include_str!("../../prompts/note-pack/generate.md");
+pub const JUDGE: &str = include_str!("../../prompts/note-pack/judge.md");
 pub const EVALUATE: &str = include_str!("../../prompts/note-pack/evaluate.md");
 
 pub fn version() -> &'static str {
