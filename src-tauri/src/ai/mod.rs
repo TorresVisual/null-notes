@@ -45,6 +45,10 @@ pub trait Provider {
     ) -> impl Future<Output = Result<Value, AiError>> + Send {
         async { Err(AiError::Provider("this provider cannot read images".into())) }
     }
+    /// What this provider has billed so far, where it reports it.
+    fn cost_usd(&self) -> f64 {
+        0.0
+    }
     /// Judge the user's `answer` to a study `item`.
     fn evaluate(
         &self,
@@ -76,6 +80,10 @@ impl<P: Provider> Ai<P> {
         schema: &Value,
     ) -> Result<Value, AiError> {
         self.0.generate_with_images(prompt, images, schema).await
+    }
+
+    pub fn cost_usd(&self) -> f64 {
+        self.0.cost_usd()
     }
 
     pub async fn evaluate(&self, item: &str, answer: &str) -> Result<Evaluation, AiError> {

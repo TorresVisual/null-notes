@@ -20,6 +20,7 @@ fn main() {
     if let Ok(ms) = std::fs::read_to_string(dir.join("sleep_ms")) {
         std::thread::sleep(std::time::Duration::from_millis(ms.trim().parse().unwrap()));
     }
+    std::fs::write(dir.join("finished.txt"), "").unwrap();
     print!(
         "{}",
         std::fs::read_to_string(dir.join("stdout.txt")).unwrap_or_default()

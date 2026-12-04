@@ -6,7 +6,7 @@ use super::{pack, AiError, Evaluation, Provider};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
@@ -20,6 +20,7 @@ pub struct ClaudeCli {
     program: PathBuf,
     timeout: Duration,
     slots: Arc<Semaphore>,
+    cost_usd: Mutex<f64>,
 }
 
 impl ClaudeCli {
@@ -29,6 +30,7 @@ impl ClaudeCli {
             program: program.unwrap_or_else(|| "claude".into()),
             timeout: TIMEOUT,
             slots: Arc::new(Semaphore::new(CONCURRENCY)),
+            cost_usd: Mutex::new(0.0),
         }
     }
 
@@ -104,16 +106,18 @@ impl ClaudeCli {
         } else {
             serde_json::from_slice(&output.stdout).ok()
         };
+        let cost = envelope
+            .as_ref()
+            .and_then(|v| v["total_cost_usd"].as_f64())
+            .unwrap_or(0.0);
+        *self.cost_usd.lock().unwrap_or_else(|e| e.into_inner()) += cost;
         tracing::info!(
             kind,
             pack = pack::version(),
             bytes_in = prompt.len(),
             bytes_out = output.stdout.len(),
             ms = started.elapsed().as_millis() as u64,
-            cost_usd = envelope
-                .as_ref()
-                .and_then(|v| v["total_cost_usd"].as_f64())
-                .unwrap_or(0.0),
+            cost_usd = cost,
             "claude call"
         );
 
@@ -194,6 +198,10 @@ fn parse_evaluation(v: &Value) -> Result<Evaluation, AiError> {
 }
 
 impl Provider for ClaudeCli {
+    fn cost_usd(&self) -> f64 {
+        *self.cost_usd.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     async fn generate(&self, prompt: &str, schema: &Value) -> Result<Value, AiError> {
         self.run("generate", pack::GENERATE, prompt, &[], schema)
             .await
@@ -306,6 +314,19 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_reported_cost_adds_up_across_calls() {
+        let fake = Fake::answering(&ok(json!({ "a": 1 })), 0);
+        let cli = fake.cli();
+        assert_eq!(cli.cost_usd(), 0.0);
+        for _ in 0..2 {
+            cli.generate("p", &json!({ "type": "object" }))
+                .await
+                .unwrap();
+        }
+        assert!((cli.cost_usd() - 0.002).abs() < 1e-9);
+    }
+
+    #[tokio::test]
     async fn images_go_as_a_stream_json_turn_and_the_result_line_is_read() {
         let stdout = format!(
             "{}\n{}\n",
@@ -382,6 +403,18 @@ mod tests {
         let err = cli.generate("p", &Value::Null).await.unwrap_err();
         assert!(err.to_string().contains("timed out"), "{err}");
         assert!(started.elapsed() < Duration::from_secs(10));
+    }
+
+    #[tokio::test]
+    async fn dropping_the_call_stops_the_process() {
+        let fake = Fake::answering(&ok(json!({})), 0);
+        std::fs::write(fake.dir.path().join("sleep_ms"), "1500").unwrap();
+        let cli = fake.cli();
+        let cancelled =
+            tokio::time::timeout(Duration::from_millis(400), cli.generate("p", &Value::Null)).await;
+        assert!(cancelled.is_err());
+        tokio::time::sleep(Duration::from_millis(2000)).await;
+        assert!(!fake.dir.path().join("finished.txt").exists());
     }
 
     #[tokio::test]

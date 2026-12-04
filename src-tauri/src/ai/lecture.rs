@@ -4,13 +4,26 @@
 use super::{draft, pack, Ai, AiError, Provider};
 use crate::course::Course;
 use serde_json::{json, Value};
+use std::future::Future;
 use std::path::Path;
 
 const SLIDES_PER_SECTION: usize = 3;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Progress {
+    pub done: usize,
+    pub total: usize,
+    pub cost_usd: f64,
+}
+
+#[derive(Debug, PartialEq)]
 pub struct Report {
-    pub outcome: draft::Outcome,
+    /// `None` when cancelled before any section finished: nothing was written.
+    pub outcome: Option<draft::Outcome>,
+    pub cancelled: bool,
+    pub sections: usize,
+    pub sections_done: usize,
+    pub cost_usd: f64,
     /// Slides the import found no usable text on; reported, never filled.
     pub flagged: Vec<String>,
     pub ambiguities: Vec<String>,
@@ -94,7 +107,10 @@ fn strings(v: &Value) -> Vec<String> {
 
 /// Generates the note for `slides` and submits it as a draft to `note`.
 /// `flagged` are the anchors (`s3`) the import found empty; `source` is the
-/// slides note's name, for links back to them.
+/// slides note's name, for links back to them. `on_progress` fires after every
+/// section; when `cancel` completes, the running model call is dropped (which
+/// kills it) and the sections finished so far are kept as a draft.
+#[allow(clippy::too_many_arguments)]
 pub async fn generate<P: Provider>(
     ai: &Ai<P>,
     course: &Course,
@@ -102,6 +118,8 @@ pub async fn generate<P: Provider>(
     flagged: &[String],
     source: &str,
     note: &Path,
+    cancel: impl Future<Output = ()>,
+    on_progress: impl Fn(Progress),
 ) -> anyhow::Result<Report> {
     let slides = split_slides(slides);
     let usable: Vec<&Slide> = slides
@@ -111,14 +129,52 @@ pub async fn generate<P: Provider>(
     let title = note.file_stem().unwrap_or_default().to_string_lossy();
     let mut body = format!("# {title}\n");
     let mut ambiguities = Vec::new();
+    let sections = usable.chunks(SLIDES_PER_SECTION).count();
+    let mut sections_done = 0;
+    let mut cancelled = false;
+    tokio::pin!(cancel);
     for section in usable.chunks(SLIDES_PER_SECTION) {
-        let out = ai.generate(&prompt(course, section), &schema()).await?;
+        let (prompt, schema) = (prompt(course, section), schema());
+        let out = tokio::select! {
+            biased;
+            () = &mut cancel => {
+                cancelled = true;
+                break;
+            }
+            out = ai.generate(&prompt, &schema) => out?,
+        };
         let markdown = out["markdown"]
             .as_str()
             .ok_or_else(|| AiError::Provider("the model returned no markdown".into()))?;
         check_section(markdown, section)?;
         body.push_str(&format!("\n{}\n", markdown.trim()));
         ambiguities.extend(strings(&out["ambiguities"]));
+        sections_done += 1;
+        on_progress(Progress {
+            done: sections_done,
+            total: sections,
+            cost_usd: ai.cost_usd(),
+        });
+    }
+    if cancelled && sections_done == 0 {
+        return Ok(Report {
+            outcome: None,
+            cancelled,
+            sections,
+            sections_done,
+            cost_usd: ai.cost_usd(),
+            flagged: Vec::new(),
+            ambiguities,
+        });
+    }
+    if cancelled {
+        body.push_str(&format!(
+            "
+<!--src:ai-->
+> [!warning] Generation stopped
+> {sections_done} of {sections} sections written.
+"
+        ));
     }
     let flagged: Vec<String> = slides
         .iter()
@@ -150,7 +206,11 @@ pub async fn generate<P: Provider>(
         .map_err(anyhow::Error::msg)?;
     let outcome = draft::submit(note, &body).await?;
     Ok(Report {
-        outcome,
+        outcome: Some(outcome),
+        cancelled,
+        sections,
+        sections_done,
+        cost_usd: ai.cost_usd(),
         flagged,
         ambiguities,
     })
@@ -161,6 +221,7 @@ mod tests {
     use super::*;
     use crate::ai::Evaluation;
     use crate::course::parse_marker;
+    use std::future::pending;
     use std::sync::Mutex;
 
     /// Answers each section by citing the anchors found in its prompt.
@@ -208,9 +269,18 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let note = tmp.path().join("L3 Notes.md");
         let ai = fake(true);
-        let report = generate(&ai, &course(), SLIDES, &["s2".into()], "L3", &note)
-            .await
-            .unwrap();
+        let report = generate(
+            &ai,
+            &course(),
+            SLIDES,
+            &["s2".into()],
+            "L3",
+            &note,
+            pending(),
+            |_| {},
+        )
+        .await
+        .unwrap();
         assert_eq!(report.flagged, ["s2"]);
         assert_eq!(report.ambiguities.len(), 2);
         let text = tokio::fs::read_to_string(&note).await.unwrap();
@@ -229,9 +299,18 @@ mod tests {
     async fn result_lands_as_a_draft_version() {
         let tmp = tempfile::tempdir().unwrap();
         let note = tmp.path().join("L3 Notes.md");
-        generate(&fake(true), &course(), SLIDES, &[], "L3", &note)
-            .await
-            .unwrap();
+        generate(
+            &fake(true),
+            &course(),
+            SLIDES,
+            &[],
+            "L3",
+            &note,
+            pending(),
+            |_| {},
+        )
+        .await
+        .unwrap();
         let text = tokio::fs::read_to_string(&note).await.unwrap();
         assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
         assert!(text.contains("slides: L3"));
@@ -242,8 +321,83 @@ mod tests {
     async fn a_section_without_anchors_is_refused_and_nothing_is_written() {
         let tmp = tempfile::tempdir().unwrap();
         let note = tmp.path().join("L3 Notes.md");
-        let err = generate(&fake(false), &course(), SLIDES, &[], "L3", &note).await;
+        let err = generate(
+            &fake(false),
+            &course(),
+            SLIDES,
+            &[],
+            "L3",
+            &note,
+            pending(),
+            |_| {},
+        )
+        .await;
         assert!(err.is_err());
+        assert!(!note.exists());
+    }
+
+    #[tokio::test]
+    async fn progress_is_reported_per_section() {
+        let tmp = tempfile::tempdir().unwrap();
+        let note = tmp.path().join("L3 Notes.md");
+        let seen = Mutex::new(Vec::new());
+        generate(
+            &fake(true),
+            &course(),
+            SLIDES,
+            &[],
+            "L3",
+            &note,
+            pending(),
+            |p| seen.lock().unwrap().push((p.done, p.total)),
+        )
+        .await
+        .unwrap();
+        assert_eq!(*seen.lock().unwrap(), [(1, 2), (2, 2)]);
+    }
+
+    #[tokio::test]
+    async fn cancelling_keeps_the_finished_sections_as_a_draft() {
+        let tmp = tempfile::tempdir().unwrap();
+        let note = tmp.path().join("L3 Notes.md");
+        let stop = tokio::sync::Notify::new();
+        let report = generate(
+            &fake(true),
+            &course(),
+            SLIDES,
+            &[],
+            "L3",
+            &note,
+            stop.notified(),
+            |_| stop.notify_one(),
+        )
+        .await
+        .unwrap();
+        assert!(report.cancelled);
+        assert_eq!((report.sections_done, report.sections), (1, 2));
+        let text = tokio::fs::read_to_string(&note).await.unwrap();
+        assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
+        assert!(text.contains("<!--s1-->") && !text.contains("<!--s4-->"));
+        assert!(text.contains("1 of 2 sections"));
+    }
+
+    #[tokio::test]
+    async fn cancelling_before_any_section_writes_nothing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let note = tmp.path().join("L3 Notes.md");
+        let report = generate(
+            &fake(true),
+            &course(),
+            SLIDES,
+            &[],
+            "L3",
+            &note,
+            std::future::ready(()),
+            |_| {},
+        )
+        .await
+        .unwrap();
+        assert!(report.cancelled && report.outcome.is_none());
         assert!(!note.exists());
     }
 }
