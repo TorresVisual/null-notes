@@ -442,7 +442,17 @@ impl<R: Runtime> Ctx<'_, R> {
             "cards.grade" => {
                 let a: CardGradeArgs = self.args()?;
                 let (abs, _guard) = self.locked(&a.path, true).await?;
-                json(notes::grade_card(abs, a.position, a.grade, self.ws().await?, db()).await?)
+                json(
+                    notes::grade_card(
+                        self.app.clone(),
+                        abs,
+                        a.position,
+                        a.grade,
+                        self.ws().await?,
+                        db(),
+                    )
+                    .await?,
+                )
             }
             "cards.suspend" => {
                 let a: CardSuspendArgs = self.args()?;

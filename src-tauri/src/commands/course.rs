@@ -436,7 +436,9 @@ pub async fn edit_item(
 }
 
 /// This machine's id for its attempt-log file; kept in the app data dir so it never syncs.
-async fn device_id(app: &tauri::AppHandle) -> Result<String, String> {
+pub(crate) async fn device_id<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+) -> Result<String, String> {
     use tauri::Manager;
     let file = app
         .path()

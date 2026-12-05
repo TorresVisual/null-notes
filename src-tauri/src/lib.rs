@@ -3,6 +3,7 @@
 
 #[cfg(windows)]
 pub mod ai;
+pub mod card_evidence;
 pub mod cli_server;
 pub mod commands;
 pub mod course;

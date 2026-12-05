@@ -1702,12 +1702,22 @@ async fn restore_card_schedule_at(
     Ok(())
 }
 
+/// The text the card is known by in the attempt log: its front, or an MC card's question.
+fn card_front(content: &str, position: i64) -> Option<String> {
+    let trimmed = content.lines().nth(usize::try_from(position).ok()?)?.trim();
+    if is_mc_question_line(trimmed) {
+        return Some(trimmed.trim_end_matches("::").trim().to_string());
+    }
+    classify_card_line(trimmed).map(|(_, front, _)| front)
+}
+
 async fn grade_card_at(
     path: &str,
     position: i64,
     grade: sm2::Grade,
     workspace: &str,
     db: &DbPool,
+    evidence_device: Option<&str>,
 ) -> anyhow::Result<()> {
     let content = read_note_or_forget(path, db).await?;
     let today = chrono::Utc::now().date_naive();
@@ -1716,6 +1726,15 @@ async fn grade_card_at(
         .ok_or_else(|| anyhow::anyhow!("no card at line {position} in {path}"))?;
     write_atomic(Path::new(path), &new_content).await?;
     index_note_at(path, workspace, &new_content, db).await?;
+    if let (Some(device), Some(front)) = (evidence_device, card_front(&content, position)) {
+        // The schedule is already saved and is the card's own state: a log
+        // failure must not fail the grade.
+        if let Err(e) =
+            crate::card_evidence::log(db, workspace, path, &content, &front, grade, device).await
+        {
+            tracing::warn!(path, error = %e, "could not log card evidence");
+        }
+    }
     Ok(())
 }
 
@@ -1725,6 +1744,7 @@ async fn grade_mc_card_at(
     picked: &[usize],
     workspace: &str,
     db: &DbPool,
+    evidence_device: Option<&str>,
 ) -> anyhow::Result<McGradeResult> {
     let content = read_note_or_forget(path, db).await?;
     let lines: Vec<&str> = content.lines().collect();
@@ -1752,7 +1772,7 @@ async fn grade_mc_card_at(
         .and_then(|(_, _, _, _, grade, _, _, _)| grade);
     let resolved = sm2::mc_auto_grade(last_grade, is_correct);
 
-    grade_card_at(path, position, resolved, workspace, db).await?;
+    grade_card_at(path, position, resolved, workspace, db, evidence_device).await?;
 
     Ok(McGradeResult { correct })
 }
@@ -2206,14 +2226,16 @@ pub async fn toggle_task(
 }
 
 #[tauri::command]
-pub async fn grade_card(
+pub async fn grade_card<R: Runtime>(
+    app: AppHandle<R>,
     path: String,
     position: i64,
     grade: sm2::Grade,
     workspace: String,
     db: State<'_, DbPool>,
 ) -> Result<(), String> {
-    grade_card_at(&path, position, grade, &workspace, &db)
+    let device = super::course::device_id(&app).await?;
+    grade_card_at(&path, position, grade, &workspace, &db, Some(&device))
         .await
         .map_err(|e| e.to_string())
 }
@@ -2239,14 +2261,16 @@ pub async fn restore_card_schedule(
 }
 
 #[tauri::command]
-pub async fn grade_mc_card(
+pub async fn grade_mc_card<R: Runtime>(
+    app: AppHandle<R>,
     path: String,
     position: i64,
     picked: Vec<usize>,
     workspace: String,
     db: State<'_, DbPool>,
 ) -> Result<McGradeResult, String> {
-    grade_mc_card_at(&path, position, &picked, &workspace, &db)
+    let device = super::course::device_id(&app).await?;
+    grade_mc_card_at(&path, position, &picked, &workspace, &db, Some(&device))
         .await
         .map_err(|e| e.to_string())
 }
@@ -4986,7 +5010,7 @@ mod save_tests {
             .await
             .unwrap();
 
-        let result = grade_card_at("/ws/gone.md", 0, sm2::Grade::Good, "/ws", &pool).await;
+        let result = grade_card_at("/ws/gone.md", 0, sm2::Grade::Good, "/ws", &pool, None).await;
 
         assert!(result.is_err());
         let due = db::notes::due_cards(&pool, Some("/ws"), "9999-12-31")
@@ -5010,7 +5034,7 @@ mod save_tests {
         index_note_at(&path_str, &ws, initial, &pool).await.unwrap();
 
         let previous = get_card_schedule_at(&path_str, 0).await.unwrap();
-        grade_card_at(&path_str, 0, sm2::Grade::Easy, &ws, &pool)
+        grade_card_at(&path_str, 0, sm2::Grade::Easy, &ws, &pool, None)
             .await
             .unwrap();
         let graded = std::fs::read_to_string(&path).unwrap();
@@ -5045,6 +5069,46 @@ mod save_tests {
         assert_eq!(row, "(0, 0, 0)");
     }
 
+    #[tokio::test]
+    async fn test_grading_logs_evidence_and_leaves_the_schedule_as_without_it() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        run_migrations(&pool).await.unwrap();
+        let tmp = tempdir().unwrap();
+        let ws = tmp.path().to_string_lossy().into_owned();
+        let course = crate::course::Course {
+            path: ws.clone(),
+            name: "C".into(),
+            language: "en".into(),
+            code_language: "pseudocode".into(),
+            ai: false,
+        };
+        db::courses::upsert_course(&pool, &ws, &course)
+            .await
+            .unwrap();
+        let mut graded = Vec::new();
+        for (name, device) in [("a.md", None), ("b.md", Some("D"))] {
+            let path = tmp.path().join(name);
+            std::fs::write(
+                &path, "Q :: A
+",
+            )
+            .unwrap();
+            let p = path.to_string_lossy().into_owned();
+            grade_card_at(&p, 0, sm2::Grade::Good, &ws, &pool, device)
+                .await
+                .unwrap();
+            graded.push(std::fs::read_to_string(&path).unwrap());
+        }
+        assert_eq!(graded[0], graded[1]);
+        let all = crate::study_attempts::read_all(tmp.path()).await.unwrap();
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].item, "b.md#Q");
+    }
+
     #[test]
     fn test_restore_card_schedule_line_refuses_a_non_schedule_line() {
         assert!(restore_card_schedule_line("Q :: A\n", 0, Some("# injected")).is_none());
@@ -5072,7 +5136,7 @@ mod save_tests {
         .await
         .unwrap();
 
-        let result = grade_mc_card_at(&path_str, 0, &[1], &ws, &pool)
+        let result = grade_mc_card_at(&path_str, 0, &[1], &ws, &pool, None)
             .await
             .unwrap();
 
@@ -5103,7 +5167,7 @@ mod save_tests {
         .await
         .unwrap();
 
-        let result = grade_mc_card_at(&path_str, 0, &[0], &ws, &pool)
+        let result = grade_mc_card_at(&path_str, 0, &[0], &ws, &pool, None)
             .await
             .unwrap();
 
@@ -5137,7 +5201,7 @@ mod save_tests {
         .await
         .unwrap();
 
-        let result = grade_mc_card_at(&path_str, 0, &[0], &ws, &pool)
+        let result = grade_mc_card_at(&path_str, 0, &[0], &ws, &pool, None)
             .await
             .unwrap();
 
@@ -5168,7 +5232,7 @@ mod save_tests {
         .await
         .unwrap();
 
-        let result = grade_mc_card_at(&path_str, 0, &[1, 0], &ws, &pool)
+        let result = grade_mc_card_at(&path_str, 0, &[1, 0], &ws, &pool, None)
             .await
             .unwrap();
 
@@ -5190,7 +5254,7 @@ mod save_tests {
             .await
             .unwrap();
 
-        let result = grade_mc_card_at("/ws/gone.md", 0, &[0], "/ws", &pool).await;
+        let result = grade_mc_card_at("/ws/gone.md", 0, &[0], "/ws", &pool, None).await;
 
         assert!(result.is_err());
         let due = db::notes::due_cards(&pool, Some("/ws"), "9999-12-31")

@@ -62,7 +62,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
         .collect())
 }
 
-async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<String>> {
+pub async fn course_paths(pool: &SqlitePool, workspace: &str) -> Result<HashSet<String>> {
     let rows: Vec<(String,)> = sqlx::query_as("SELECT path FROM courses WHERE workspace = ?")
         .bind(workspace)
         .fetch_all(pool)
