@@ -10,3 +10,4 @@ Covers flashcards, tasks and study-system features.
 - [Schedulers: SM-2 and FSRS](schedulers.md): the per-workspace choice and how cards move between them.
 - [Courses](courses.md): the course marker, lectures as notes, the overview dialog and the CLI.
 - [One-click cards from tasks and callouts](one-click-cards.md): turning a worked task or theorem into a card.
+- [Step-language interpreter](step-language.md): runs the AI-translated pseudocode into a trace; conventions and sandbox limits.
