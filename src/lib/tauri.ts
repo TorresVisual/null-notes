@@ -51,6 +51,8 @@ export const api = {
       invoke<DraftFlag[]>('draft_flags', { workspace, path, slidesPath }),
     judgeDraft: (workspace: string, path: string, slidesPath: string) =>
       invoke<DraftFlag[]>('judge_draft', { workspace, path, slidesPath }),
+    imageToMermaid: (workspace: string, notePath: string, imagePath: string) =>
+      invoke<string>('image_to_mermaid', { workspace, notePath, imagePath }),
     draftVersions: (workspace: string, path: string) =>
       invoke<string[]>('draft_versions', { workspace, path }),
     recordDraftVersion: (workspace: string, path: string, text: string) =>

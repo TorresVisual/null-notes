@@ -282,6 +282,7 @@ pub fn run() {
             commands::course::draft_versions,
             commands::course::draft_flags,
             commands::course::judge_draft,
+            commands::course::image_to_mermaid,
             commands::course::record_draft_version,
             commands::course::save_eval_candidate,
             commands::course::attach_material,

@@ -190,6 +190,38 @@ pub async fn judge_draft(
         .map_err(|e| e.to_string())
 }
 
+/// The draft Mermaid block for the PNG at `image_path`, ready to insert in
+/// `note_path`; writes nothing. Needs the note's course to have AI on.
+#[tauri::command]
+pub async fn image_to_mermaid(
+    workspace: String,
+    note_path: String,
+    image_path: String,
+) -> Result<String, String> {
+    require_within_workspace(&workspace, &note_path)?;
+    require_within_workspace(&workspace, &image_path)?;
+    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&dir), &marker);
+    let relative = Path::new(&image_path)
+        .strip_prefix(Path::new(&note_path).parent().unwrap_or(Path::new("")))
+        .map_err(|_| "the image must be inside the note's folder".to_string())?
+        .to_string_lossy()
+        .replace('\\', "/")
+        .replace(' ', "%20");
+    let png = tokio::fs::read(&image_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    if !png.starts_with(b"\x89PNG") {
+        return Err("only PNG images can be converted".into());
+    }
+    crate::ai::diagram::convert_for_course(&course, &png, &relative)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn draft_versions(workspace: String, path: String) -> Result<Vec<String>, String> {
     require_within_workspace(&workspace, &path)?;
