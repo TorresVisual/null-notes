@@ -232,6 +232,26 @@ pub async fn image_to_mermaid(
         .map_err(|e| e.to_string())
 }
 
+/// A step-language draft (program, entry, input, checks) for the pseudocode in
+/// `note_path`'s algorithm block; runs nothing and writes nothing. Needs the
+/// note's course to have AI on.
+#[tauri::command]
+pub async fn draft_trace(
+    workspace: String,
+    note_path: String,
+    pseudocode: String,
+) -> Result<serde_json::Value, String> {
+    require_within_workspace(&workspace, &note_path)?;
+    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&dir), &marker);
+    crate::ai::trace::draft_for_course(&course, &pseudocode)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

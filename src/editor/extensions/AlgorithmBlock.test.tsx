@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useEffect } from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { EditorContent, useEditor } from '@tiptap/react'
@@ -10,6 +10,9 @@ import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
 import { coreExtensions } from './index'
 import { openNote } from '../blockSourceHarness'
 import { splitAlgorithm } from './AlgorithmBlock'
+import { NoteContext } from './NoteContext'
+import { api } from '../../lib/tauri'
+import { useNotesStore } from '../../store/notes'
 
 const source = [
   '```algorithm',
@@ -150,5 +153,56 @@ describe('algorithm block table editing', () => {
     fireEvent.change(input, { target: { value: 'A'.repeat(1000) } })
     fireEvent.blur(input)
     expect((await screen.findByRole('alert')).textContent).toContain('too large')
+  })
+})
+
+
+describe('algorithm block AI trace draft', () => {
+  const pseudocode = 'bubble(A)\n  for i = 1 to n-1\n    tausche'
+  const draft = {
+    program: 'proc bubble(A):\n    for i = 1 to len(A) - 1:  # 2\n        if A[i] > A[i + 1]:  # 3\n            swap(A, i, i + 1)  # 3',
+    entry: 'bubble(A)',
+    input: { A: [3, 2, 1] },
+    checks: [{ kind: 'permutation', var: 'A' }],
+  }
+
+  function mount(answer: unknown) {
+    useNotesStore.setState({
+      courses: [{ path: '/ws/AuD', name: 'AuD', language: 'de', codeLanguage: 'pseudocode', lectures: [] }],
+    })
+    vi.spyOn(api.course, 'draftTrace').mockResolvedValue(answer)
+    let ed: Editor | null = null
+    const extensions = [
+      ...coreExtensions.filter((e) => e.name !== 'noteContext'),
+      NoteContext.configure({ notePath: '/ws/AuD/L1.md' }),
+    ]
+    function H() {
+      const e = useEditor({ extensions, content: ['```algorithm', pseudocode, '```'].join('\n') })
+      useEffect(() => {
+        ed = e
+      }, [e])
+      return <EditorContent editor={e} />
+    }
+    render(<H />)
+    return () => ed?.state.doc.firstChild?.attrs.source as string
+  }
+
+  it('stores an approved draft as trace data in the block', async () => {
+    const source = mount(draft)
+    fireEvent.click(await screen.findByText('Draft trace with AI'))
+    fireEvent.click(await screen.findByText('Approve trace'))
+    await waitFor(() => {
+      const { code, trace } = splitAlgorithm(source())
+      expect(code).toBe(pseudocode)
+      expect(trace).toContain('"line":3')
+    })
+  })
+
+  it('does not offer a draft that fails its invariants', async () => {
+    const source = mount({ ...draft, checks: [{ kind: 'sorted', var: 'A' }] })
+    fireEvent.click(await screen.findByText('Draft trace with AI'))
+    expect((await screen.findByRole('alert')).textContent).toContain('A is not sorted at the end')
+    expect(screen.queryByText('Approve trace')).toBeNull()
+    expect(source()).toBe(pseudocode)
   })
 })

@@ -12,6 +12,7 @@ pub mod flags;
 pub mod judge;
 pub mod lecture;
 pub mod pack;
+pub mod trace;
 
 use crate::course::Course;
 use serde_json::Value;

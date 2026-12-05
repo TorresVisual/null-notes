@@ -21,3 +21,9 @@ Builtins: `len floor min max argmin argmax copy newlist swap append enqueue dequ
 ## Sandbox
 
 No I/O, imports or host access exist in the language; names resolve only in `Map`s, never on objects, so `constructor`/`__proto__` are ordinary names. Limits (`StepLangLimits`, overridable per run): 20,000 recorded steps, 1,000,000 evaluation ops (catches loops that record nothing), 1,000,000 allocated cells, 2,000,000 cells in the trace, call depth 200, strings of 10,000 characters, 50,000 characters of source. Every failure is a `StepLangError` whose message is shown to the user.
+
+## AI draft
+
+`draft_trace` ([ai/trace.rs](../../../src-tauri/src/ai/trace.rs)) asks the provider for `{program, entry, input, checks}` from an algorithm block's pseudocode (course `ai` opt-in required; the prompt carries the course language) and only checks its shape. [traceDraft.ts](../../../src/lib/traceDraft.ts) runs the program in the interpreter and checks the trace with `checkTrace` and the model's `checks`; a draft that errors, records nothing, cites a missing line or fails an invariant is shown as problems and has no Approve button. The Draft trace with AI button appears on an algorithm block without a trace inside a course; Approve trace writes the trace into the block (`--- trace`), so it is plain data in the note. Nothing the model wrote ever executes outside the interpreter.
+
+Not yet verified on real German lecture slides (#334): run it on a lecture's pseudocode and record the result here; if translation is unreliable, fall back to built-in visualizers for the common families.

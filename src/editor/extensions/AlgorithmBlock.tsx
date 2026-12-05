@@ -11,6 +11,10 @@ import { TREE_OPS, parseTreeSpec, takesKey, treeSource } from '../../lib/treeTra
 import type { TreeOp, TreeSpec } from '../../lib/treeTraces'
 import { DP_ALGOS, dpSource, parseDpSpec } from '../../lib/dpTraces'
 import type { DpAlgo, DpSpec } from '../../lib/dpTraces'
+import { traceFromDraft } from '../../lib/traceDraft'
+import { api } from '../../lib/tauri'
+import { useNotesStore } from '../../store/notes'
+import { useWorkspaceStore } from '../../store/workspace'
 
 const TRACE_MARKER = '--- trace'
 
@@ -173,6 +177,58 @@ function DpControls({ spec, onChange }: { spec: DpSpec; onChange: (source: strin
   )
 }
 
+type DraftState = { status: 'idle' | 'busy' } | { status: 'ready'; trace: string } | { status: 'failed'; problems: string[] }
+
+function DraftControls({ code, notePath, onApprove }: { code: string; notePath: string; onApprove: (trace: string) => void }) {
+  const [state, setState] = useState<DraftState>({ status: 'idle' })
+  const inCourse = useNotesStore((s) =>
+    s.courses.some((c) => notePath.startsWith(c.path + '/') || notePath.startsWith(c.path + '\\')),
+  )
+  const frames = useMemo(() => (state.status === 'ready' ? parseFrames(state.trace) : []), [state])
+  if (!inCourse || !code.trim()) return null
+
+  async function draft() {
+    setState({ status: 'busy' })
+    try {
+      const answer = await api.course.draftTrace(useWorkspaceStore.getState().path ?? '', notePath, code)
+      const result = traceFromDraft(answer, code)
+      setState(result.ok ? { status: 'ready', trace: result.trace } : { status: 'failed', problems: result.problems })
+    } catch (e) {
+      setState({ status: 'failed', problems: [e instanceof Error ? e.message : String(e)] })
+    }
+  }
+
+  return (
+    <div className="algorithm-block-graph">
+      {state.status === 'ready' ? (
+        <>
+          <TracePlayer code={code} frames={frames} map={{}} />
+          <button type="button" onClick={() => onApprove(state.trace)}>
+            Approve trace
+          </button>
+          <button type="button" onClick={() => setState({ status: 'idle' })}>
+            Discard
+          </button>
+        </>
+      ) : (
+        <button type="button" disabled={state.status === 'busy'} onClick={() => void draft()}>
+          {state.status === 'busy' ? 'Drafting...' : 'Draft trace with AI'}
+        </button>
+      )}
+      {state.status === 'failed' && (
+        <div className="algorithm-block-problems" role="alert">
+          The draft was not offered:
+          <ul>
+            {state.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const source = node.attrs.source as string
   const [editing, setEditing] = useState(false)
@@ -263,6 +319,17 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
       ) : (
         <div className="algorithm-block-preview" onClick={open}>
           <pre>{code || 'Click to add pseudocode'}</pre>
+          {editor.isEditable && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <DraftControls
+                code={code}
+                notePath={editor.storage.noteContext.notePath}
+                onApprove={(t) => updateAttributes({ source: `${code}
+${TRACE_MARKER}
+${t}` })}
+              />
+            </div>
+          )}
         </div>
       )}
     </NodeViewWrapper>
