@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { TracePlayer } from '../../components/TracePlayer'
 import { parseFrames, parseLineMap } from '../../lib/tracePlayer'
 import { checkTrace, parseChecks } from '../../lib/traceInvariants'
+import { GRAPH_ALGOS, graphSource, parseGraph, parseGraphSpec } from '../../lib/graphTraces'
+import type { GraphAlgo, GraphSpec } from '../../lib/graphTraces'
 
 const TRACE_MARKER = '--- trace'
 
@@ -15,6 +17,56 @@ export function splitAlgorithm(source: string): { code: string; trace: string } 
   return { code: lines.slice(0, at).join('\n'), trace: lines.slice(at + 1).join('\n') }
 }
 
+function GraphControls({ spec, onChange }: { spec: GraphSpec; onChange: (source: string) => void }) {
+  const [edges, setEdges] = useState(spec.edges)
+  const [start, setStart] = useState(spec.start)
+  const [error, setError] = useState('')
+
+  function apply(next: GraphSpec) {
+    try {
+      onChange(graphSource(next))
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  return (
+    <div className="algorithm-block-graph">
+      <select
+        aria-label="Algorithm"
+        value={spec.algo}
+        onChange={(e) => apply({ ...spec, edges, start, algo: e.target.value as GraphAlgo })}
+      >
+        {GRAPH_ALGOS.map((a) => (
+          <option key={a} value={a}>
+            {a}
+          </option>
+        ))}
+      </select>
+      <input
+        aria-label="Start node"
+        value={start}
+        size={4}
+        onChange={(e) => setStart(e.target.value)}
+        onBlur={() => apply({ ...spec, edges, start })}
+      />
+      <input
+        aria-label="Graph edges"
+        value={edges}
+        placeholder="A-B:2, B-C, D"
+        onChange={(e) => setEdges(e.target.value)}
+        onBlur={() => apply({ ...spec, edges, start })}
+        onKeyDown={(e) => {
+          e.stopPropagation()
+          if (e.key === 'Enter') apply({ ...spec, edges, start })
+        }}
+      />
+      {error && <span role="alert">{error}</span>}
+    </div>
+  )
+}
+
 function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const source = node.attrs.source as string
   const [editing, setEditing] = useState(false)
@@ -23,6 +75,14 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const { code, trace } = splitAlgorithm(source)
   const frames = useMemo(() => parseFrames(trace), [trace])
   const map = useMemo(() => parseLineMap(trace), [trace])
+  const spec = useMemo(() => parseGraphSpec(trace), [trace])
+  const graph = useMemo(() => {
+    try {
+      return spec ? parseGraph(spec.edges) : undefined
+    } catch {
+      return undefined
+    }
+  }, [spec])
   const problems = useMemo(
     () => checkTrace(frames, map, code.split('\n').length, parseChecks(trace)),
     [frames, map, code, trace],
@@ -78,7 +138,8 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
               </ul>
             </div>
           )}
-          <TracePlayer code={code} frames={frames} map={map} />
+          {spec && editor.isEditable && <GraphControls key={source} spec={spec} onChange={(next) => next !== source && updateAttributes({ source: next })} />}
+          <TracePlayer code={code} frames={frames} map={map} graph={graph} />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>
               Edit

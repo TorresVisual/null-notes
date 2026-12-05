@@ -3862,6 +3862,18 @@ li .fold-toggle { left: -2.4em; }
 .trace-player-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #444; font-size: 12px; }
 .trace-player-controls button { min-width: 28px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; cursor: pointer; }
 .trace-player-controls input[type="range"] { flex: 1; min-width: 80px; }
+.trace-player-graph { display: block; width: 220px; max-width: 100%; margin-top: 8px; }
+.graph-edge line { stroke: #94a3b8; stroke-width: 1.5; }
+.graph-edge.on line { stroke: #ef4444; stroke-width: 2.5; }
+.graph-edge text { fill: #444; font: 10px var(--font-mono); text-anchor: middle; }
+.graph-node circle { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+.graph-node.seen circle { fill: #bbf7d0; }
+.graph-node.cur circle { fill: #fde68a; stroke: #f59e0b; }
+.graph-node text { fill: #222; font: 11px var(--font-mono); text-anchor: middle; }
+.graph-node .graph-dist { fill: #444; font-size: 10px; }
+.algorithm-block-graph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; }
+.algorithm-block-graph input { flex: 1; min-width: 120px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; font: 12px var(--font-mono); }
+.algorithm-block-graph [role="alert"] { color: var(--danger, #c0392b); }
 .algorithm-block-edit { margin-top: 8px; padding: 2px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; font-size: 12px; cursor: pointer; }
 .algorithm-block-problems { margin-bottom: 8px; padding: 6px 10px; border: 1px solid var(--danger, #c0392b); border-radius: 4px; font-size: 12px; }
 .algorithm-block-problems ul { margin: 4px 0 0; padding-left: 18px; }

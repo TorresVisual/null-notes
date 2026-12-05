@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { useEffect } from 'react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { EditorContent, useEditor } from '@tiptap/react'
+import { graphSource, parseGraphSpec } from '../../lib/graphTraces'
 import { Editor } from '@tiptap/core'
 import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
 import { coreExtensions } from './index'
@@ -61,5 +65,38 @@ describe('algorithm block', () => {
     const open = openNote(note)
     open.editor.commands.insertContentAt(6, 'X')
     expect(open.save()).toBe(note.replace('Intro', 'IntroX'))
+  })
+})
+
+function Harness({ content, onReady }: { content: string; onReady: (e: Editor) => void }) {
+  const ed = useEditor({ extensions: coreExtensions, content })
+  useEffect(() => {
+    if (ed) onReady(ed)
+  }, [ed, onReady])
+  return <EditorContent editor={ed} />
+}
+
+describe('algorithm block graph editing', () => {
+  it('rebuilds the trace when the edges are edited in the block', async () => {
+    const md = ['```algorithm', graphSource({ algo: 'bfs', start: 'A', edges: 'A-B' }), '```'].join('\n')
+    let ed: Editor | null = null
+    render(<Harness content={md} onReady={(e) => (ed = e)} />)
+    const input = await screen.findByLabelText('Graph edges')
+    fireEvent.change(input, { target: { value: 'A-B, B-C' } })
+    fireEvent.blur(input)
+    await waitFor(() => {
+      const src = (ed as Editor | null)?.state.doc.firstChild?.attrs.source as string
+      expect(parseGraphSpec(splitAlgorithm(src).trace)?.edges).toBe('A-B, B-C')
+      expect(src).toContain('"visited":[1,1,1]')
+    })
+  })
+
+  it('keeps the trace and shows the reason when the edges do not parse', async () => {
+    const md = ['```algorithm', graphSource({ algo: 'bfs', start: 'A', edges: 'A-B' }), '```'].join('\n')
+    render(<Harness content={md} onReady={() => {}} />)
+    const input = await screen.findByLabelText('Graph edges')
+    fireEvent.change(input, { target: { value: 'A-B:-1' } })
+    fireEvent.blur(input)
+    expect((await screen.findByRole('alert')).textContent).toContain('weight')
   })
 })
