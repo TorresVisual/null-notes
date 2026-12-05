@@ -1,0 +1,11 @@
+{
+  "nodes": ["Start", "Read input", "Valid?", "Process", "Done", "Show error"],
+  "edges": [
+    ["Start", "Read input"],
+    ["Read input", "Valid?"],
+    ["Valid?", "Process"],
+    ["Process", "Done"],
+    ["Valid?", "Show error"],
+    ["Show error", "Read input"]
+  ]
+}

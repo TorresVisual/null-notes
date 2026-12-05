@@ -1,0 +1,6 @@
+{
+  "tolerance": 15,
+  "cases": {
+    "input-loop": 100
+  }
+}

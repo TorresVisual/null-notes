@@ -20,6 +20,7 @@
     "check:extension": "node scripts/check-extension.mjs",
     "pretest:e2e": "cargo build --release --manifest-path src-tauri/cli/Cargo.toml && npm run tauri build -- --debug",
     "eval:notes": "cargo test --release --manifest-path src-tauri/Cargo.toml --test note_eval -- --ignored --nocapture",
+    "eval:diagrams": "cargo test --release --manifest-path src-tauri/Cargo.toml --test diagram_eval -- --ignored --nocapture",
     "test:e2e": "wdio run e2e/wdio.conf.ts",
     "release": "node scripts/release.mjs"
   },
