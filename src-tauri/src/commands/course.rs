@@ -552,6 +552,21 @@ pub async fn run_challenge(
     .map_err(|e| e.to_string())
 }
 
+/// The constructs a pseudocode challenge requires that `code` lacks; nothing is run.
+#[tauri::command]
+pub async fn check_pseudocode(
+    workspace: String,
+    course_path: String,
+    item: String,
+    id: String,
+    code: String,
+) -> Result<Vec<String>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::practice::check_pseudocode(Path::new(&course_path), &item, &id, &code)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

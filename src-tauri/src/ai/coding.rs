@@ -2,7 +2,8 @@
 //! approved lecture note the model writes comprehension, implementation,
 //! debugging, output-prediction and complexity tasks as `coding` items with
 //! `status: draft`. A course in a real language gets real code; a pseudocode
-//! course gets pseudocode tasks with no tests. An implementation task ships
+//! course gets pseudocode tasks whose `tests` are required constructs, checked
+//! as text and never run. An implementation task ships
 //! deterministic tests, and its reference solution must pass them before the
 //! item is written: the one run of model-written code, done once here, in a
 //! no-shell subprocess with a timeout. Practice runs the tests only for
@@ -118,10 +119,13 @@ fn parse(
             let (prompt, solution) = (text(&item["prompt"]), text(&item["solution"]));
             let (slides, concepts) = traced(item, cited, known)?;
             let starter = optional(&item["starter"]);
-            let tests = optional(&item["tests"]).filter(|_| real && kind == "implementation");
+            let tests = optional(&item["tests"]).filter(|_| kind == "implementation");
             let testable =
                 kind != "implementation" || !real || (starter.is_some() && tests.is_some());
             let deterministic = tests.as_deref().is_none_or(|t| {
+                if !real {
+                    return true;
+                }
                 let lower = t.to_lowercase();
                 !NONDETERMINISTIC.iter().any(|p| lower.contains(p))
             });
@@ -188,6 +192,36 @@ pub async fn run_tests(language: String, solution: String, tests: String) -> Opt
     .flatten()
 }
 
+/// The constructs in `required` (one per line) that `code` does not contain:
+/// a case-insensitive, whole-word text match. Nothing is run, so it says a
+/// construct is absent, never that the answer is right.
+pub fn missing_constructs(code: &str, required: &str) -> Vec<String> {
+    let code = code.to_lowercase();
+    required
+        .lines()
+        .map(str::trim)
+        .filter(|c| !c.is_empty() && !has_construct(&code, &c.to_lowercase()))
+        .map(str::to_string)
+        .collect()
+}
+
+fn has_construct(code: &str, construct: &str) -> bool {
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    let (first, last) = (construct.chars().next(), construct.chars().next_back());
+    let mut from = 0;
+    while let Some(at) = code[from..].find(construct) {
+        let (start, end) = (from + at, from + at + construct.len());
+        let clear_before =
+            !first.is_some_and(word) || !code[..start].chars().next_back().is_some_and(word);
+        let clear_after = !last.is_some_and(word) || !code[end..].chars().next().is_some_and(word);
+        if clear_before && clear_after {
+            return true;
+        }
+        from = start + first.map_or(1, char::len_utf8);
+    }
+    false
+}
+
 /// Generates challenges from `note`, which must be approved, about the approved
 /// `concepts` of that lecture. An implementation task is kept only when `run`
 /// says its solution passes its tests. Nothing is written.
@@ -216,7 +250,8 @@ where
     let body = split_frontmatter(note).1.trim();
     let language = &course.code_language;
     let code = if language == PSEUDOCODE {
-        "All code is pseudocode: no tests, and `tests` stays empty.".to_string()
+        "All code is pseudocode and is never run. For an implementation task `tests` lists the constructs a correct answer must use (such as `while`, `if`, `return`), one per line; otherwise it stays empty."
+            .to_string()
     } else {
         format!("All code is {language}.")
     };
@@ -233,7 +268,7 @@ where
     )?;
     let mut passing = Vec::new();
     for c in drafted {
-        if let Some(tests) = &c.tests {
+        if let Some(tests) = c.tests.as_ref().filter(|_| language != PSEUDOCODE) {
             if run(language.clone(), c.solution.clone(), tests.clone()).await != Some(true) {
                 continue;
             }
@@ -256,7 +291,11 @@ fn item_of(c: &Challenge, lecture: &str, note: &str, language: &str) -> Item {
         version: 1,
         source_hash: Some(source_hash(note)),
         difficulty: None,
-        verified: c.tests.as_ref().map(|_| true),
+        verified: c
+            .tests
+            .as_ref()
+            .filter(|_| language != PSEUDOCODE)
+            .map(|_| true),
         content: Content::Questions(vec![Question {
             id: "q1".into(),
             prompt: c.prompt.clone(),
@@ -445,14 +484,36 @@ mod tests {
         let drafts = items::drafts(Path::new(&course.path)).await.unwrap();
         assert_eq!(drafts.len(), 2);
         for d in &drafts {
-            assert!(!d.text.contains(" tests\n"));
             assert!(d.text.contains("pseudocode starter"));
         }
+        let implementation = drafts.iter().find(|d| d.text.contains("Write it")).unwrap();
+        assert!(implementation
+            .text
+            .contains("```pseudocode tests\nassert f(1) == 1\n```"));
+        assert_eq!(parse_item(&implementation.text).unwrap().verified, None);
+        assert_eq!(
+            drafts
+                .iter()
+                .filter(|d| d.text.contains(" tests\n"))
+                .count(),
+            1
+        );
 
         let (_tmp, course, _) = setup(PY);
         let ai = fake(json!({ "challenges": [] }), &course);
         let _ = run(&ai, &course, &note, passes).await;
         assert!(ai.0 .1.lock().unwrap()[0].contains("All code is python"));
+    }
+
+    #[test]
+    fn missing_constructs_are_whole_words_and_case_insensitive() {
+        let code = "WHILE i < n do\n  A[i] ← 0\n  return total";
+        assert!(missing_constructs(code, "while\nreturn\n←").is_empty());
+        assert_eq!(
+            missing_constructs(code, "for\n if \nto\n\ntotal"),
+            ["for", "if", "to"]
+        );
+        assert_eq!(missing_constructs("format x", "for"), ["for"]);
     }
 
     #[tokio::test]

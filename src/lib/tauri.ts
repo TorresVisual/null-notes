@@ -91,6 +91,8 @@ export const api = {
       invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score, hintsUsed }),
     runChallenge: (workspace: string, coursePath: string, item: string, id: string, code: string) =>
       invoke<boolean>('run_challenge', { workspace, coursePath, item, id, code }),
+    checkPseudocode: (workspace: string, coursePath: string, item: string, id: string, code: string) =>
+      invoke<string[]>('check_pseudocode', { workspace, coursePath, item, id, code }),
     saveEvalCandidate: (workspace: string, slidesPath: string, section: string) =>
       invoke<string>('save_eval_candidate', { workspace, slidesPath, section }),
   },

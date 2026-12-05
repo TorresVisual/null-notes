@@ -181,6 +181,23 @@ where
     Ok(passed)
 }
 
+/// The constructs a pseudocode challenge requires that `code` lacks. A text
+/// match only: no code runs and nothing is logged, since a present construct
+/// does not make the answer right. Mastery moves only from the student's grade.
+pub async fn check_pseudocode(
+    course_dir: &Path,
+    item: &str,
+    id: &str,
+    code: &str,
+) -> anyhow::Result<Vec<String>> {
+    let (_, question) = find(course_dir, item, id, false).await?;
+    let (Some("pseudocode"), Some(required)) = (question.language.as_deref(), &question.tests)
+    else {
+        anyhow::bail!("this question has no required constructs to check");
+    };
+    Ok(super::coding::missing_constructs(code, required))
+}
+
 /// Critiques `answer` and logs the critique as advice, not evidence.
 pub async fn critique_answer<P: Provider>(
     ai: &Ai<P>,
@@ -422,6 +439,41 @@ assert f(1) == 1
             .collect();
         assert_eq!(logged, [("check", 1.0), ("check", 0.0)]);
         assert!(all.iter().all(study_attempts::is_evidence));
+    }
+
+    #[tokio::test]
+    async fn a_pseudocode_challenge_reports_missing_constructs_and_logs_nothing() {
+        let tmp = coding_course("approved").await;
+        let path = tmp.path().join(STUDY_DIR).join("c.md");
+        let text = tokio::fs::read_to_string(&path).await.unwrap();
+        let text = text.replace("```python", "```pseudocode").replace(
+            "assert f(1) == 1",
+            "while
+return",
+        );
+        tokio::fs::write(&path, text).await.unwrap();
+        let missing = check_pseudocode(
+            tmp.path(),
+            "c.md",
+            "q1",
+            "WHILE x do
+  y",
+        )
+        .await
+        .unwrap();
+        assert_eq!(missing, ["return"]);
+        assert!(study_attempts::read_all(tmp.path())
+            .await
+            .unwrap()
+            .is_empty());
+    }
+
+    #[tokio::test]
+    async fn only_a_pseudocode_challenge_can_be_checked_that_way() {
+        let tmp = coding_course("approved").await;
+        assert!(check_pseudocode(tmp.path(), "c.md", "q1", "x")
+            .await
+            .is_err());
     }
 
     #[tokio::test]
