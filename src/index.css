@@ -3852,7 +3852,13 @@ li .fold-toggle { left: -2.4em; }
 .plot-block svg { max-width: 100%; height: auto; }
 .algorithm-block { text-align: left; }
 .algorithm-block pre { margin: 0; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; }
-.algorithm-block-frames { margin-top: 8px; color: #666; font-size: 12px; }
+.trace-player-line { padding: 0 6px; border-radius: 3px; }
+.trace-player-line.active { background: #fde68a; color: #222; }
+.trace-player-vars { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; min-height: 18px; color: #444; font: 12px var(--font-mono); }
+.trace-player-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #444; font-size: 12px; }
+.trace-player-controls button { min-width: 28px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; cursor: pointer; }
+.trace-player-controls input[type="range"] { flex: 1; min-width: 80px; }
+.algorithm-block-edit { margin-top: 8px; padding: 2px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; font-size: 12px; cursor: pointer; }
 .plot-axis { stroke: #888; stroke-width: 1; }
 .plot-label { fill: #666; font: 11px var(--font-mono); }
 .mermaid-error { color: var(--danger); font-family: var(--font-mono); font-size: 13px; }

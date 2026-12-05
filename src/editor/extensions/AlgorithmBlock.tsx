@@ -1,7 +1,9 @@
 import { Node } from '@tiptap/core'
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { TracePlayer } from '../../components/TracePlayer'
+import { parseFrames } from '../../lib/tracePlayer'
 
 const TRACE_MARKER = '--- trace'
 
@@ -18,7 +20,7 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const [draft, setDraft] = useState(source)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { code, trace } = splitAlgorithm(source)
-  const frames = trace ? trace.split('\n').length : 0
+  const frames = useMemo(() => parseFrames(trace), [trace])
 
   useEffect(() => {
     if (editing) textareaRef.current?.focus()
@@ -58,10 +60,18 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
             }
           }}
         />
+      ) : frames.length > 0 ? (
+        <div className="algorithm-block-preview">
+          <TracePlayer code={code} frames={frames} />
+          {editor.isEditable && (
+            <button type="button" className="algorithm-block-edit" onClick={open}>
+              Edit
+            </button>
+          )}
+        </div>
       ) : (
         <div className="algorithm-block-preview" onClick={open}>
           <pre>{code || 'Click to add pseudocode'}</pre>
-          {frames > 0 && <div className="algorithm-block-frames">{frames} steps</div>}
         </div>
       )}
     </NodeViewWrapper>
