@@ -19,6 +19,7 @@ pub mod predict_evidence;
 pub mod properties;
 pub mod sm2;
 pub mod spell;
+pub mod study;
 pub mod study_attempts;
 pub mod study_item;
 #[cfg(target_os = "android")]
