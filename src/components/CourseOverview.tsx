@@ -8,6 +8,7 @@ import { useWorkspaceStore } from '../store/workspace'
 import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep } from '../types'
 import { ConceptReview } from './ConceptReview'
 import { ItemReview } from './ItemReview'
+import { RecallRunner } from './RecallRunner'
 import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
@@ -25,6 +26,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [status, setStatus] = useState<string | null>(null)
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [reviewingItems, setReviewingItems] = useState<string | null>(null)
+  const [practising, setPractising] = useState<string | null>(null)
 
   const importLecture = useImportLecture()
   const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
@@ -164,6 +166,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 <button className="trash-action" onClick={() => setReviewingItems(course.path)}>
                   Review items
                 </button>
+                <button className="trash-action" onClick={() => setPractising(course.path)}>
+                  Practise
+                </button>
               </div>
               {course.lectures.map((lecture) => (
                 <div key={lecture.path} className="course-lecture-row">
@@ -228,6 +233,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
           ))}
         </div>
         {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
+        {practising && <RecallRunner coursePath={practising} onClose={() => setPractising(null)} />}
         {reviewingItems && <ItemReview coursePath={reviewingItems} onClose={() => setReviewingItems(null)} />}
       </DialogContent>
     </Dialog>

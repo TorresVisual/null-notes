@@ -18,6 +18,7 @@ pub mod items;
 pub mod judge;
 pub mod lecture;
 pub mod pack;
+pub mod practice;
 pub mod process;
 pub mod recall;
 pub mod trace;

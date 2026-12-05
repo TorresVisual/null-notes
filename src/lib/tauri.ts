@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ItemDraft, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ItemDraft, PracticeQuestion, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -83,6 +83,12 @@ export const api = {
       invoke<void>('reject_item', { workspace, coursePath, path }),
     editItem: (workspace: string, coursePath: string, path: string, text: string) =>
       invoke<void>('edit_item', { workspace, coursePath, path, text }),
+    practiceQuestions: (workspace: string, coursePath: string) =>
+      invoke<PracticeQuestion[]>('practice_questions', { workspace, coursePath }),
+    critiqueAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string) =>
+      invoke<Critique>('critique_answer', { workspace, coursePath, item, id, answer }),
+    gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number) =>
+      invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score }),
     saveEvalCandidate: (workspace: string, slidesPath: string, section: string) =>
       invoke<string>('save_eval_candidate', { workspace, slidesPath, section }),
   },

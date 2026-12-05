@@ -435,6 +435,88 @@ pub async fn edit_item(
         .map_err(|e| e.to_string())
 }
 
+/// This machine's id for its attempt-log file; kept in the app data dir so it never syncs.
+async fn device_id(app: &tauri::AppHandle) -> Result<String, String> {
+    use tauri::Manager;
+    let file = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("device-id");
+    if let Ok(id) = tokio::fs::read_to_string(&file).await {
+        let id = id.trim();
+        if !id.is_empty() {
+            return Ok(id.to_string());
+        }
+    }
+    let id = uuid::Uuid::new_v4().to_string();
+    write_atomic(&file, &id).await.map_err(|e| e.to_string())?;
+    Ok(id)
+}
+
+#[tauri::command]
+pub async fn practice_questions(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::ai::practice::PracticeQuestion>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::practice::questions(Path::new(&course_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Critiques a free-text answer; the critique is logged as advice, never evidence.
+#[tauri::command]
+pub async fn critique_answer(
+    app: tauri::AppHandle,
+    workspace: String,
+    course_path: String,
+    item: String,
+    id: String,
+    answer: String,
+) -> Result<CritiqueView, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let marker = tokio::fs::read_to_string(Path::new(&course_path).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&course_path), &marker);
+    let device = device_id(&app).await?;
+    let c = crate::ai::practice::critique_for_course(&course, &device, &item, &id, &answer)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(CritiqueView {
+        feedback: c.feedback,
+        advice: c.advice,
+        follow_up: c.follow_up,
+    })
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CritiqueView {
+    pub feedback: String,
+    pub advice: f64,
+    pub follow_up: Option<String>,
+}
+
+/// Logs the student's own grade of an answer, 0 to 1.
+#[tauri::command]
+pub async fn grade_answer(
+    app: tauri::AppHandle,
+    workspace: String,
+    course_path: String,
+    item: String,
+    id: String,
+    answer: String,
+    score: f64,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let device = device_id(&app).await?;
+    crate::ai::practice::grade(Path::new(&course_path), &device, &item, &id, &answer, score)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

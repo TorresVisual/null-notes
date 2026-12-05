@@ -9,7 +9,7 @@ use super::concepts::Report;
 use super::lecture::anchor_of;
 use super::{draft, Ai, AiError, Provider};
 use crate::commands::notes::split_frontmatter;
-use crate::course::{concept_of, Course, CONCEPTS_DIR};
+use crate::course::{concept_of, Concept, Course, CONCEPTS_DIR};
 use crate::properties::parse_properties;
 use crate::study_item::{source_hash, Content, Item, Kind, Question, STUDY_DIR};
 use serde_json::{json, Value};
@@ -191,10 +191,10 @@ pub async fn write(
     Ok(report)
 }
 
-/// The names of the approved concepts of `lecture`.
-pub(super) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
+/// Every approved concept of the course.
+pub(super) async fn approved(course_dir: &Path) -> Vec<Concept> {
     let courses = HashSet::from([course_dir.to_string_lossy().into_owned()]);
-    let mut names = Vec::new();
+    let mut found = Vec::new();
     if let Ok(mut entries) = tokio::fs::read_dir(course_dir.join(CONCEPTS_DIR)).await {
         while let Ok(Some(entry)) = entries.next_entry().await {
             let path = entry.path();
@@ -208,12 +208,21 @@ pub(super) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<S
                 continue;
             }
             if let Some(c) = concept_of(&path.to_string_lossy(), &courses, &props) {
-                if c.lecture.as_deref() == Some(lecture) {
-                    names.push(c.name);
-                }
+                found.push(c);
             }
         }
     }
+    found
+}
+
+/// The names of the approved concepts of `lecture`.
+pub(super) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
+    let mut names: Vec<String> = approved(course_dir)
+        .await
+        .into_iter()
+        .filter(|c| c.lecture.as_deref() == Some(lecture))
+        .map(|c| c.name)
+        .collect();
     names.sort();
     names
 }

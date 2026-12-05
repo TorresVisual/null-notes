@@ -12,7 +12,8 @@ use serde_json::{json, Value};
 const PROMPT: &str = "Critique the student's answer to this question against the model answer. \
 Say what is right, what is missing or wrong, and what to look at again. Be short and concrete. \
 Do not reveal the model answer in full. `advice` is how complete the answer is, 0 (wrong) to 1 (complete); \
-the student decides their own grade.";
+the student decides their own grade. \
+When the answer is incomplete, `follow_up` is one short question that probes the missing part without giving it away.";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Critique {
@@ -22,6 +23,8 @@ pub struct Critique {
     pub advice: f64,
     /// `[[Lecture 03#s12]]` links to where the item's concepts come from.
     pub sources: Vec<String>,
+    /// A narrower question that probes what an incomplete answer left out.
+    pub follow_up: Option<String>,
 }
 
 fn schema() -> Value {
@@ -29,7 +32,8 @@ fn schema() -> Value {
         "type": "object",
         "properties": {
             "feedback": { "type": "string" },
-            "advice": { "type": "number", "minimum": 0, "maximum": 1 }
+            "advice": { "type": "number", "minimum": 0, "maximum": 1 },
+            "follow_up": { "type": "string" }
         },
         "required": ["feedback", "advice"],
         "additionalProperties": false
@@ -93,6 +97,11 @@ pub async fn critique<P: Provider>(
         feedback: with_sources(feedback, &sources),
         advice,
         sources,
+        follow_up: out["follow_up"]
+            .as_str()
+            .map(str::trim)
+            .filter(|f| !f.is_empty())
+            .map(str::to_string),
     })
 }
 
@@ -194,9 +203,21 @@ mod tests {
             "Mention the diagonal.\n\nSources: [[L3#s1]], [[L3#s2]], [[L4]]"
         );
         assert_eq!(c.advice, 0.4);
+        assert_eq!(c.follow_up, None);
         let prompt = ai.0 .1.lock().unwrap()[0].clone();
         assert!(prompt.contains("Student's answer:\nIt loops."));
         assert!(prompt.contains("Diagonal argument."));
+    }
+
+    #[tokio::test]
+    async fn an_incomplete_answer_may_carry_a_follow_up() {
+        let ai = fake(
+            json!({ "feedback": "f", "advice": 0.3, "follow_up": " What breaks if H(H) halts? " }),
+        );
+        let c = critique(&ai, &item(), &question(), "It loops.", &[])
+            .await
+            .unwrap();
+        assert_eq!(c.follow_up.as_deref(), Some("What breaks if H(H) halts?"));
     }
 
     #[tokio::test]

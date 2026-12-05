@@ -179,6 +179,20 @@ export interface ItemDraft {
   text: string
 }
 
+export interface PracticeQuestion {
+  item: string
+  id: string
+  concepts: string[]
+  prompt: string
+  solution: string
+}
+
+export interface Critique {
+  feedback: string
+  advice: number
+  followUp: string | null
+}
+
 export type LectureStep = 'draft' | 'check' | 'concepts'
 
 export interface LecturePlan {

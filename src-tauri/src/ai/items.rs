@@ -24,7 +24,7 @@ pub struct View {
     pub text: String,
 }
 
-async fn notes(course_dir: &Path) -> anyhow::Result<Vec<(PathBuf, String)>> {
+pub(super) async fn notes(course_dir: &Path) -> anyhow::Result<Vec<(PathBuf, String)>> {
     let mut found = Vec::new();
     if let Ok(mut entries) = tokio::fs::read_dir(course_dir.join(STUDY_DIR)).await {
         while let Some(entry) = entries.next_entry().await? {
