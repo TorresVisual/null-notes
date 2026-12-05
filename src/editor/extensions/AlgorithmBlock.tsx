@@ -4,6 +4,7 @@ import type { ReactNodeViewProps } from '@tiptap/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TracePlayer } from '../../components/TracePlayer'
 import { parseFrames, parseLineMap } from '../../lib/tracePlayer'
+import { checkTrace, parseChecks } from '../../lib/traceInvariants'
 
 const TRACE_MARKER = '--- trace'
 
@@ -22,6 +23,10 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const { code, trace } = splitAlgorithm(source)
   const frames = useMemo(() => parseFrames(trace), [trace])
   const map = useMemo(() => parseLineMap(trace), [trace])
+  const problems = useMemo(
+    () => checkTrace(frames, map, code.split('\n').length, parseChecks(trace)),
+    [frames, map, code, trace],
+  )
 
   useEffect(() => {
     if (editing) textareaRef.current?.focus()
@@ -63,6 +68,16 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
         />
       ) : frames.length > 0 ? (
         <div className="algorithm-block-preview">
+          {problems.length > 0 && (
+            <div className="algorithm-block-problems" role="alert">
+              This trace failed its checks:
+              <ul>
+                {problems.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <TracePlayer code={code} frames={frames} map={map} />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>

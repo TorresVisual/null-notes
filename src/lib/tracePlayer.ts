@@ -6,7 +6,7 @@ export interface TraceFrame {
 
 export type LineMap = Record<string, number>
 
-function records(trace: string): Record<string, unknown>[] {
+export function parseRecords(trace: string): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = []
   for (const text of trace.split('\n')) {
     if (!text.trim()) continue
@@ -22,7 +22,7 @@ function records(trace: string): Record<string, unknown>[] {
 
 export function parseFrames(trace: string): TraceFrame[] {
   const frames: TraceFrame[] = []
-  for (const { line, at, vars } of records(trace)) {
+  for (const { line, at, vars } of parseRecords(trace)) {
     const frame: TraceFrame = { vars: typeof vars === 'object' && vars !== null ? (vars as Record<string, unknown>) : {} }
     if (typeof line === 'number') frame.line = line
     else if (typeof at === 'string') frame.at = at
@@ -34,7 +34,7 @@ export function parseFrames(trace: string): TraceFrame[] {
 
 export function parseLineMap(trace: string): LineMap {
   const map: LineMap = {}
-  for (const { map: m } of records(trace)) {
+  for (const { map: m } of parseRecords(trace)) {
     if (typeof m !== 'object' || m === null) continue
     for (const [label, line] of Object.entries(m)) if (typeof line === 'number') map[label] = line
   }
