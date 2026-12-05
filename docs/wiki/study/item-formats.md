@@ -1,0 +1,60 @@
+# Study item formats
+
+## Summary
+
+A study item is a note in a course's `Study/` folder whose frontmatter `type` is `flashcard`, `recall`, `exercise` or `coding`. A mock exam is a session built from these, not a fifth type (#283). `parse_item` reads a note and `render_item` writes it back; the round trip is exact.
+
+## Where
+
+- [study_item.rs](../../../src-tauri/src/study_item.rs): `Item`, `parse_item`, `render_item`.
+- ADRs: [0001](../../adr/0001-study-state-storage.md) (attempts cite `item#qN`), [0002](../../adr/0002-course-layout.md) (`Study/`).
+
+## How it works
+
+Frontmatter:
+
+| Key | Meaning |
+|---|---|
+| `type` | `flashcard`, `recall`, `exercise`, `coding`. Required; anything else is refused. |
+| `concepts` | Wiki-links to concept notes the item is evidence for. |
+| `source` | Where it came from: `user` (default), `ai`, or a link such as `[[Lecture 03#s12]]`. |
+| `version` | Integer, default 1. Bump it when an edit changes what a correct answer is. |
+
+Body:
+
+- **flashcard**: the existing card syntax (`Q :: A`, cloze, multiple choice), kept verbatim. Cards, scheduling and review are unchanged.
+- **recall, exercise, coding**: one `## qN` section per question; `qN` is the anchor in an attempt's `item` field. A section is the prompt, then the answer as a `> [!answer]` callout.
+- **coding** adds fenced blocks tagged `<language> starter` and `<language> tests` between the prompt and the answer.
+
+````markdown
+## q1
+
+Write `f(x)` returning x.
+
+```python starter
+def f(x):
+    pass
+```
+
+```python tests
+assert f(1) == 1
+```
+
+> [!answer]
+> def f(x):
+>     return x
+````
+
+## Invariants and gotchas
+
+- Headings inside code fences are never questions; ordinary fences stay in the prompt.
+- Only `## q<digits>` opens a question. Text before the first one is dropped.
+- Not yet wired to the index or the UI: this is the file format only.
+
+## Why
+
+Items are Markdown so they trace, edit and sync like notes ([ADR 0001](../../adr/0001-study-state-storage.md)). Flashcards reuse the card syntax so existing cards need no migration.
+
+## Tests
+
+`cargo test --lib study_item`: a round trip per type, fences, defaults and refusal.

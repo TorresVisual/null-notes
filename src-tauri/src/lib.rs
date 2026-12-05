@@ -17,6 +17,7 @@ pub mod pdf;
 pub mod properties;
 pub mod sm2;
 pub mod spell;
+pub mod study_item;
 #[cfg(target_os = "android")]
 mod tls_android;
 
