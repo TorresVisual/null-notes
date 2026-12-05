@@ -190,6 +190,34 @@ pub async fn judge_draft(
         .map_err(|e| e.to_string())
 }
 
+/// The course, PNG bytes and note-relative Markdown path of `image_path`.
+async fn course_image(
+    workspace: &str,
+    note_path: &str,
+    image_path: &str,
+) -> Result<(course::Course, Vec<u8>, String), String> {
+    require_within_workspace(workspace, note_path)?;
+    require_within_workspace(workspace, image_path)?;
+    let dir = course_dir_of(note_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&dir), &marker);
+    let relative = Path::new(image_path)
+        .strip_prefix(Path::new(note_path).parent().unwrap_or(Path::new("")))
+        .map_err(|_| "the image must be inside the note's folder".to_string())?
+        .to_string_lossy()
+        .replace('\\', "/")
+        .replace(' ', "%20");
+    let png = tokio::fs::read(image_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    if !png.starts_with(b"\x89PNG") {
+        return Err("only PNG images can be converted".into());
+    }
+    Ok((course, png, relative))
+}
+
 /// The draft Mermaid block for the PNG at `image_path`, ready to insert in
 /// `note_path`; writes nothing. Needs the note's course to have AI on.
 #[tauri::command]
@@ -198,28 +226,48 @@ pub async fn image_to_mermaid(
     note_path: String,
     image_path: String,
 ) -> Result<String, String> {
-    require_within_workspace(&workspace, &note_path)?;
-    require_within_workspace(&workspace, &image_path)?;
-    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
-    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
-        .await
-        .map_err(|e| e.to_string())?;
-    let course = course::parse_marker(Path::new(&dir), &marker);
-    let relative = Path::new(&image_path)
-        .strip_prefix(Path::new(&note_path).parent().unwrap_or(Path::new("")))
-        .map_err(|_| "the image must be inside the note's folder".to_string())?
-        .to_string_lossy()
-        .replace('\\', "/")
-        .replace(' ', "%20");
-    let png = tokio::fs::read(&image_path)
-        .await
-        .map_err(|e| e.to_string())?;
-    if !png.starts_with(b"\x89PNG") {
-        return Err("only PNG images can be converted".into());
-    }
+    let (course, png, relative) = course_image(&workspace, &note_path, &image_path).await?;
     crate::ai::diagram::convert_for_course(&course, &png, &relative)
         .await
         .map_err(|e| e.to_string())
+}
+
+/// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
+/// returns its Markdown-ready relative path.
+async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {
+    let stem = Path::new(image_path)
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy();
+    let name = format!("{stem}-redraw.svg");
+    let dir = super::assets::assets_dir_for(note_path);
+    tokio::fs::create_dir_all(&dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    write_atomic(&Path::new(&dir).join(&name), svg)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(format!(
+        "{}/{}",
+        super::assets::assets_dir_name(note_path).replace(' ', "%20"),
+        name.replace(' ', "%20")
+    ))
+}
+
+/// For a figure Mermaid cannot express: redraws the PNG at `image_path` as an
+/// SVG sidecar beside `note_path` and returns the draft block embedding it.
+#[tauri::command]
+pub async fn image_to_svg(
+    workspace: String,
+    note_path: String,
+    image_path: String,
+) -> Result<String, String> {
+    let (course, png, image_ref) = course_image(&workspace, &note_path, &image_path).await?;
+    let svg = crate::ai::diagram::convert_svg_for_course(&course, &png)
+        .await
+        .map_err(|e| e.to_string())?;
+    let svg_ref = store_svg(&note_path, &image_path, &svg).await?;
+    Ok(crate::ai::diagram::svg_block(&svg_ref, &image_ref))
 }
 
 #[tauri::command]
@@ -349,6 +397,26 @@ mod tests {
             .unwrap();
         run_migrations(&pool).await.unwrap();
         pool
+    }
+
+    #[tokio::test]
+    async fn an_svg_lands_in_the_notes_assets_sidecar_inside_the_workspace() {
+        let dir = tempfile::tempdir().unwrap();
+        let note = dir
+            .path()
+            .join("Lecture 7.md")
+            .to_string_lossy()
+            .into_owned();
+        let image = dir.path().join("Lecture 7.pdf/fig 1.png");
+        let svg = "<svg viewBox=\"0 0 1 1\"></svg>";
+
+        let rel = store_svg(&note, &image.to_string_lossy(), svg)
+            .await
+            .unwrap();
+
+        assert_eq!(rel, "Lecture%207.assets/fig%201-redraw.svg");
+        let file = dir.path().join("Lecture 7.assets/fig 1-redraw.svg");
+        assert_eq!(std::fs::read_to_string(file).unwrap(), svg);
     }
 
     #[tokio::test]

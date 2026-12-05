@@ -82,6 +82,72 @@ pub fn block(source: &str, image: &str) -> String {
     )
 }
 
+const SVG_PROMPT: &str =
+    "Redraw the figure in the image as one self-contained SVG with a viewBox. \
+Keep every shape, label and position as drawn, in the figure's own language. Use plain shapes and \
+text only: no script, no external references. Answer with the SVG source only.";
+
+fn svg_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": { "svg": { "type": "string" } },
+        "required": ["svg"],
+        "additionalProperties": false
+    })
+}
+
+/// The SVG is shown as an `<img>`, where script never runs, but it is a file
+/// in the workspace that other tools open, so active content is refused.
+pub fn validate_svg(source: &str) -> Result<(), String> {
+    let s = source.trim();
+    if !s.starts_with("<svg") || !s.ends_with("</svg>") {
+        return Err("not an SVG document".into());
+    }
+    let lower = s.to_ascii_lowercase();
+    for banned in ["<script", "<foreignobject", "javascript:", "<!entity"] {
+        if lower.contains(banned) {
+            return Err(format!("the SVG contains `{banned}`"));
+        }
+    }
+    if lower
+        .split(|c: char| c.is_whitespace() || c == '"' || c == '\'')
+        .any(|w| w.starts_with("on") && w.contains('='))
+    {
+        return Err("the SVG contains an event handler".into());
+    }
+    Ok(())
+}
+
+/// The Markdown block embedding the redrawn SVG at `svg` and the original at
+/// `image` (both Markdown-ready paths).
+pub fn svg_block(svg: &str, image: &str) -> String {
+    format!(
+        "<!--src:ai-->\n![]({svg})\n\n> [!warning] Draft diagram\n> Redrawn by AI as SVG from ![]({image}). Check it against the image.\n"
+    )
+}
+
+/// Redraws the PNG `image` as SVG source, for figures Mermaid cannot express
+/// (rings, number lines). An invalid result is an error; nothing is written.
+pub async fn convert_svg<P: Provider>(ai: &Ai<P>, image: &[u8]) -> Result<String, AiError> {
+    let out = ai
+        .generate_with_images(SVG_PROMPT, &[image.to_vec()], &svg_schema())
+        .await?;
+    let svg = out["svg"]
+        .as_str()
+        .ok_or_else(|| AiError::Provider("the model returned no svg".into()))?;
+    validate_svg(svg).map_err(AiError::Provider)?;
+    Ok(svg.trim().to_string())
+}
+
+/// `convert_svg` with the real provider, for a course that has AI on.
+pub async fn convert_svg_for_course(
+    course: &crate::course::Course,
+    image: &[u8],
+) -> Result<String, AiError> {
+    let ai = Ai::for_course(course, super::claude::ClaudeCli::new(None))?;
+    convert_svg(&ai, image).await
+}
+
 /// Redraws the PNG `image` as a draft Mermaid block. An invalid result is an
 /// error naming what is wrong; nothing is written.
 pub async fn convert<P: Provider>(
@@ -129,7 +195,7 @@ mod tests {
             _: &Value,
         ) -> Result<Value, AiError> {
             assert_eq!(images.len(), 1);
-            Ok(json!({ "mermaid": self.0 }))
+            Ok(json!({ "mermaid": self.0, "svg": self.0 }))
         }
         async fn evaluate(&self, _: &str, _: &str) -> Result<Evaluation, AiError> {
             unreachable!()
@@ -166,6 +232,35 @@ mod tests {
                 other => panic!("{bad:?}: {other:?}"),
             }
         }
+    }
+
+    #[tokio::test]
+    async fn a_figure_mermaid_cannot_express_becomes_a_checked_svg() {
+        let course = parse_marker(Path::new("c"), r#"{"ai": true}"#);
+        let ok = "<svg viewBox=\"0 0 9 9\"><circle r=\"4\"/></svg>";
+        let ai = Ai::for_course(&course, Fake(ok)).unwrap();
+        assert_eq!(convert_svg(&ai, b"png").await.unwrap(), ok);
+
+        for (bad, why) in [
+            ("", "not an SVG"),
+            ("<svg><script>x</script></svg>", "<script"),
+            ("<svg onload=\"x()\"></svg>", "event handler"),
+            ("<svg><a href=\"javascript:x\"/></svg>", "javascript:"),
+        ] {
+            let ai = Ai::for_course(&course, Fake(bad)).unwrap();
+            match convert_svg(&ai, b"png").await {
+                Err(AiError::Provider(m)) => assert!(m.contains(why), "{bad:?}: {m}"),
+                other => panic!("{bad:?}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn the_svg_block_is_a_draft_embedding_both_images() {
+        let b = svg_block("L.assets/fig-redraw.svg", "L.pdf/fig%201.png");
+        assert!(b.starts_with("<!--src:ai-->\n![](L.assets/fig-redraw.svg)"));
+        assert!(b.contains("[!warning] Draft diagram"));
+        assert!(b.contains("![](L.pdf/fig%201.png)"));
     }
 
     #[tokio::test]
