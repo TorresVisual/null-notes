@@ -10,7 +10,7 @@ use super::recall::{approved_concepts, cited_slides, traced};
 use super::{draft, Ai, AiError, Provider};
 use crate::commands::notes::split_frontmatter;
 use crate::course::Course;
-use crate::study_item::{render_item, source_hash, Content, Item, Kind, Question, STUDY_DIR};
+use crate::study_item::{source_hash, Content, Item, Kind, Question, STUDY_DIR};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::path::Path;
@@ -215,7 +215,7 @@ pub async fn write(
     };
     for (n, e) in exercises.iter().enumerate() {
         let path = dir.join(format!("{lecture} exercise {}.md", n + 1));
-        match draft::submit(&path, &render_item(&item_of(e, lecture, note))).await? {
+        match draft::submit_item(&path, item_of(e, lecture, note)).await? {
             draft::Outcome::Written => report.written += 1,
             draft::Outcome::Kept => report.kept += 1,
         }

@@ -5,6 +5,7 @@
 use crate::commands::notes::write_atomic;
 use crate::commands::sidecar_dir_for;
 use crate::properties::{parse_properties, set_property};
+use crate::study_item::{render_item, Item};
 use std::path::{Path, PathBuf};
 
 pub const VERSIONS: &str = "versions";
@@ -59,6 +60,21 @@ pub async fn submit(note: &Path, generated: &str) -> anyhow::Result<Outcome> {
     }
     write_atomic(note, &draft).await?;
     Ok(Outcome::Written)
+}
+
+/// Like [`submit`] for a study item: the item's `version` is its place in the
+/// note's history (`v0003.md` is version 3), so an attempt can cite the exact
+/// text it answered.
+pub async fn submit_item(note: &Path, mut item: Item) -> anyhow::Result<Outcome> {
+    item.version = versions(note).await.len() as u32 + 1;
+    submit(note, &render_item(&item)).await
+}
+
+/// The text of history version `n` (1-based), if it exists.
+pub async fn version_text(note: &Path, n: u32) -> Option<String> {
+    let path =
+        Path::new(&sidecar_dir_for(&note.to_string_lossy(), VERSIONS)).join(format!("v{n:04}.md"));
+    tokio::fs::read_to_string(path).await.ok()
 }
 
 /// Appends `text` to the note's history without touching the note.
@@ -131,6 +147,46 @@ mod tests {
         assert_eq!(v.len(), 2);
         assert!(read(&v[0]).await.contains("First draft."));
         assert!(read(&v[1]).await.contains("Second draft."));
+    }
+
+    #[tokio::test]
+    async fn regenerating_an_item_bumps_its_version_and_keeps_the_old_text() {
+        use crate::study_item::{parse_item, Content, Kind};
+        let tmp = tempfile::tempdir().unwrap();
+        let note = tmp.path().join("Item.md");
+        let item = |card: &str| Item {
+            kind: Kind::Flashcard,
+            concepts: Vec::new(),
+            source: "ai".into(),
+            version: 1,
+            source_hash: None,
+            difficulty: None,
+            verified: None,
+            content: Content::Cards(card.into()),
+        };
+        submit_item(
+            &note,
+            item(
+                "A :: one
+",
+            ),
+        )
+        .await
+        .unwrap();
+        submit_item(
+            &note,
+            item(
+                "A :: two
+",
+            ),
+        )
+        .await
+        .unwrap();
+        assert_eq!(parse_item(&read(&note).await).unwrap().version, 2);
+        let first = version_text(&note, 1).await.unwrap();
+        assert_eq!(parse_item(&first).unwrap().version, 1);
+        assert!(first.contains("A :: one"));
+        assert!(version_text(&note, 3).await.is_none());
     }
 
     #[tokio::test]

@@ -18,7 +18,7 @@ Frontmatter:
 | `type` | `flashcard`, `recall`, `exercise`, `coding`. Required; anything else is refused. |
 | `concepts` | Wiki-links to concept notes the item is evidence for. |
 | `source` | Where it came from: `user` (default), `ai`, or a link such as `[[Lecture 03#s12]]`. |
-| `version` | Integer, default 1. Bump it when an edit changes what a correct answer is. |
+| `version` | Integer, default 1. Generation sets it to the item's place in its history (`<Item>.versions/vNNNN.md`, via `draft::submit_item`), so regenerating gives version 2 and keeps version 1's text (`draft::version_text`). An attempt's `item_version` cites it. Bump it by hand when an edit changes what a correct answer is. |
 | `source_hash` | `study_item::source_hash` of the source note's body when the item was made. Reindex compares it with the note now (`db/study.rs`) and sets `study_items.outdated`; nothing is rewritten, attempts included. No hash, no flag. |
 
 Body:

@@ -15,7 +15,7 @@ use super::{draft, Ai, AiError, Provider};
 use crate::commands::code_run::{detect_python_command, python_argv};
 use crate::commands::notes::split_frontmatter;
 use crate::course::Course;
-use crate::study_item::{render_item, source_hash, Content, Item, Kind, Question, STUDY_DIR};
+use crate::study_item::{source_hash, Content, Item, Kind, Question, STUDY_DIR};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::future::Future;
@@ -285,7 +285,7 @@ pub async fn write(
     };
     for (n, c) in challenges.iter().enumerate() {
         let path = dir.join(format!("{lecture} coding {}.md", n + 1));
-        match draft::submit(&path, &render_item(&item_of(c, lecture, note, language))).await? {
+        match draft::submit_item(&path, item_of(c, lecture, note, language)).await? {
             draft::Outcome::Written => report.written += 1,
             draft::Outcome::Kept => report.kept += 1,
         }

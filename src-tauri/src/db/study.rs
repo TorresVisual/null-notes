@@ -133,6 +133,7 @@ mod tests {
             t: "2026-12-05T10:00:00Z".into(),
             kind: "recall".into(),
             item: "Study/Halting Recall.md#q1".into(),
+            item_version: None,
             concepts: vec![],
             answer: "Because.".into(),
             result: AttemptResult {

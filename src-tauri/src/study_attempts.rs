@@ -18,6 +18,9 @@ pub struct Attempt {
     pub t: String,
     pub kind: String,
     pub item: String,
+    /// The item's `version` when answered; lines from before versioning have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item_version: Option<u32>,
     pub concepts: Vec<String>,
     pub answer: String,
     pub result: AttemptResult,
@@ -118,6 +121,7 @@ mod tests {
             t: "2026-12-04T10:12:03Z".into(),
             kind: "recall".into(),
             item: "Study/Halting Problem Recall.md#q3".into(),
+            item_version: Some(1),
             concepts: vec!["Concepts/Halting Problem.md".into()],
             answer: "It cannot be decided.".into(),
             result: AttemptResult {
@@ -127,6 +131,15 @@ mod tests {
             },
             supersedes: None,
         }
+    }
+
+    #[test]
+    fn a_line_from_before_versioning_still_reads_and_the_version_round_trips() {
+        let old = r#"{"v":1,"id":"1","t":"t","kind":"recall","item":"a.md#q1","concepts":[],"answer":"x","result":{"score":1.0,"by":"ai"}}"#;
+        let parsed = parse(old);
+        assert_eq!(parsed[0].item_version, None);
+        let line = serde_json::to_string(&attempt("2")).unwrap();
+        assert_eq!(parse(&line)[0].item_version, Some(1));
     }
 
     #[tokio::test]
