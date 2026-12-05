@@ -141,6 +141,7 @@ mod tests {
                 by: "ai".into(),
                 note: None,
             },
+            hints_used: 0,
             supersedes: None,
         };
         append(&attempts, &attempt).await.unwrap();

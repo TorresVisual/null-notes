@@ -20,6 +20,8 @@ pub struct PracticeQuestion {
     pub id: String,
     pub concepts: Vec<String>,
     pub prompt: String,
+    /// Nudges toward the answer, gentlest first; the runner opens them one at a time.
+    pub hints: Vec<String>,
     /// The model answer, ending in a Sources line when the concepts have sources.
     pub solution: String,
 }
@@ -59,7 +61,7 @@ pub async fn questions(course_dir: &Path) -> anyhow::Result<Vec<PracticeQuestion
         let Content::Questions(qs) = &item.content else {
             continue;
         };
-        if item.kind != Kind::Recall {
+        if !matches!(item.kind, Kind::Recall | Kind::Exercise) {
             continue;
         }
         let links = source_links(&item, &concepts);
@@ -70,6 +72,7 @@ pub async fn questions(course_dir: &Path) -> anyhow::Result<Vec<PracticeQuestion
                 id: q.id.clone(),
                 concepts: item.concepts.clone(),
                 prompt: q.prompt.clone(),
+                hints: q.hints.clone(),
                 solution: with_sources(&q.answer, &links),
             });
         }
@@ -77,7 +80,14 @@ pub async fn questions(course_dir: &Path) -> anyhow::Result<Vec<PracticeQuestion
     Ok(out)
 }
 
-fn attempt(item: &Item, file: &str, id: &str, answer: &str, result: AttemptResult) -> Attempt {
+fn attempt(
+    item: &Item,
+    file: &str,
+    id: &str,
+    answer: &str,
+    result: AttemptResult,
+    hints_used: u32,
+) -> Attempt {
     Attempt {
         v: SCHEMA_VERSION,
         id: uuid::Uuid::new_v4().to_string(),
@@ -92,6 +102,7 @@ fn attempt(item: &Item, file: &str, id: &str, answer: &str, result: AttemptResul
             .collect(),
         answer: answer.into(),
         result,
+        hints_used,
         supersedes: None,
     }
 }
@@ -104,9 +115,14 @@ pub async fn grade(
     id: &str,
     answer: &str,
     score: f64,
+    hints_used: u32,
 ) -> anyhow::Result<()> {
     anyhow::ensure!((0.0..=1.0).contains(&score), "a grade is between 0 and 1");
-    let (parsed, _) = find(course_dir, item, id).await?;
+    let (parsed, question) = find(course_dir, item, id).await?;
+    anyhow::ensure!(
+        hints_used as usize <= question.hints.len(),
+        "more hints used than the question has"
+    );
     let result = AttemptResult {
         score,
         by: "self".into(),
@@ -114,7 +130,7 @@ pub async fn grade(
     };
     study_attempts::append(
         &study_attempts::device_file(course_dir, device_id),
-        &attempt(&parsed, item, id, answer, result),
+        &attempt(&parsed, item, id, answer, result, hints_used),
     )
     .await
 }
@@ -140,7 +156,7 @@ pub async fn critique_answer<P: Provider>(
     };
     study_attempts::append(
         &study_attempts::device_file(course_dir, device_id),
-        &attempt(&parsed, item, id, answer, result),
+        &attempt(&parsed, item, id, answer, result, 0),
     )
     .await
     .map_err(|e| AiError::Provider(e.to_string()))?;
@@ -226,7 +242,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(c.follow_up.as_deref(), Some("Why diagonal?"));
-        grade(tmp.path(), "dev", "a.md", "q1", "It loops.", 0.5)
+        grade(tmp.path(), "dev", "a.md", "q1", "It loops.", 0.5, 0)
             .await
             .unwrap();
         let all = study_attempts::read_all(tmp.path()).await.unwrap();
@@ -242,15 +258,56 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn exercises_carry_hints_and_the_grade_records_how_many_were_used() {
+        let tmp = course().await;
+        tokio::fs::write(
+            tmp.path().join(STUDY_DIR).join("e.md"),
+            "---
+type: exercise
+concepts:
+  - \"[[Halting]]\"
+status: approved
+---
+## q1
+
+Prove it.
+
+> [!hint]
+> Diagonal.
+
+> [!hint]
+> Assume H exists.
+
+> [!answer]
+> By contradiction.
+",
+        )
+        .await
+        .unwrap();
+        let qs = questions(tmp.path()).await.unwrap();
+        let e = qs.iter().find(|q| q.item == "e.md").unwrap();
+        assert_eq!(e.hints, ["Diagonal.", "Assume H exists."]);
+        assert!(e.solution.ends_with("Sources: [[Lecture 03#s12]]"));
+        grade(tmp.path(), "dev", "e.md", "q1", "x", 0.5, 2)
+            .await
+            .unwrap();
+        assert!(grade(tmp.path(), "dev", "e.md", "q1", "x", 0.5, 3)
+            .await
+            .is_err());
+        let all = study_attempts::read_all(tmp.path()).await.unwrap();
+        assert_eq!((all[0].kind.as_str(), all[0].hints_used), ("exercise", 2));
+    }
+
+    #[tokio::test]
     async fn a_draft_or_unknown_question_cannot_be_graded() {
         let tmp = course().await;
-        assert!(grade(tmp.path(), "dev", "b.md", "q1", "x", 1.0)
+        assert!(grade(tmp.path(), "dev", "b.md", "q1", "x", 1.0, 0)
             .await
             .is_err());
-        assert!(grade(tmp.path(), "dev", "a.md", "q9", "x", 1.0)
+        assert!(grade(tmp.path(), "dev", "a.md", "q9", "x", 1.0, 0)
             .await
             .is_err());
-        assert!(grade(tmp.path(), "dev", "a.md", "q1", "x", 2.0)
+        assert!(grade(tmp.path(), "dev", "a.md", "q1", "x", 2.0, 0)
             .await
             .is_err());
     }

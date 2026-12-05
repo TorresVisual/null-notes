@@ -87,8 +87,8 @@ export const api = {
       invoke<PracticeQuestion[]>('practice_questions', { workspace, coursePath }),
     critiqueAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string) =>
       invoke<Critique>('critique_answer', { workspace, coursePath, item, id, answer }),
-    gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number) =>
-      invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score }),
+    gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number, hintsUsed: number) =>
+      invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score, hintsUsed }),
     saveEvalCandidate: (workspace: string, slidesPath: string, section: string) =>
       invoke<string>('save_eval_candidate', { workspace, slidesPath, section }),
   },

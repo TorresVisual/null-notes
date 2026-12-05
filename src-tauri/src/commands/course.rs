@@ -501,6 +501,7 @@ pub struct CritiqueView {
 
 /// Logs the student's own grade of an answer, 0 to 1.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn grade_answer(
     app: tauri::AppHandle,
     workspace: String,
@@ -509,12 +510,21 @@ pub async fn grade_answer(
     id: String,
     answer: String,
     score: f64,
+    hints_used: u32,
 ) -> Result<(), String> {
     require_within_workspace(&workspace, &course_path)?;
     let device = device_id(&app).await?;
-    crate::ai::practice::grade(Path::new(&course_path), &device, &item, &id, &answer, score)
-        .await
-        .map_err(|e| e.to_string())
+    crate::ai::practice::grade(
+        Path::new(&course_path),
+        &device,
+        &item,
+        &id,
+        &answer,
+        score,
+        hints_used,
+    )
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and

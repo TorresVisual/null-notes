@@ -23,6 +23,7 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [revealed, setRevealed] = useState(false)
+  const [hintsShown, setHintsShown] = useState(0)
   const [critique, setCritique] = useState<Critique | null>(null)
   const [followUp, setFollowUp] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -54,6 +55,7 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
     setIndex((i) => i + 1)
     setAnswer('')
     setRevealed(false)
+    setHintsShown(0)
     setCritique(null)
     setFollowUp(null)
   }
@@ -71,7 +73,7 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
         </div>
         <div className="settings-panel-body draft-list">
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
-          {questions?.length === 0 && <p className="template-empty-hint">No approved recall questions yet.</p>}
+          {questions?.length === 0 && <p className="template-empty-hint">No approved recall or exercise questions yet.</p>}
           {questions && questions.length > 0 && !question && (
             <p className="template-empty-hint">All {questions.length} questions done.</p>
           )}
@@ -86,6 +88,11 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
                   Follow-up: {followUp}
                 </p>
               )}
+              {question.hints.slice(0, hintsShown).map((hint, i) => (
+                <p key={i} className="template-empty-hint">
+                  {hint}
+                </p>
+              ))}
               <textarea
                 className="draft-text draft-item-text"
                 aria-label="Your answer"
@@ -106,7 +113,7 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
                         disabled={busy}
                         onClick={() =>
                           void run('log the grade', async () => {
-                            await api.course.gradeAnswer(workspace, coursePath, question.item, question.id, answer, g.score)
+                            await api.course.gradeAnswer(workspace, coursePath, question.item, question.id, answer, g.score, hintsShown)
                             next()
                           })
                         }
@@ -131,6 +138,11 @@ export function RecallRunner({ coursePath, onClose }: RecallRunnerProps) {
                   >
                     Check with AI
                   </button>
+                  {hintsShown < question.hints.length && (
+                    <button className="trash-action" disabled={busy} onClick={() => setHintsShown(hintsShown + 1)}>
+                      Show hint ({hintsShown + 1} of {question.hints.length})
+                    </button>
+                  )}
                   <button className="trash-action" disabled={busy} onClick={() => setRevealed(true)}>
                     Reveal answer
                   </button>

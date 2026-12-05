@@ -24,8 +24,15 @@ pub struct Attempt {
     pub concepts: Vec<String>,
     pub answer: String,
     pub result: AttemptResult,
+    /// How many of the exercise's hints the student opened before answering.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub hints_used: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub supersedes: Option<String>,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -136,6 +143,7 @@ mod tests {
                 by: "ai".into(),
                 note: None,
             },
+            hints_used: 0,
             supersedes: None,
         }
     }

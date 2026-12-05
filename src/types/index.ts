@@ -184,6 +184,7 @@ export interface PracticeQuestion {
   id: string
   concepts: string[]
   prompt: string
+  hints: string[]
   solution: string
 }
 
