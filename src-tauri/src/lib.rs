@@ -305,6 +305,7 @@ pub fn run() {
             commands::course::practice_questions,
             commands::course::critique_answer,
             commands::course::grade_answer,
+            commands::course::run_challenge,
             commands::course::image_to_svg,
             commands::course::record_draft_version,
             commands::course::save_eval_candidate,

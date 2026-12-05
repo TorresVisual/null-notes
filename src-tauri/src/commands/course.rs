@@ -527,6 +527,31 @@ pub async fn grade_answer(
     .map_err(|e| e.to_string())
 }
 
+/// Runs the student's code against an approved coding item's tests. Only an
+/// explicit click reaches this, never a note open or sync.
+#[tauri::command]
+pub async fn run_challenge(
+    app: tauri::AppHandle,
+    workspace: String,
+    course_path: String,
+    item: String,
+    id: String,
+    code: String,
+) -> Result<bool, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let device = device_id(&app).await?;
+    crate::ai::practice::run_challenge(
+        Path::new(&course_path),
+        &device,
+        &item,
+        &id,
+        &code,
+        &crate::ai::coding::run_tests,
+    )
+    .await
+    .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

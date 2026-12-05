@@ -30,10 +30,20 @@ fn practicable(text: &str) -> bool {
     matches!(draft::status_of(text).as_deref(), None | Some("approved"))
 }
 
-async fn find(course_dir: &Path, item: &str, id: &str) -> anyhow::Result<(Item, Question)> {
+async fn find(
+    course_dir: &Path,
+    item: &str,
+    id: &str,
+    approved_only: bool,
+) -> anyhow::Result<(Item, Question)> {
     for (path, text) in items::notes(course_dir).await? {
         let file = path.file_name().map(|n| n.to_string_lossy().into_owned());
-        if file.as_deref() != Some(item) || !practicable(&text) {
+        let allowed = if approved_only {
+            draft::status_of(&text).as_deref() == Some("approved")
+        } else {
+            practicable(&text)
+        };
+        if file.as_deref() != Some(item) || !allowed {
             continue;
         }
         let parsed = parse_item(&text).map_err(anyhow::Error::msg)?;
@@ -118,7 +128,7 @@ pub async fn grade(
     hints_used: u32,
 ) -> anyhow::Result<()> {
     anyhow::ensure!((0.0..=1.0).contains(&score), "a grade is between 0 and 1");
-    let (parsed, question) = find(course_dir, item, id).await?;
+    let (parsed, question) = find(course_dir, item, id, false).await?;
     anyhow::ensure!(
         hints_used as usize <= question.hints.len(),
         "more hints used than the question has"
@@ -135,6 +145,42 @@ pub async fn grade(
     .await
 }
 
+/// Runs the student's `code` against an approved coding item's tests and logs
+/// the outcome as a `by: "check"` attempt: the tests decide, not the AI. A
+/// item must carry `status: approved`; a draft or an item with no status is
+/// never found, so unreviewed test code cannot run.
+pub async fn run_challenge<R, F>(
+    course_dir: &Path,
+    device_id: &str,
+    item: &str,
+    id: &str,
+    code: &str,
+    run: &R,
+) -> anyhow::Result<bool>
+where
+    R: Fn(String, String, String) -> F,
+    F: std::future::Future<Output = Option<bool>>,
+{
+    let (parsed, question) = find(course_dir, item, id, true).await?;
+    let (Some(language), Some(tests)) = (question.language.clone(), question.tests.clone()) else {
+        anyhow::bail!("this question has no tests to run");
+    };
+    let Some(passed) = run(language, code.to_string(), tests).await else {
+        anyhow::bail!("these tests cannot be run here");
+    };
+    let result = AttemptResult {
+        score: if passed { 1.0 } else { 0.0 },
+        by: "check".into(),
+        note: None,
+    };
+    study_attempts::append(
+        &study_attempts::device_file(course_dir, device_id),
+        &attempt(&parsed, item, id, code, result, 0),
+    )
+    .await?;
+    Ok(passed)
+}
+
 /// Critiques `answer` and logs the critique as advice, not evidence.
 pub async fn critique_answer<P: Provider>(
     ai: &Ai<P>,
@@ -144,7 +190,7 @@ pub async fn critique_answer<P: Provider>(
     id: &str,
     answer: &str,
 ) -> Result<Critique, AiError> {
-    let (parsed, question) = find(course_dir, item, id)
+    let (parsed, question) = find(course_dir, item, id, false)
         .await
         .map_err(|e| AiError::Provider(e.to_string()))?;
     let concepts = recall::approved(course_dir).await;
@@ -310,5 +356,115 @@ Prove it.
         assert!(grade(tmp.path(), "dev", "a.md", "q1", "x", 2.0, 0)
             .await
             .is_err());
+    }
+
+    const CODING: &str = "---
+type: coding
+status: STATUS
+---
+## q1
+
+Write f.
+
+```python starter
+def f(x):
+    pass
+```
+
+```python tests
+assert f(1) == 1
+```
+
+> [!answer]
+> def f(x):
+>     return x
+";
+
+    async fn coding_course(status: &str) -> tempfile::TempDir {
+        let tmp = course().await;
+        let text = CODING.replace("STATUS", status);
+        tokio::fs::write(tmp.path().join(STUDY_DIR).join("c.md"), text)
+            .await
+            .unwrap();
+        tmp
+    }
+
+    #[tokio::test]
+    async fn a_challenge_passes_or_fails_by_its_tests_and_both_are_evidence() {
+        let tmp = coding_course("approved").await;
+        let seen = std::sync::Mutex::new(Vec::new());
+        let runner = |lang: String, code: String, tests: String| {
+            seen.lock().unwrap().push((lang, tests));
+            async move { Some(code.contains("return x")) }
+        };
+        let ok = run_challenge(
+            tmp.path(),
+            "dev",
+            "c.md",
+            "q1",
+            "def f(x): return x",
+            &runner,
+        )
+        .await
+        .unwrap();
+        let bad = run_challenge(tmp.path(), "dev", "c.md", "q1", "def f(x): pass", &runner)
+            .await
+            .unwrap();
+        assert_eq!((ok, bad), (true, false));
+        assert_eq!(
+            seen.lock().unwrap()[0],
+            ("python".into(), "assert f(1) == 1".into())
+        );
+        let all = study_attempts::read_all(tmp.path()).await.unwrap();
+        let logged: Vec<_> = all
+            .iter()
+            .map(|a| (a.result.by.as_str(), a.result.score))
+            .collect();
+        assert_eq!(logged, [("check", 1.0), ("check", 0.0)]);
+        assert!(all.iter().all(study_attempts::is_evidence));
+    }
+
+    #[tokio::test]
+    async fn a_draft_challenge_never_runs() {
+        let tmp = coding_course("draft").await;
+        let never = |_: String, _: String, _: String| async { panic!("draft code must not run") };
+        assert!(run_challenge(tmp.path(), "dev", "c.md", "q1", "x", &never)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn a_challenge_without_a_status_never_runs() {
+        let tmp = coding_course("approved").await;
+        let path = tmp.path().join(STUDY_DIR).join("c.md");
+        let text = tokio::fs::read_to_string(&path).await.unwrap();
+        tokio::fs::write(
+            &path,
+            text.replace(
+                "status: approved
+",
+                "",
+            ),
+        )
+        .await
+        .unwrap();
+        let never =
+            |_: String, _: String, _: String| async { panic!("unreviewed code must not run") };
+        assert!(run_challenge(tmp.path(), "dev", "c.md", "q1", "x", &never)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn a_challenge_that_cannot_be_run_logs_nothing() {
+        let tmp = coding_course("approved").await;
+        let cannot = |_: String, _: String, _: String| async { None };
+        assert!(run_challenge(tmp.path(), "dev", "c.md", "q1", "x", &cannot)
+            .await
+            .is_err());
+        assert!(study_attempts::read_all(tmp.path())
+            .await
+            .unwrap()
+            .is_empty());
     }
 }
