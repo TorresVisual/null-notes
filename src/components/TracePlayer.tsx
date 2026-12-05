@@ -4,6 +4,24 @@ import type { LineMap, TraceFrame } from '../lib/tracePlayer'
 
 const SPEEDS = [0.5, 1, 2, 4]
 
+const isNumbers = (v: unknown): v is number[] => Array.isArray(v) && v.every((x) => typeof x === 'number')
+
+function Bars({ values, compare, swap }: { values: number[]; compare: unknown; swap: unknown }) {
+  const max = Math.max(...values, 1)
+  const marked = (v: unknown, i: number) => isNumbers(v) && v.includes(i)
+  return (
+    <div className="trace-player-bars" aria-hidden="true">
+      {values.map((v, i) => (
+        <div
+          key={i}
+          className={marked(swap, i) ? 'trace-player-bar swap' : marked(compare, i) ? 'trace-player-bar compare' : 'trace-player-bar'}
+          style={{ height: `${Math.max((v / max) * 100, 2)}%` }}
+        />
+      ))}
+    </div>
+  )
+}
+
 interface TracePlayerProps {
   code: string
   frames: TraceFrame[]
@@ -25,6 +43,7 @@ export function TracePlayer({ code, frames, map }: TracePlayerProps) {
           </div>
         ))}
       </pre>
+      {frame && isNumbers(frame.vars.a) && <Bars values={frame.vars.a} compare={frame.vars.compare} swap={frame.vars.swap} />}
       <div className="trace-player-vars">
         {frame &&
           Object.entries(frame.vars).map(([name, value]) => (

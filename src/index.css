@@ -3854,6 +3854,10 @@ li .fold-toggle { left: -2.4em; }
 .algorithm-block pre { margin: 0; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; }
 .trace-player-line { padding: 0 6px; border-radius: 3px; }
 .trace-player-line.active { background: #fde68a; color: #222; }
+.trace-player-bars { display: flex; align-items: flex-end; gap: 2px; height: 80px; margin-top: 8px; }
+.trace-player-bar { flex: 1; background: #94a3b8; border-radius: 2px 2px 0 0; }
+.trace-player-bar.compare { background: #f59e0b; }
+.trace-player-bar.swap { background: #ef4444; }
 .trace-player-vars { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; min-height: 18px; color: #444; font: 12px var(--font-mono); }
 .trace-player-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #444; font-size: 12px; }
 .trace-player-controls button { min-width: 28px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; cursor: pointer; }
