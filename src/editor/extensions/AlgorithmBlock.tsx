@@ -234,6 +234,8 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(source)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const notePath: string = editor.storage.noteContext.notePath
+  const inCourse = useNotesStore((s) => s.courses.some((c) => notePath.startsWith(c.path + '/') || notePath.startsWith(c.path + '\\')))
   const { code, trace } = splitAlgorithm(source)
   const frames = useMemo(() => parseFrames(trace), [trace])
   const map = useMemo(() => parseLineMap(trace), [trace])
@@ -309,7 +311,19 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
           {dpSpec && editor.isEditable && (
             <DpControls key={source} spec={dpSpec} onChange={(next) => next !== source && updateAttributes({ source: next })} />
           )}
-          <TracePlayer code={code} frames={frames} map={map} graph={graph} dp={dpSpec ?? undefined} />
+          <TracePlayer
+            code={code}
+            frames={frames}
+            map={map}
+            graph={graph}
+            dp={dpSpec ?? undefined}
+            onPredict={
+              inCourse
+                ? (frame, answer, score) =>
+                    void api.course.logPrediction(useWorkspaceStore.getState().path ?? '', notePath, frame, answer, score).catch(() => undefined)
+                : undefined
+            }
+          />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>
               Edit

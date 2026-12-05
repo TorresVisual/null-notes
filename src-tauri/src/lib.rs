@@ -15,6 +15,7 @@ pub mod logging;
 pub mod models;
 pub mod note_text;
 pub mod pdf;
+pub mod predict_evidence;
 pub mod properties;
 pub mod sm2;
 pub mod spell;
@@ -306,6 +307,7 @@ pub fn run() {
             commands::course::practice_questions,
             commands::course::critique_answer,
             commands::course::grade_answer,
+            commands::course::log_prediction,
             commands::course::run_challenge,
             commands::course::check_pseudocode,
             commands::course::image_to_svg,

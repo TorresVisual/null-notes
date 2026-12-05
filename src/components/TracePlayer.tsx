@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useTracePlayer } from '../hooks/useTracePlayer'
 import { activeLine } from '../lib/tracePlayer'
+import { scorePrediction } from '../lib/predictStep'
 import type { LineMap, TraceFrame } from '../lib/tracePlayer'
 import type { Graph } from '../lib/graphTraces'
 import { isTree } from '../lib/treeTraces'
@@ -148,10 +150,14 @@ interface TracePlayerProps {
   map: LineMap
   graph?: Graph
   dp?: DpSpec
+  onPredict?: (frame: number, answer: string, score: number) => void
 }
 
-export function TracePlayer({ code, frames, map, graph, dp }: TracePlayerProps) {
+export function TracePlayer({ code, frames, map, graph, dp, onPredict }: TracePlayerProps) {
   const { state, dispatch } = useTracePlayer(frames.length)
+  const [predicting, setPredicting] = useState(false)
+  const [guess, setGuess] = useState<Record<string, string>>({})
+  const [scored, setScored] = useState<{ index: number; score: number } | null>(null)
   const frame = frames[state.index]
   const lines = code.split('\n')
   const active = activeLine(frame, map, lines.length)
@@ -179,6 +185,49 @@ export function TracePlayer({ code, frames, map, graph, dp }: TracePlayerProps) 
             </span>
           ))}
       </div>
+      {predicting && frame && state.index < frames.length - 1 && (
+        <div className="trace-player-predict">
+          <span>Predict the next step</span>
+          {Object.entries(frame.vars).map(([name, value]) => (
+            <label key={name}>
+              {name} =
+              <input
+                aria-label={`Predict ${name}`}
+                value={guess[name] ?? JSON.stringify(value)}
+                disabled={scored?.index === state.index}
+                onChange={(e) => setGuess({ ...guess, [name]: e.target.value })}
+              />
+            </label>
+          ))}
+          {scored?.index === state.index ? (
+            <>
+              <span role="status">{Math.round(scored.score * 100)}% correct</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setGuess({})
+                  dispatch({ type: 'step', by: 1 })
+                }}
+              >
+                Next step
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                const full = Object.fromEntries(Object.entries(frame.vars).map(([n, v]) => [n, guess[n] ?? JSON.stringify(v)]))
+                const score = scorePrediction(frames, state.index, full)
+                if (score === null) return
+                setScored({ index: state.index, score })
+                onPredict?.(state.index, JSON.stringify(full), score)
+              }}
+            >
+              Check
+            </button>
+          )}
+        </div>
+      )}
       <div className="trace-player-controls">
         <button type="button" aria-label="Previous step" onClick={() => dispatch({ type: 'step', by: -1 })}>
           ‹
@@ -204,6 +253,19 @@ export function TracePlayer({ code, frames, map, graph, dp }: TracePlayerProps) 
         <span>
           {state.index + 1} / {frames.length}
         </span>
+        {onPredict && (
+          <button
+            type="button"
+            aria-pressed={predicting}
+            onClick={() => {
+              setPredicting(!predicting)
+              setGuess({})
+              dispatch({ type: 'pause' })
+            }}
+          >
+            Predict
+          </button>
+        )}
         <select
           aria-label="Speed"
           value={state.speed}

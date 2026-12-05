@@ -529,6 +529,25 @@ pub async fn grade_answer(
     .map_err(|e| e.to_string())
 }
 
+/// Logs a scored next-step prediction on an algorithm trace; the frontend
+/// scored it deterministically from the trace.
+#[tauri::command]
+pub async fn log_prediction(
+    app: tauri::AppHandle,
+    db: State<'_, DbPool>,
+    workspace: String,
+    note_path: String,
+    frame: u32,
+    answer: String,
+    score: f64,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &note_path)?;
+    let device = device_id(&app).await?;
+    crate::predict_evidence::log(&db, &workspace, &note_path, frame, &answer, score, &device)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Runs the student's code against an approved coding item's tests. Only an
 /// explicit click reaches this, never a note open or sync.
 #[tauri::command]

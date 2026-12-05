@@ -3862,6 +3862,9 @@ li .fold-toggle { left: -2.4em; }
 .trace-player-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #444; font-size: 12px; }
 .trace-player-controls button { min-width: 28px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; cursor: pointer; }
 .trace-player-controls input[type="range"] { flex: 1; min-width: 80px; }
+.trace-player-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: #444; }
+.trace-player-predict input { width: 90px; padding: 2px 4px; border: 1px solid #bbb; border-radius: 4px; }
+.trace-player-predict button { padding: 2px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #222; cursor: pointer; }
 .trace-player-graph { display: block; width: 220px; max-width: 100%; margin-top: 8px; }
 .graph-edge line { stroke: #94a3b8; stroke-width: 1.5; }
 .graph-edge.on line { stroke: #ef4444; stroke-width: 2.5; }

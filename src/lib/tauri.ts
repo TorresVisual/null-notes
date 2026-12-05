@@ -89,6 +89,8 @@ export const api = {
       invoke<Critique>('critique_answer', { workspace, coursePath, item, id, answer }),
     gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number, hintsUsed: number) =>
       invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score, hintsUsed }),
+    logPrediction: (workspace: string, notePath: string, frame: number, answer: string, score: number) =>
+      invoke<void>('log_prediction', { workspace, notePath, frame, answer, score }),
     runChallenge: (workspace: string, coursePath: string, item: string, id: string, code: string) =>
       invoke<boolean>('run_challenge', { workspace, coursePath, item, id, code }),
     checkPseudocode: (workspace: string, coursePath: string, item: string, id: string, code: string) =>

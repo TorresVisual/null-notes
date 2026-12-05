@@ -12,3 +12,4 @@ save_settings        # settings come from the IDE's own configuration
 split_into_tasks     # task view is not in the IDE
 write_ink            # ink and PDF pages are display only
 draft_trace          # courses are not in the IDE
+log_prediction       # courses are not in the IDE
