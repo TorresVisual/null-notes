@@ -1,0 +1,50 @@
+# Concept mastery
+
+## Summary
+
+Each approved concept in a course has a state: Unfamiliar, Learning, Developing, Strong or Mastered. The state comes from the student's [evidence](evidence.md) by written rules, and the Mastery view (course overview > Mastery) lists the evidence behind every state, with the points each attempt earned and the reason for the state. The same state drives what to study next, when a concept is due for review, and which practice item is offered.
+
+## Where
+
+- [study/mastery.rs](../../../src-tauri/src/study/mastery.rs): `assess`, the weights and thresholds (the rules are in its header table).
+- [study/view.rs](../../../src-tauri/src/study/view.rs): `build`, state plus evidence rows per concept.
+- [study/queue.rs](../../../src-tauri/src/study/queue.rs): `recommend`, the study queue.
+- [study/schedule.rs](../../../src-tauri/src/study/schedule.rs): `review`, per-concept spaced review.
+- [study/practice.rs](../../../src-tauri/src/study/practice.rs): `next`, the practice item picker.
+- [commands/course.rs](../../../src-tauri/src/commands/course.rs): `course_mastery`, `course_queue`, `course_reviews`.
+- [MasteryView.tsx](../../../src/components/MasteryView.tsx): the dialog.
+- [mastery.e2e.ts](../../../e2e/specs/mastery.e2e.ts): practice to mastery view.
+
+## How it works
+
+A success is an evidence attempt scoring at least 0.7. Each success earns its kind's weight: `exam`, `exercise`, `coding` 3; `predict` 2; `recall`, `flashcard` and the rest 1. A miss earns 0.
+
+| State | Needs |
+|---|---|
+| Unfamiliar | no evidence attempt |
+| Learning | at least one evidence attempt |
+| Developing | 2 points |
+| Strong | 6 points, successes on 2 days, a success beyond flashcards, latest attempt a success |
+| Mastered | 12 points, exercise/coding/exam successes on 2 days, latest a success |
+
+`assess` is pure: attempts in, state, points, success days, evidence ids and reasons out. The other rules read that state:
+
+- **Queue**: score = weakness (4 for Unfamiliar down to 0) x exam urgency + 3 if the latest attempt failed + 1 per idle week (max 3). The optional `examDate` in `.course.json` raises weak concepts as it nears; every entry lists its reasons.
+- **Review**: a concept's evidence is replayed through the workspace scheduler (SM-2 or FSRS, see [schedulers](schedulers.md)); a score below 0.7 is Again, below 0.85 Hard, below 0.95 Good, else Easy.
+- **Practice**: Unfamiliar and Learning get easy items, Developing medium, Strong and Mastered hard; an item seen in the concept's last 5 attempts is not offered again.
+
+## Invariants and gotchas
+
+- Flashcards alone cap at Developing; one day of successes never reaches Strong; a failed latest attempt drops Strong to Developing.
+- AI critiques never count, whatever their score ([evidence](evidence.md)).
+- Nothing is stored: state, queue and reviews are recomputed from the log, so they cannot disagree with it.
+- Concepts are matched by path (`Concepts/<name>.md`); only approved concepts are listed.
+- A rule change moves every state at once. Change the table in `mastery.rs` and this page together.
+
+## Why
+
+Points with written weights make a state explainable ("why Developing?") and testable; demonstrating kinds outweigh recall because recognition on familiar ground is weak evidence. Requiring a second day keeps cramming from reading as understanding.
+
+## Tests
+
+`cargo test --lib study::` (rules, queue, schedule, picker); `MasteryView.test.tsx`; `e2e/specs/mastery.e2e.ts` (a graded answer moves a concept from Learning to Developing).
