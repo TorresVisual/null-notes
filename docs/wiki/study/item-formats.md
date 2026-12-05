@@ -51,6 +51,7 @@ assert f(1) == 1
 - Headings inside code fences are never questions; ordinary fences stay in the prompt.
 - Only `## q<digits>` opens a question. Text before the first one is dropped.
 - Review: a generated item carries `status: draft` and is invisible to practice until approved. `ai/items.rs` lists drafts, approves, rejects (deletes) and edits them (an edit stays a draft and must still parse); the UI is `ItemReview` ("Review items" in the course overview). `items::practicable` is the only list practice may read: it returns items with no `status` (the user's own) or `approved`, never a draft or any other status. Only notes directly in `Study/` can be reviewed.
+- Generation: `ai/recall.rs` (`generate_recall`) turns an approved lecture note into conceptual, compare and explain-from-memory `recall` drafts, one note per question (`Study/<Lecture> recall N.md`). The prompt lists the lecture's approved concepts only; a question that cites no slide the note has, or names none of those concepts, is dropped. `source` is `[[Lecture#sN]]` and `source_hash` is set, so edits to the lecture mark the item outdated. Re-running never overwrites an approved or edited item. No UI button yet.
 - Not yet wired to the index.
 
 ## Why
@@ -59,4 +60,4 @@ Items are Markdown so they trace, edit and sync like notes ([ADR 0001](../../adr
 
 ## Tests
 
-`cargo test --lib study_item` (round trip per type, fences, defaults, refusal); `cargo test --lib ai::items` (drafts hidden from practice, edits, rejection limits); `ItemReview.test.tsx`.
+`cargo test --lib study_item` (round trip per type, fences, defaults, refusal); `cargo test --lib ai::items` (drafts hidden from practice, edits, rejection limits); `cargo test --lib ai::recall` (fake provider: sources cited, untraceable dropped, drafts only); `ItemReview.test.tsx`.

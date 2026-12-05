@@ -287,6 +287,7 @@ pub fn run() {
             commands::course::image_to_mermaid,
             commands::course::draft_trace,
             commands::course::extract_concepts,
+            commands::course::generate_recall,
             commands::course::concept_drafts,
             commands::course::approve_concept,
             commands::course::reject_concept,

@@ -14,6 +14,7 @@ pub mod items;
 pub mod judge;
 pub mod lecture;
 pub mod pack;
+pub mod recall;
 pub mod trace;
 
 use crate::course::Course;
