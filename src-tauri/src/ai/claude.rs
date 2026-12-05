@@ -63,6 +63,7 @@ impl ClaudeCli {
         cmd.arg("--json-schema")
             .arg(schema.to_string())
             .args(["--tools", "", "--disable-slash-commands"])
+            .arg("--strict-mcp-config")
             .args(["--setting-sources", "project", "--no-session-persistence"])
             .args(["--system-prompt", system])
             .current_dir(scratch.path())
@@ -346,6 +347,8 @@ mod tests {
             let at = |flag: &str| args.iter().position(|a| *a == flag).unwrap();
             assert_eq!(args[at("--tools") + 1], "", "empty tool set");
             assert!(args.contains(&"--disable-slash-commands"));
+            assert!(args.contains(&"--strict-mcp-config"), "no MCP servers");
+            assert!(!args.contains(&"--mcp-config"));
             assert_eq!(fake.seen("cwd_entries.txt"), "0", "scratch cwd is empty");
             assert!(
                 !Path::new(&fake.seen("cwd.txt")).starts_with(&workspace),
