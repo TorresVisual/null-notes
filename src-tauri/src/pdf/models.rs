@@ -22,6 +22,19 @@ pub struct PendingImage {
     pub data: Vec<u8>,
 }
 
+/// An image on a slide, a candidate for conversion to a diagram. `placeholder`
+/// names the `PendingImage` holding its bytes; the box is in PDF points.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SlideFigure {
+    pub slide: usize,
+    pub placeholder: String,
+    pub left: f32,
+    pub bottom: f32,
+    pub right: f32,
+    pub top: f32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PdfMarkdownImport {
@@ -30,4 +43,7 @@ pub struct PdfMarkdownImport {
     /// 1-based slide numbers with no usable text layer (only filled when the
     /// import asks for slide anchors).
     pub flagged_slides: Vec<usize>,
+    /// The images of each slide (only filled when the import asks for slide
+    /// anchors).
+    pub figures: Vec<SlideFigure>,
 }

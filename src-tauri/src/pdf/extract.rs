@@ -85,6 +85,7 @@ pub fn pages_to_markdown_with(
     let mut next_placeholder = 0usize;
 
     let mut flagged_slides: Vec<usize> = Vec::new();
+    let mut figures: Vec<models::SlideFigure> = Vec::new();
 
     for (page_number, page) in (1..).zip(pages) {
         if slide_anchors {
@@ -105,6 +106,13 @@ pub fn pages_to_markdown_with(
                 continue;
             }
             let image_refs = take_images_as_refs(&page.images, &mut pending, &mut next_placeholder);
+            record_figures(
+                &mut figures,
+                slide_anchors,
+                page_number,
+                &page.images,
+                &image_refs,
+            );
             let markdown = layout::chars_rules_and_images_to_markdown(&[], &[], &image_refs);
             if !markdown.trim().is_empty() {
                 chunks.push(markdown.trim_end().to_string());
@@ -131,6 +139,13 @@ pub fn pages_to_markdown_with(
         for ((region, bounds), imgs) in regions.iter().zip(&region_bounds).zip(images_by_region) {
             let owned: Vec<ExtractedImage> = imgs.into_iter().cloned().collect();
             let image_refs = take_images_as_refs(&owned, &mut pending, &mut next_placeholder);
+            record_figures(
+                &mut figures,
+                slide_anchors,
+                page_number,
+                &owned,
+                &image_refs,
+            );
             let region_rules = columns::rules_for_region(&page.rules, *bounds);
             let markdown =
                 layout::chars_rules_and_images_to_markdown(region, &region_rules, &image_refs);
@@ -148,7 +163,29 @@ pub fn pages_to_markdown_with(
         markdown,
         images: pending,
         flagged_slides,
+        figures,
     }
+}
+
+/// `images` and `refs` are parallel, as `take_images_as_refs` returns them.
+fn record_figures(
+    figures: &mut Vec<models::SlideFigure>,
+    slide_anchors: bool,
+    slide: usize,
+    images: &[ExtractedImage],
+    refs: &[layout::ImageRef],
+) {
+    if !slide_anchors {
+        return;
+    }
+    figures.extend(images.iter().zip(refs).map(|(img, r)| models::SlideFigure {
+        slide,
+        placeholder: r.placeholder.clone(),
+        left: img.left,
+        bottom: img.bottom,
+        right: img.right,
+        top: img.top,
+    }));
 }
 
 /// Plain per-page text for search indexing — Pages-mode notes have no
@@ -756,6 +793,49 @@ mod tests {
                 .replace("<!--s2-->\n\n", "")
                 .replace("<!--s3-->\n\n", ""),
             pages_to_markdown(&pages).markdown
+        );
+    }
+
+    #[test]
+    fn figures_are_listed_per_slide_only_with_anchors_and_leave_the_markdown_alone() {
+        let mut first = page_of("first slide text");
+        first.images.push(image_at(72.0, 690.0, 300.0, 710.0));
+        let second = page_of("second slide text");
+        let mut third = ExtractedPage {
+            index: 2,
+            chars: vec![],
+            images: Vec::new(),
+            rules: Vec::new(),
+        };
+        third.images.push(image_at(10.0, 20.0, 110.0, 220.0));
+        let pages = [first, second, third];
+
+        let anchored = pages_to_markdown_with(&pages, true);
+        let slides: Vec<usize> = anchored.figures.iter().map(|f| f.slide).collect();
+        assert_eq!(slides, [1, 3]);
+        for figure in &anchored.figures {
+            assert!(anchored
+                .images
+                .iter()
+                .any(|i| i.placeholder == figure.placeholder));
+        }
+        assert_eq!(
+            (anchored.figures[1].left, anchored.figures[1].top),
+            (10.0, 220.0)
+        );
+
+        let plain = pages_to_markdown(&pages);
+        assert!(plain.figures.is_empty());
+        let stripped: String = anchored
+            .markdown
+            .lines()
+            .filter(|l| !l.starts_with("<!--s"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let plain_stripped: String = plain.markdown.lines().collect::<Vec<_>>().join("\n");
+        assert_eq!(
+            stripped.split_whitespace().collect::<Vec<_>>(),
+            plain_stripped.split_whitespace().collect::<Vec<_>>()
         );
     }
 
