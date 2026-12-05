@@ -324,6 +324,25 @@ pub async fn generate_flashcards(
         .map_err(|e| e.to_string())
 }
 
+/// Drafts coding challenges, each implementation task with tests its reference
+/// solution passes, from the approved lecture note at `note_path` into its
+/// course's `Study/` folder. Needs the course to have AI on.
+#[tauri::command]
+pub async fn generate_coding(
+    workspace: String,
+    note_path: String,
+) -> Result<crate::ai::concepts::Report, String> {
+    require_within_workspace(&workspace, &note_path)?;
+    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&dir), &marker);
+    crate::ai::coding::run_for_course(&course, Path::new(&note_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn concept_drafts(
     workspace: String,

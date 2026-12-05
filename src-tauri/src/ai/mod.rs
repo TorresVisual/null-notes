@@ -3,6 +3,7 @@
 //! built for a course that has opted in.
 
 pub mod claude;
+pub mod coding;
 pub mod concepts;
 pub mod diagram;
 pub mod diagram_eval;
