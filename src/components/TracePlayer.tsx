@@ -4,6 +4,8 @@ import type { LineMap, TraceFrame } from '../lib/tracePlayer'
 import type { Graph } from '../lib/graphTraces'
 import { isTree } from '../lib/treeTraces'
 import type { Tree } from '../lib/treeTraces'
+import { dpHeaders, isCells, isTable } from '../lib/dpTraces'
+import type { DpSpec, Table } from '../lib/dpTraces'
 
 const SPEEDS = [0.5, 1, 2, 4]
 
@@ -107,14 +109,48 @@ function TreeView({ tree, cur }: { tree: NonNullable<Tree>; cur: unknown }) {
   )
 }
 
+function TableView({ table, cell, deps, spec }: { table: Table; cell: unknown; deps: unknown; spec: DpSpec }) {
+  const head = dpHeaders(spec)
+  const on = isCells(deps) ? deps : []
+  const cur = isCells([cell]) ? (cell as number[]) : null
+  return (
+    <table className="trace-player-table" aria-hidden="true">
+      <thead>
+        <tr>
+          <th />
+          {head.cols.map((c, j) => (
+            <th key={j}>{c}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.map((row, i) => (
+          <tr key={i}>
+            <th>{head.rows[i]}</th>
+            {row.map((v, j) => (
+              <td
+                key={j}
+                className={cur && cur[0] === i && cur[1] === j ? 'dp-cell cur' : on.some(([r, c]) => r === i && c === j) ? 'dp-cell dep' : 'dp-cell'}
+              >
+                {v ?? ''}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 interface TracePlayerProps {
   code: string
   frames: TraceFrame[]
   map: LineMap
   graph?: Graph
+  dp?: DpSpec
 }
 
-export function TracePlayer({ code, frames, map, graph }: TracePlayerProps) {
+export function TracePlayer({ code, frames, map, graph, dp }: TracePlayerProps) {
   const { state, dispatch } = useTracePlayer(frames.length)
   const frame = frames[state.index]
   const lines = code.split('\n')
@@ -130,6 +166,9 @@ export function TracePlayer({ code, frames, map, graph }: TracePlayerProps) {
         ))}
       </pre>
       {frame && graph && <GraphView graph={graph} vars={frame.vars} />}
+      {frame && dp && isTable(frame.vars.table) && (
+        <TableView table={frame.vars.table} cell={frame.vars.cell} deps={frame.vars.deps} spec={dp} />
+      )}
       {frame && isTree(frame.vars.tree) && frame.vars.tree && <TreeView tree={frame.vars.tree} cur={frame.vars.cur} />}
       {frame && isNumbers(frame.vars.a) && <Bars values={frame.vars.a} compare={frame.vars.compare} swap={frame.vars.swap} />}
       <div className="trace-player-vars">

@@ -9,6 +9,8 @@ import { GRAPH_ALGOS, graphSource, parseGraph, parseGraphSpec } from '../../lib/
 import type { GraphAlgo, GraphSpec } from '../../lib/graphTraces'
 import { TREE_OPS, parseTreeSpec, takesKey, treeSource } from '../../lib/treeTraces'
 import type { TreeOp, TreeSpec } from '../../lib/treeTraces'
+import { DP_ALGOS, dpSource, parseDpSpec } from '../../lib/dpTraces'
+import type { DpAlgo, DpSpec } from '../../lib/dpTraces'
 
 const TRACE_MARKER = '--- trace'
 
@@ -126,6 +128,51 @@ function TreeControls({ spec, onChange }: { spec: TreeSpec; onChange: (source: s
   )
 }
 
+function DpControls({ spec, onChange }: { spec: DpSpec; onChange: (source: string) => void }) {
+  const [a, setA] = useState(spec.a)
+  const [b, setB] = useState(spec.b)
+  const [error, setError] = useState('')
+  const lcs = spec.algo === 'lcs'
+
+  function apply(next: DpSpec) {
+    try {
+      onChange(dpSource(next))
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  const field = (label: string, value: string, set: (v: string) => void, placeholder: string, size?: number) => (
+    <input
+      aria-label={label}
+      value={value}
+      size={size}
+      placeholder={placeholder}
+      onChange={(e) => set(e.target.value)}
+      onBlur={() => apply({ ...spec, a, b })}
+      onKeyDown={(e) => {
+        e.stopPropagation()
+        if (e.key === 'Enter') apply({ ...spec, a, b })
+      }}
+    />
+  )
+
+  return (
+    <div className="algorithm-block-graph">
+      <select aria-label="Algorithm" value={spec.algo} onChange={(e) => apply({ a, b, algo: e.target.value as DpAlgo })}>
+        {DP_ALGOS.map((x) => (
+          <option key={x} value={x}>
+            {x}
+          </option>
+        ))}
+      </select>
+      {field(lcs ? 'First string' : 'Items', a, setA, lcs ? 'ABCBDAB' : '2:3, 3:4, 4:5')}
+      {field(lcs ? 'Second string' : 'Capacity', b, setB, lcs ? 'BDCABA' : '7', lcs ? undefined : 4)}
+      {error && <span role="alert">{error}</span>}
+    </div>
+  )
+}
+
 function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const source = node.attrs.source as string
   const [editing, setEditing] = useState(false)
@@ -136,6 +183,7 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const map = useMemo(() => parseLineMap(trace), [trace])
   const spec = useMemo(() => parseGraphSpec(trace), [trace])
   const treeSpec = useMemo(() => parseTreeSpec(trace), [trace])
+  const dpSpec = useMemo(() => parseDpSpec(trace), [trace])
   const graph = useMemo(() => {
     try {
       return spec ? parseGraph(spec.edges) : undefined
@@ -202,7 +250,10 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
           {treeSpec && editor.isEditable && (
             <TreeControls key={source} spec={treeSpec} onChange={(next) => next !== source && updateAttributes({ source: next })} />
           )}
-          <TracePlayer code={code} frames={frames} map={map} graph={graph} />
+          {dpSpec && editor.isEditable && (
+            <DpControls key={source} spec={dpSpec} onChange={(next) => next !== source && updateAttributes({ source: next })} />
+          )}
+          <TracePlayer code={code} frames={frames} map={map} graph={graph} dp={dpSpec ?? undefined} />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>
               Edit

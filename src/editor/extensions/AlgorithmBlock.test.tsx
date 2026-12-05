@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { graphSource, parseGraphSpec } from '../../lib/graphTraces'
 import { parseTreeSpec, treeSource } from '../../lib/treeTraces'
+import { dpSource, parseDpSpec } from '../../lib/dpTraces'
 import { Editor } from '@tiptap/core'
 import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
 import { coreExtensions } from './index'
@@ -124,5 +125,30 @@ describe('algorithm block tree editing', () => {
     fireEvent.change(input, { target: { value: 'x' } })
     fireEvent.blur(input)
     expect((await screen.findByRole('alert')).textContent).toContain('whole number')
+  })
+})
+
+describe('algorithm block table editing', () => {
+  const md = ['```algorithm', dpSource({ algo: 'lcs', a: 'AB', b: 'AB' }), '```'].join('\n')
+
+  it('draws the table and rebuilds the trace when a string is edited', async () => {
+    let ed: Editor | null = null
+    const { container } = render(<Harness content={md} onReady={(e) => (ed = e)} />)
+    expect(container.querySelector('.trace-player-table')).not.toBeNull()
+    const input = await screen.findByLabelText('Second string')
+    fireEvent.change(input, { target: { value: 'BA' } })
+    fireEvent.blur(input)
+    await waitFor(() => {
+      const src = (ed as Editor | null)?.state.doc.firstChild?.attrs.source as string
+      expect(parseDpSpec(splitAlgorithm(src).trace)?.b).toBe('BA')
+    })
+  })
+
+  it('shows the reason when the table would be too large', async () => {
+    render(<Harness content={md} onReady={() => {}} />)
+    const input = await screen.findByLabelText('First string')
+    fireEvent.change(input, { target: { value: 'A'.repeat(1000) } })
+    fireEvent.blur(input)
+    expect((await screen.findByRole('alert')).textContent).toContain('too large')
   })
 })
