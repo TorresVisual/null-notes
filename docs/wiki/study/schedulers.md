@@ -17,6 +17,8 @@ Cards are scheduled by SM-2 unless the workspace opts into FSRS. FSRS is a newer
 
 FSRS keeps two numbers, stability and difficulty, and writes them into the same schedule comment as SM-2's fields. It does not keep a review log. The last review date is derived from the due date minus the interval. When an SM-2 card is first graded under FSRS, its stability is set from its old interval, and its difficulty is mapped from its ease. Its due date is left as it was.
 
+Concepts are scheduled too, from the attempt log alone ([schedule.rs](../../../src-tauri/src/study/schedule.rs), command `course_reviews`). History is replayed under SM-2; under FSRS only the latest attempt is graded by FSRS, from the SM-2 state carried through `from_sm2`. A score under 0.7 is Again, so a failure comes back sooner.
+
 ## Invariants and gotchas
 
 - Switching the scheduler never changes a due date. Only the next grade does.

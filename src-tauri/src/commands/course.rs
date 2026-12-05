@@ -377,6 +377,29 @@ pub async fn course_mastery(
     Ok(crate::study::view::build(&names, &attempts))
 }
 
+/// Concepts whose spaced review is due, scheduled by the workspace's SM-2 or FSRS choice.
+#[tauri::command]
+pub async fn course_reviews(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::study::schedule::Review>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let names: Vec<String> = crate::ai::recall::approved(dir)
+        .await
+        .into_iter()
+        .map(|c| c.name)
+        .collect();
+    let attempts = crate::study_attempts::read_all(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let scheduler = super::scheduler::read_scheduler_at(&workspace).await;
+    let today = chrono::Local::now().date_naive();
+    Ok(crate::study::schedule::due(
+        &names, &attempts, scheduler, today,
+    ))
+}
+
 /// What to study next, weakest first, each with its reasons. An `examDate` in `.course.json` raises weak concepts as it nears.
 #[tauri::command]
 pub async fn course_queue(
