@@ -7,6 +7,8 @@ import { BacklinksPanel } from './BacklinksPanel'
 import { NoteHistoryPanel } from './NoteHistoryPanel'
 import { ConflictBar } from './ConflictBar'
 import { DraftBar } from './DraftBar'
+import { DiagramDraftBar } from './DiagramDraftBar'
+import { findDiagramDrafts } from '../lib/diagramDrafts'
 import { propertyOf } from '../lib/draftSections'
 import { PropertiesBlock } from './PropertiesBlock'
 import { LoadingStatus } from './LoadingStatus'
@@ -100,6 +102,7 @@ export const EditorPane = forwardRef<HTMLDivElement, EditorPaneProps>(function E
   return (
     <div className="editor-scroll" ref={scrollRef}>
       {notePath && propertyOf(content, 'status') === 'draft' && <DraftBar path={notePath} />}
+      {notePath && findDiagramDrafts(content).length > 0 && <DiagramDraftBar path={notePath} />}
       {conflict && <ConflictBar noteName={currentNote?.title} onKeepMine={onKeepMine} onReloadTheirs={onReloadTheirs} />}
       <div
         ref={ref}
