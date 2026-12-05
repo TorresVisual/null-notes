@@ -64,3 +64,7 @@ Items are Markdown so they trace, edit and sync like notes ([ADR 0001](../../adr
 ## Tests
 
 `cargo test --lib study_item` (round trip per type, fences, defaults, refusal); `cargo test --lib ai::items` (drafts hidden from practice, edits, rejection limits); `cargo test --lib ai::recall` (fake provider: sources cited, untraceable dropped, drafts only); `cargo test --lib ai::exercise` (hints, difficulty order, second-run check); `cargo test --lib ai::flashcard` (card syntax, duplicates, stem cap, answer check); `cargo test --lib ai::coding` (solution must pass tests, deterministic tests, language, runner); `ItemReview.test.tsx`.
+
+## Answer critique
+
+`ai/critique.rs` critiques a free-text answer with its own prompt and `critique()` interface (not `Provider::evaluate`). The result is advice: feedback ending in a Sources line of the item's concepts' `[[Lecture 03#s12]]` links (`with_sources` does the same for solution reveals), plus an advisory score. A `Critique` cannot become an attempt, and `study_attempts::is_evidence` accepts only `by: "self"` or `"check"`, so mastery must skip `by: "ai"` lines. Tests: `cargo test --lib ai::critique`, `cargo test --lib study_attempts`.

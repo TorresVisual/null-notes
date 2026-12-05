@@ -36,6 +36,13 @@ pub struct AttemptResult {
     pub note: Option<String>,
 }
 
+/// Whether an attempt may raise mastery: only the student's own grade or a
+/// deterministic check. An AI critique is advice, so `by: "ai"` (and anything
+/// unknown) is not evidence.
+pub fn is_evidence(attempt: &Attempt) -> bool {
+    matches!(attempt.result.by.as_str(), "self" | "check")
+}
+
 pub fn device_file(course_dir: &Path, device_id: &str) -> PathBuf {
     course_dir
         .join(ATTEMPTS_DIR)
@@ -131,6 +138,18 @@ mod tests {
             },
             supersedes: None,
         }
+    }
+
+    #[test]
+    fn an_ai_critique_alone_is_never_evidence() {
+        let mut a = attempt("1");
+        assert!(!is_evidence(&a));
+        for by in ["self", "check"] {
+            a.result.by = by.into();
+            assert!(is_evidence(&a), "{by}");
+        }
+        a.result.by = "model".into();
+        assert!(!is_evidence(&a));
     }
 
     #[test]

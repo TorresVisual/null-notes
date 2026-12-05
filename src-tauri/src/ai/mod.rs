@@ -5,6 +5,7 @@
 pub mod claude;
 pub mod coding;
 pub mod concepts;
+pub mod critique;
 pub mod diagram;
 pub mod diagram_eval;
 pub mod draft;
