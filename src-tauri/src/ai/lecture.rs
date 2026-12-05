@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use std::future::Future;
 use std::path::Path;
 
-const SLIDES_PER_SECTION: usize = 3;
+pub(super) const SLIDES_PER_SECTION: usize = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Progress {

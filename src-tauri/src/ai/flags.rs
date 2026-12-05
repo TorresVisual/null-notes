@@ -40,7 +40,7 @@ pub(super) fn flag(
 }
 
 /// The anchors the import found empty, from the slides note's `flagged_slides`.
-fn flagged_slides(slides: &str) -> Vec<String> {
+pub(super) fn flagged_slides(slides: &str) -> Vec<String> {
     parse_properties(crate::commands::notes::split_frontmatter(slides).0)
         .ok()
         .and_then(|p| p.get("flagged_slides").cloned())

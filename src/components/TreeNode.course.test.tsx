@@ -51,6 +51,7 @@ beforeEach(() => {
         name: 'Logic 101',
         language: 'en',
         codeLanguage: 'pseudocode',
+        ai: false,
         lectures: [{ path: lectureNote.path, title: 'Propositional Logic', number: 3, materials: [] }],
       },
     ],

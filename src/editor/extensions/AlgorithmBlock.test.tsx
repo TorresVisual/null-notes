@@ -168,7 +168,7 @@ describe('algorithm block AI trace draft', () => {
 
   function mount(answer: unknown) {
     useNotesStore.setState({
-      courses: [{ path: '/ws/AuD', name: 'AuD', language: 'de', codeLanguage: 'pseudocode', lectures: [] }],
+      courses: [{ path: '/ws/AuD', name: 'AuD', language: 'de', codeLanguage: 'pseudocode', ai: false, lectures: [] }],
     })
     vi.spyOn(api.course, 'draftTrace').mockResolvedValue(answer)
     let ed: Editor | null = null

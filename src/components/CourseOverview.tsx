@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Paperclip, Sparkles, X } from 'lucide-react'
+import { Paperclip, Play, Sparkles, X } from 'lucide-react'
+import { listen } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
-import type { CourseOverview as CourseSummary } from '../types'
+import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep } from '../types'
 import { ConceptReview } from './ConceptReview'
 import { ItemReview } from './ItemReview'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+
+const STEP_NAMES: Record<LectureStep, string> = { draft: 'Drafting notes', check: 'Checking against slides', concepts: 'Extracting concepts' }
 
 interface CourseOverviewProps {
   onClose: () => void
@@ -21,6 +24,19 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [status, setStatus] = useState<string | null>(null)
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [reviewingItems, setReviewingItems] = useState<string | null>(null)
+
+  const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan } | null>(null)
+  const [processing, setProcessing] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!processing) return
+    const unlisten = listen<{ path: string; event: LectureProgress }>('lecture-process', ({ payload }) => {
+      if (payload.path !== processing) return
+      const { step, done, total, costUsd } = payload.event
+      setStatus(`${STEP_NAMES[step]}: ${done} of ${total}${costUsd ? ` · $${costUsd.toFixed(2)}` : ''}`)
+    })
+    return () => void unlisten.then((off) => off())
+  }, [processing])
 
   useEffect(() => {
     if (!workspace) return
@@ -52,6 +68,39 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     } catch (err) {
       setStatus(null)
       setError(failure('extract the concepts', err))
+    }
+  }
+
+  async function planLecture(lecture: { path: string }) {
+    if (!workspace) return
+    setError(null)
+    try {
+      const plan = await api.course.planLecture(workspace, lecture.path)
+      if (plan.runs === 0) setStatus('Nothing to run: this lecture waits for a review or hand edits.')
+      else setConfirming({ path: lecture.path, plan })
+    } catch (err) {
+      setError(failure('plan the lecture', err))
+    }
+  }
+
+  async function processLecture(path: string, coursePath: string) {
+    if (!workspace) return
+    setConfirming(null)
+    setProcessing(path)
+    try {
+      const outcome = await api.course.processLecture(workspace, path)
+      const flags = outcome.flags.length ? `, ${outcome.flags.length} flag${outcome.flags.length === 1 ? '' : 's'} to look at` : ''
+      setStatus(
+        outcome.stop === 'cancelled'
+          ? 'Stopped. What was produced is kept as a draft.'
+          : `Done${flags}. Review the draft before the next step.`,
+      )
+      if (outcome.concepts) setReviewing(coursePath)
+    } catch (err) {
+      setStatus(null)
+      setError(failure('process the lecture', err))
+    } finally {
+      setProcessing(null)
     }
   }
 
@@ -113,12 +162,40 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   </button>
                   <button
                     className="settings-panel-close"
+                    onClick={() => void planLecture(lecture)}
+                    disabled={!course.ai || processing !== null}
+                    aria-label={`Process ${lecture.title}`}
+                    title={course.ai ? 'Process lecture: draft, check, extract concepts' : 'Turn on AI for this course to process lectures'}
+                  >
+                    <Play size={14} />
+                  </button>
+                  <button
+                    className="settings-panel-close"
                     onClick={() => void extractConcepts(lecture, course.path)}
                     aria-label={`Extract concepts from ${lecture.title}`}
                     title="Extract concepts (approved notes only)"
                   >
                     <Sparkles size={14} />
                   </button>
+                  {confirming?.path === lecture.path && (
+                    <p className="template-empty-hint" role="status">
+                      {confirming.plan.steps.map((s) => `${STEP_NAMES[s.step]} (${s.runs})`).join(', ')}:{' '}
+                      {confirming.plan.runs} model run{confirming.plan.runs === 1 ? '' : 's'}. Nothing is approved.{' '}
+                      <button className="trash-action" onClick={() => void processLecture(lecture.path, course.path)}>
+                        Start
+                      </button>{' '}
+                      <button className="trash-action" onClick={() => setConfirming(null)}>
+                        Not now
+                      </button>
+                    </p>
+                  )}
+                  {processing === lecture.path && (
+                    <p className="template-empty-hint">
+                      <button className="trash-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
+                        Cancel
+                      </button>
+                    </p>
+                  )}
                   {lecture.materials.length > 0 && (
                     <ul className="course-materials" aria-label={`Materials of ${lecture.title}`}>
                       {lecture.materials.map((name) => (

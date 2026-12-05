@@ -20,12 +20,13 @@ pub struct CourseOverview {
     pub name: String,
     pub language: String,
     pub code_language: String,
+    pub ai: bool,
     pub lectures: Vec<LectureEntry>,
 }
 
 pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOverview>> {
-    let courses: Vec<(String, String, String, String)> = sqlx::query_as(
-        "SELECT path, name, language, code_language FROM courses WHERE workspace = ? ORDER BY name, path",
+    let courses: Vec<(String, String, String, String, bool)> = sqlx::query_as(
+        "SELECT path, name, language, code_language, ai FROM courses WHERE workspace = ? ORDER BY name, path",
     )
     .bind(workspace)
     .fetch_all(pool)
@@ -41,7 +42,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
     .await?;
     Ok(courses
         .into_iter()
-        .map(|(path, name, language, code_language)| CourseOverview {
+        .map(|(path, name, language, code_language, ai)| CourseOverview {
             lectures: lectures
                 .iter()
                 .filter(|l| l.0 == path)
@@ -56,6 +57,7 @@ pub async fn overview(pool: &SqlitePool, workspace: &str) -> Result<Vec<CourseOv
             name,
             language,
             code_language,
+            ai,
         })
         .collect())
 }

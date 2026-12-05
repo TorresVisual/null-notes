@@ -48,7 +48,7 @@ describe('useImportLecture', () => {
 
   it('tags bare code fences with the course code language', async () => {
     useNotesStore.setState({
-      courses: [{ path: '/ws/C', name: 'C', language: 'en', codeLanguage: 'python', lectures: [] }],
+      courses: [{ path: '/ws/C', name: 'C', language: 'en', codeLanguage: 'python', ai: false, lectures: [] }],
     })
     vi.mocked(api.pdf.importMarkdown).mockResolvedValue({ markdown: '```\nx = 1\n```', images: [], flaggedSlides: [] })
     const { result } = renderHook(() => useImportLecture())

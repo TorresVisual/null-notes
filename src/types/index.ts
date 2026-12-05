@@ -179,11 +179,34 @@ export interface ItemDraft {
   text: string
 }
 
+export type LectureStep = 'draft' | 'check' | 'concepts'
+
+export interface LecturePlan {
+  steps: { step: LectureStep; runs: number }[]
+  runs: number
+}
+
+export interface LectureOutcome {
+  stop: 'review' | 'cancelled'
+  steps: LectureStep[]
+  flags: unknown[]
+  concepts: { written: number; kept: number } | null
+  costUsd: number
+}
+
+export interface LectureProgress {
+  step: LectureStep
+  done: number
+  total: number
+  costUsd: number
+}
+
 export interface CourseOverview {
   path: string
   name: string
   language: string
   codeLanguage: string
+  ai: boolean
   lectures: { path: string; title: string; number: number; materials: string[] }[]
 }
 

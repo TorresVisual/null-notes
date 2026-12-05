@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, ConceptDraft, ItemDraft, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ItemDraft, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -63,6 +63,12 @@ export const api = {
       invoke<void>('record_draft_version', { workspace, path, text }),
     extractConcepts: (workspace: string, notePath: string) =>
       invoke<{ written: number; kept: number }>('extract_concepts', { workspace, notePath }),
+    planLecture: (workspace: string, slidesPath: string) =>
+      invoke<LecturePlan>('plan_lecture', { workspace, slidesPath }),
+    processLecture: (workspace: string, slidesPath: string) =>
+      invoke<LectureOutcome>('process_lecture', { workspace, slidesPath }),
+    cancelProcessLecture: (slidesPath: string) =>
+      invoke<void>('cancel_process_lecture', { slidesPath }),
     conceptDrafts: (workspace: string, coursePath: string) =>
       invoke<ConceptDraft[]>('concept_drafts', { workspace, coursePath }),
     approveConcept: (workspace: string, coursePath: string, path: string, overrides: string[]) =>

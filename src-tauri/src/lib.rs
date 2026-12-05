@@ -216,6 +216,7 @@ pub fn run() {
             app.manage(commands::watcher::WatcherState::default());
             app.manage(commands::terminal::PtyState::default());
             app.manage(commands::code_run::RunState::default());
+            app.manage(commands::course::ProcessState::default());
             #[cfg(windows)]
             app.manage(cli_server::state::CliState::default());
             if !headless {
@@ -290,6 +291,9 @@ pub fn run() {
             commands::course::generate_recall,
             commands::course::generate_exercises,
             commands::course::generate_coding,
+            commands::course::plan_lecture,
+            commands::course::process_lecture,
+            commands::course::cancel_process_lecture,
             commands::course::generate_flashcards,
             commands::course::concept_drafts,
             commands::course::approve_concept,

@@ -4,8 +4,11 @@ use crate::course;
 use crate::db::{self, DbPool};
 use crate::models::NoteMetadata;
 use serde_json::json;
+use std::collections::HashMap;
 use std::path::Path;
-use tauri::State;
+use std::sync::{Arc, Mutex};
+use tauri::{Emitter, State};
+use tokio::sync::Notify;
 
 pub(crate) async fn create_course_at(
     workspace: &str,
@@ -764,4 +767,90 @@ pub async fn save_eval_candidate(
     crate::ai::eval::save_candidate(&dir, &name, &slides, &section)
         .map(|p| p.to_string_lossy().into_owned())
         .map_err(|e| e.to_string())
+}
+
+/// Cancel handles of the running lecture chains, by slides path.
+#[derive(Default)]
+pub struct ProcessState(Mutex<HashMap<String, Arc<Notify>>>);
+
+/// The lecture's course, its slides note and the notes note beside it.
+async fn lecture_paths(
+    workspace: &str,
+    slides_path: &str,
+) -> Result<(course::Course, std::path::PathBuf), String> {
+    require_within_workspace(workspace, slides_path)?;
+    let dir = course_dir_of(slides_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let slides = Path::new(slides_path);
+    let stem = slides.file_stem().unwrap_or_default().to_string_lossy();
+    Ok((
+        course::parse_marker(Path::new(&dir), &marker),
+        slides.with_file_name(format!("{stem} Notes.md")),
+    ))
+}
+
+/// The steps and model runs `process_lecture` would make now; changes nothing.
+#[tauri::command]
+pub async fn plan_lecture(
+    workspace: String,
+    slides_path: String,
+) -> Result<crate::ai::process::Plan, String> {
+    let (_, notes) = lecture_paths(&workspace, &slides_path).await?;
+    let slides = tokio::fs::read_to_string(&slides_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let notes = tokio::fs::read_to_string(notes).await.ok();
+    Ok(crate::ai::process::plan(&slides, notes.as_deref()))
+}
+
+/// Drafts, checks and extracts concepts for a lecture, stopping at each review.
+/// Needs the course to have AI on; approves nothing. Progress arrives as
+/// `lecture-process` events.
+#[tauri::command]
+pub async fn process_lecture(
+    app: tauri::AppHandle,
+    state: State<'_, ProcessState>,
+    workspace: String,
+    slides_path: String,
+) -> Result<crate::ai::process::Outcome, String> {
+    let (course, notes) = lecture_paths(&workspace, &slides_path).await?;
+    let cancel = Arc::new(Notify::new());
+    {
+        let mut running = state.0.lock().unwrap_or_else(|e| e.into_inner());
+        if running.contains_key(&slides_path) {
+            return Err("this lecture is already being processed".into());
+        }
+        running.insert(slides_path.clone(), cancel.clone());
+    }
+    let path = slides_path.clone();
+    let result = crate::ai::process::run_for_course(
+        &course,
+        Path::new(&slides_path),
+        &notes,
+        cancel.notified(),
+        |event| {
+            let _ = app.emit("lecture-process", json!({ "path": path, "event": event }));
+        },
+    )
+    .await;
+    state
+        .0
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&slides_path);
+    result.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn cancel_process_lecture(state: State<'_, ProcessState>, slides_path: String) {
+    if let Some(cancel) = state
+        .0
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get(&slides_path)
+    {
+        cancel.notify_one();
+    }
 }

@@ -7,8 +7,18 @@ import { api } from '../lib/tauri'
 import { open } from '@tauri-apps/plugin-dialog'
 
 vi.mock('../lib/tauri', () => ({
-  api: { course: { list: vi.fn(), attachMaterial: vi.fn() } },
+  api: {
+    course: {
+      list: vi.fn(),
+      attachMaterial: vi.fn(),
+      planLecture: vi.fn(),
+      processLecture: vi.fn(),
+      cancelProcessLecture: vi.fn(),
+    },
+  },
 }))
+
+vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => {}) }))
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
 
@@ -17,6 +27,7 @@ const course = {
   name: 'Logic',
   language: 'de',
   codeLanguage: 'pseudocode',
+  ai: true,
   lectures: [
     { path: '/ws/Logic/Basics.md', title: 'Basics', number: 1, materials: ['sheet.pdf'] },
     { path: '/ws/Logic/Equivalence.md', title: 'Equivalence', number: 3, materials: [] },
@@ -76,5 +87,57 @@ describe('CourseOverview', () => {
       expect(api.course.attachMaterial).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics.md', '/tmp/notes.txt'),
     )
     await waitFor(() => expect(api.course.list).toHaveBeenCalledTimes(2))
+  })
+
+  it('keeps Process disabled until the course opts in to AI', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    expect(await screen.findByRole('button', { name: 'Process Basics' })).toBeDisabled()
+  })
+
+  it('shows the model runs before starting and runs nothing until confirmed', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.planLecture).mockResolvedValue({
+      steps: [
+        { step: 'draft', runs: 2 },
+        { step: 'check', runs: 2 },
+      ],
+      runs: 4,
+    })
+    vi.mocked(api.course.processLecture).mockResolvedValue({
+      stop: 'review',
+      steps: ['draft', 'check'],
+      flags: [],
+      concepts: null,
+      costUsd: 0.1,
+    })
+    render(<CourseOverview onClose={vi.fn()} />)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    expect(await screen.findByText(/4 model runs/)).toBeInTheDocument()
+    expect(api.course.processLecture).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => expect(api.course.processLecture).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics.md'))
+    expect(await screen.findByText(/Review the draft/)).toBeInTheDocument()
+  })
+
+  it('cancel stops the chain and says what is kept', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.planLecture).mockResolvedValue({ steps: [{ step: 'draft', runs: 2 }], runs: 2 })
+    let finish: (o: Awaited<ReturnType<typeof api.course.processLecture>>) => void = () => {}
+    vi.mocked(api.course.processLecture).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    render(<CourseOverview onClose={vi.fn()} />)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    await user.click(await screen.findByRole('button', { name: 'Start' }))
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(api.course.cancelProcessLecture).toHaveBeenCalledWith('/ws/Logic/Basics.md')
+
+    finish({ stop: 'cancelled', steps: [], flags: [], concepts: null, costUsd: 0 })
+    expect(await screen.findByText(/kept as a draft/)).toBeInTheDocument()
   })
 })
