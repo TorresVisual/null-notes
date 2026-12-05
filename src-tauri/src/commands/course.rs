@@ -1109,3 +1109,30 @@ pub fn cancel_process_lecture(state: State<'_, ProcessState>, slides_path: Strin
         cancel.notify_one();
     }
 }
+
+/// Stores a mock-exam spec as workspace data under the course's `Study/Exams/`.
+#[tauri::command]
+pub async fn save_exam_spec(
+    workspace: String,
+    course_path: String,
+    name: String,
+    spec: crate::ai::exam::Spec,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::exam::save_spec(Path::new(&course_path), &name, &spec)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The note paths and total points of a saved exam, drawn from approved items only.
+#[tauri::command]
+pub async fn build_exam(
+    workspace: String,
+    course_path: String,
+    name: String,
+) -> Result<crate::ai::exam::Exam, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::exam::build_exam(Path::new(&course_path), &name)
+        .await
+        .map_err(|e| e.to_string())
+}

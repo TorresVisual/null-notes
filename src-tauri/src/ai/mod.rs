@@ -10,6 +10,7 @@ pub mod diagram;
 pub mod diagram_eval;
 pub mod draft;
 pub mod eval;
+pub mod exam;
 pub mod exercise;
 pub mod fidelity;
 pub mod flags;

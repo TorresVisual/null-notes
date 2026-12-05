@@ -67,11 +67,20 @@ pub async fn drafts(course_dir: &Path) -> anyhow::Result<Vec<View>> {
 
 /// The items practice may use: the user's own and the approved ones, never a draft.
 pub async fn practicable(course_dir: &Path) -> anyhow::Result<Vec<Item>> {
+    Ok(practicable_paths(course_dir)
+        .await?
+        .into_iter()
+        .map(|(_, item)| item)
+        .collect())
+}
+
+/// `practicable` with each item's note path, for callers that must name the item.
+pub async fn practicable_paths(course_dir: &Path) -> anyhow::Result<Vec<(PathBuf, Item)>> {
     let mut items = Vec::new();
-    for (_, text) in notes(course_dir).await? {
+    for (path, text) in notes(course_dir).await? {
         if matches!(draft::status_of(&text).as_deref(), None | Some("approved")) {
             if let Ok(item) = parse_item(&text) {
-                items.push(item);
+                items.push((path, item));
             }
         }
     }

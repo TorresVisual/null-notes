@@ -314,6 +314,8 @@ pub fn run() {
             commands::course::grade_answer,
             commands::course::log_prediction,
             commands::course::run_challenge,
+            commands::course::save_exam_spec,
+            commands::course::build_exam,
             commands::course::check_pseudocode,
             commands::course::image_to_svg,
             commands::course::record_draft_version,
