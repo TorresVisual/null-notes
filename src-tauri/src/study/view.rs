@@ -28,6 +28,38 @@ pub struct ConceptMastery {
     pub success_days: usize,
     pub reasons: Vec<String>,
     pub evidence: Vec<EvidenceRow>,
+    pub repeated: Vec<RepeatedMistake>,
+}
+
+/// An item the student has missed more than once; `kind` is its tag.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RepeatedMistake {
+    pub item: String,
+    pub kind: String,
+    pub misses: usize,
+    pub last: String,
+}
+
+fn repeated(evidence: &[EvidenceRow]) -> Vec<RepeatedMistake> {
+    let mut by_item: Vec<RepeatedMistake> = Vec::new();
+    for row in evidence.iter().filter(|r| r.score < SUCCESS_SCORE) {
+        match by_item.iter_mut().find(|m| m.item == row.item) {
+            Some(m) => {
+                m.misses += 1;
+                m.last = row.t.clone();
+            }
+            None => by_item.push(RepeatedMistake {
+                item: row.item.clone(),
+                kind: row.kind.clone(),
+                misses: 1,
+                last: row.t.clone(),
+            }),
+        }
+    }
+    by_item.retain(|m| m.misses > 1);
+    by_item.sort_by_key(|m| std::cmp::Reverse(m.misses));
+    by_item
 }
 
 /// One entry per concept name, in the order given.
@@ -36,7 +68,7 @@ pub fn build(names: &[String], attempts: &[Attempt]) -> Vec<ConceptMastery> {
         .iter()
         .map(|name| {
             let m = assess(&format!("Concepts/{name}.md"), attempts);
-            let evidence = m
+            let evidence: Vec<EvidenceRow> = m
                 .evidence
                 .iter()
                 .filter_map(|id| attempts.iter().find(|a| &a.id == id))
@@ -55,6 +87,7 @@ pub fn build(names: &[String], attempts: &[Attempt]) -> Vec<ConceptMastery> {
                 })
                 .collect();
             ConceptMastery {
+                repeated: repeated(&evidence),
                 name: name.clone(),
                 state: m.state,
                 points: m.points,
@@ -116,5 +149,39 @@ mod tests {
         assert_eq!(m.state, State::Unfamiliar);
         assert!(m.evidence.is_empty());
         assert!(!m.reasons.is_empty());
+    }
+
+    #[test]
+    fn an_item_missed_twice_is_a_repeated_mistake() {
+        let attempts = [
+            at("a", "exercise", 1, 0.2, "check"),
+            at("b", "exercise", 2, 0.4, "check"),
+            at("c", "recall", 3, 0.0, "self"),
+            at("d", "exercise", 4, 0.1, "ai"),
+        ];
+        let mut attempts = attempts.to_vec();
+        attempts[1].item = attempts[0].item.clone();
+        let [m] = build(&["Halting".into()], &attempts).try_into().unwrap();
+        assert_eq!(
+            m.repeated,
+            [RepeatedMistake {
+                item: "Study/X.md#a".into(),
+                kind: "exercise".into(),
+                misses: 2,
+                last: "2026-12-02T10:00:00Z".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn one_miss_then_a_pass_is_not_repeated() {
+        let mut attempts = [
+            at("a", "exercise", 1, 0.2, "check"),
+            at("b", "exercise", 2, 1.0, "check"),
+        ]
+        .to_vec();
+        attempts[1].item = attempts[0].item.clone();
+        let [m] = build(&["Halting".into()], &attempts).try_into().unwrap();
+        assert!(m.repeated.is_empty());
     }
 }

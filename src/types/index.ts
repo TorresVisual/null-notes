@@ -188,6 +188,14 @@ export interface ConceptMastery {
   successDays: number
   reasons: string[]
   evidence: EvidenceRow[]
+  repeated: RepeatedMistake[]
+}
+
+export interface RepeatedMistake {
+  item: string
+  kind: string
+  misses: number
+  last: string
 }
 
 export interface ItemDraft {

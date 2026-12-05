@@ -81,6 +81,23 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
                   </li>
                 ))}
               </ul>
+              {concept.repeated.length > 0 && (
+                <div className="mastery-kind" role="group" aria-label="Repeated mistakes">
+                  <span className="course-counts">Repeated mistakes</span>
+                  <ul className="draft-flags">
+                    {concept.repeated.map((m) => (
+                      <li key={m.item} className="draft-flag">
+                        <button className="trash-action" onClick={() => openItem(m.item)} title={m.item}>
+                          {m.item.slice(m.item.lastIndexOf('/') + 1).split('#')[0]}
+                        </button>
+                        <span className="draft-flag-text">
+                          {m.kind} · missed {m.misses} times · last {m.last.slice(0, 10)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {byKind(concept.evidence).map(([kind, rows]) => (
                 <div key={kind} className="mastery-kind" role="group" aria-label={`${kind} evidence`}>
                   <span className="course-counts">{kind}</span>

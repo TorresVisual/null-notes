@@ -17,6 +17,7 @@ const concept = {
     { id: 'a', t: '2026-12-01T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q1', score: 1, by: 'check', points: 3 },
     { id: 'b', t: '2026-12-02T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q2', score: 0.2, by: 'self', points: 0 },
   ],
+  repeated: [{ item: 'Study/X.md#q2', kind: 'exercise', misses: 3, last: '2026-12-02T10:00:00Z' }],
 }
 
 beforeEach(() => {
@@ -35,6 +36,13 @@ describe('MasteryView', () => {
     expect(within(group).getByText(/100% by automatic check → \+3 points/)).toBeTruthy()
     expect(within(group).getByText(/20% by your own grade → no points/)).toBeTruthy()
     expect(screen.getByLabelText('Course overview').textContent).toContain('Developing: 1')
+  })
+
+  it('lists repeated mistakes under their concept', async () => {
+    render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    const section = await screen.findByRole('region', { name: 'Concept Halting' })
+    const group = within(section).getByRole('group', { name: 'Repeated mistakes' })
+    expect(within(group).getByText(/exercise · missed 3 times · last 2026-12-02/)).toBeTruthy()
   })
 
   it('opens the item behind a row', async () => {

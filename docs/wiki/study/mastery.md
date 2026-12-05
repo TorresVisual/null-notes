@@ -31,6 +31,7 @@ A success is an evidence attempt scoring at least 0.7. Each success earns its ki
 
 - **Queue**: score = weakness (4 for Unfamiliar down to 0) x exam urgency + 3 if the latest attempt failed + 1 per idle week (max 3). The optional `examDate` in `.course.json` raises weak concepts as it nears; every entry lists its reasons.
 - **Review**: a concept's evidence is replayed through the workspace scheduler (SM-2 or FSRS, see [schedulers](schedulers.md)); a score below 0.7 is Again, below 0.85 Hard, below 0.95 Good, else Easy.
+- **Repeated mistakes**: per concept, an evidence item scored below 0.7 at least twice is listed with its kind and miss count, most missed first; the Mastery view shows them above the evidence.
 - **Practice**: Unfamiliar and Learning get easy items, Developing medium, Strong and Mastered hard; an item seen in the concept's last 5 attempts is not offered again.
 
 ## Invariants and gotchas
