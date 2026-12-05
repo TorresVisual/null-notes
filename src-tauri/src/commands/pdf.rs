@@ -128,10 +128,13 @@ pub async fn pdf_has_text_layer(pdf_path: String) -> Result<bool, String> {
 pub async fn import_pdf_markdown(
     pdf_path: String,
     slide_anchors: Option<bool>,
+    workspace: Option<String>,
+    course: Option<String>,
+    db: tauri::State<'_, crate::db::DbPool>,
 ) -> Result<crate::pdf::models::PdfMarkdownImport, String> {
     // pdfium is synchronous and a long sheet is real work, so it must not run
     // on the async executor.
-    tokio::task::spawn_blocking(move || {
+    let imported = tokio::task::spawn_blocking(move || {
         let pages =
             crate::pdf::extract::extract_pages(Path::new(&pdf_path)).map_err(|e| e.to_string())?;
 
@@ -148,7 +151,11 @@ pub async fn import_pdf_markdown(
         ))
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())??;
+    if let (Some(workspace), Some(course)) = (workspace, course) {
+        super::course::set_language_if_unset(&workspace, &course, &imported.markdown, &db).await?;
+    }
+    Ok(imported)
 }
 
 #[tauri::command]

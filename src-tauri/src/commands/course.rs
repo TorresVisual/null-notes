@@ -11,14 +11,17 @@ pub(crate) async fn create_course_at(
     workspace: &str,
     parent: &str,
     name: &str,
-    language: &str,
+    language: Option<&str>,
     db: &DbPool,
 ) -> Result<String, String> {
     require_within_workspace(workspace, parent)?;
     let path = create_folder_at(parent, name)
         .await
         .map_err(|e| e.to_string())?;
-    let marker = json!({ "v": 1, "name": name, "language": language, "ai": false });
+    let mut marker = json!({ "v": 1, "name": name, "ai": false });
+    if let Some(language) = language {
+        marker["language"] = json!(language);
+    }
     let text = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())? + "\n";
     write_atomic(&Path::new(&path).join(course::MARKER), &text)
         .await
@@ -28,6 +31,51 @@ pub(crate) async fn create_course_at(
         .await
         .map_err(|e| e.to_string())?;
     Ok(path)
+}
+
+/// Gives a course with no explicit `language` the one its first material is
+/// written in. An explicit value, `en` included, is never touched.
+pub(crate) async fn set_language_if_unset(
+    workspace: &str,
+    course_dir: &str,
+    text: &str,
+    db: &DbPool,
+) -> Result<(), String> {
+    require_within_workspace(workspace, course_dir)?;
+    let marker_path = Path::new(course_dir).join(course::MARKER);
+    let current = tokio::fs::read_to_string(&marker_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let Ok(mut marker) = serde_json::from_str::<serde_json::Value>(&current) else {
+        return Ok(());
+    };
+    let unset = marker["language"].as_str().is_none_or(str::is_empty);
+    if !unset || text.trim().is_empty() || !marker.is_object() {
+        return Ok(());
+    }
+    marker["language"] = json!(course::detect_language(text));
+    let updated = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())?
+        + "
+";
+    write_atomic(&marker_path, &updated)
+        .await
+        .map_err(|e| e.to_string())?;
+    db::courses::upsert_course(
+        db,
+        workspace,
+        &course::parse_marker(Path::new(course_dir), &updated),
+    )
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// The nearest ancestor folder of `note_path` that holds a course marker.
+pub(crate) fn course_dir_of(note_path: &str) -> Option<String> {
+    Path::new(note_path)
+        .ancestors()
+        .skip(1)
+        .find(|dir| dir.join(course::MARKER).is_file())
+        .map(|dir| dir.to_string_lossy().into_owned())
 }
 
 pub(crate) async fn create_lecture_at(
@@ -60,10 +108,10 @@ pub async fn create_course(
     workspace: String,
     parent: String,
     name: String,
-    language: String,
+    language: Option<String>,
     db: State<'_, DbPool>,
 ) -> Result<String, String> {
-    create_course_at(&workspace, &parent, &name, &language, &db).await
+    create_course_at(&workspace, &parent, &name, language.as_deref(), &db).await
 }
 
 #[tauri::command]
@@ -199,6 +247,7 @@ pub(crate) async fn attach_material_at(
     workspace: &str,
     note_path: &str,
     file: &str,
+    db: &DbPool,
 ) -> Result<String, String> {
     require_within_workspace(workspace, note_path)?;
     let source = Path::new(file);
@@ -232,6 +281,16 @@ pub(crate) async fn attach_material_at(
     tokio::fs::copy(source, &target)
         .await
         .map_err(|e| e.to_string())?;
+    if let Some(course) = course_dir_of(note_path) {
+        let pdf = target.clone();
+        let text = tokio::task::spawn_blocking(move || {
+            crate::pdf::extract::extract_pages(&pdf).map(|p| crate::pdf::extract::pages_to_text(&p))
+        })
+        .await
+        .map_err(|e| e.to_string())?
+        .unwrap_or_default();
+        set_language_if_unset(workspace, &course, &text, db).await?;
+    }
     Ok(target.to_string_lossy().into_owned())
 }
 
@@ -240,8 +299,9 @@ pub async fn attach_material(
     workspace: String,
     note_path: String,
     file: String,
+    db: State<'_, DbPool>,
 ) -> Result<String, String> {
-    attach_material_at(&workspace, &note_path, &file).await
+    attach_material_at(&workspace, &note_path, &file, &db).await
 }
 
 #[cfg(test)]
@@ -265,7 +325,7 @@ mod tests {
         let ws = dir.path().to_string_lossy().into_owned();
         let pool = make_pool().await;
 
-        let course = create_course_at(&ws, &ws, "Logic and Computability", "de", &pool)
+        let course = create_course_at(&ws, &ws, "Logic and Computability", Some("de"), &pool)
             .await
             .unwrap();
         let marker = std::fs::read_to_string(Path::new(&course).join(".course.json")).unwrap();
@@ -303,6 +363,7 @@ mod tests {
     async fn attached_materials_land_in_the_lecture_sidecar_and_never_overwrite() {
         let dir = tempfile::tempdir().unwrap();
         let ws = dir.path().to_string_lossy().into_owned();
+        let pool = make_pool().await;
         let note = dir
             .path()
             .join("01 Intro.md")
@@ -312,9 +373,9 @@ mod tests {
         std::fs::write(&file, b"one").unwrap();
         let file = file.to_string_lossy().into_owned();
 
-        attach_material_at(&ws, &note, &file).await.unwrap();
+        attach_material_at(&ws, &note, &file, &pool).await.unwrap();
         std::fs::write(&file, b"two").unwrap();
-        attach_material_at(&ws, &note, &file).await.unwrap();
+        attach_material_at(&ws, &note, &file, &pool).await.unwrap();
 
         assert_eq!(materials_of(&note).await, vec!["sheet 2.pdf", "sheet.pdf"]);
         let kept = dir
@@ -325,7 +386,40 @@ mod tests {
         assert_eq!(std::fs::read(kept).unwrap(), b"one");
         let outside = tempfile::tempdir().unwrap();
         let escaped = outside.path().join("X.md").to_string_lossy().into_owned();
-        assert!(attach_material_at(&ws, &escaped, &file).await.is_err());
+        assert!(attach_material_at(&ws, &escaped, &file, &pool)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn the_first_material_sets_an_unset_language_and_never_overwrites() {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = dir.path().to_string_lossy().into_owned();
+        let pool = make_pool().await;
+        let de = "Wir zeigen, dass die Formel nicht erfüllbar ist.";
+
+        let unset = create_course_at(&ws, &ws, "Logik", None, &pool)
+            .await
+            .unwrap();
+        let marker = || std::fs::read_to_string(Path::new(&unset).join(".course.json")).unwrap();
+        assert!(!marker().contains("language"));
+        set_language_if_unset(&ws, &unset, de, &pool).await.unwrap();
+        assert!(marker().contains("\"language\": \"de\""), "{}", marker());
+        let row: (String,) = sqlx::query_as("SELECT language FROM courses WHERE path = ?")
+            .bind(&unset)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(row.0, "de");
+
+        let explicit = create_course_at(&ws, &ws, "Logic", Some("en"), &pool)
+            .await
+            .unwrap();
+        set_language_if_unset(&ws, &explicit, de, &pool)
+            .await
+            .unwrap();
+        let text = std::fs::read_to_string(Path::new(&explicit).join(".course.json")).unwrap();
+        assert!(text.contains("\"language\": \"en\""), "{text}");
     }
 
     #[tokio::test]
@@ -338,10 +432,10 @@ mod tests {
             .is_err());
         let outside = tempfile::tempdir().unwrap();
         let outside = outside.path().to_string_lossy().into_owned();
-        assert!(create_course_at(&ws, &outside, "Escape", "en", &pool)
+        assert!(create_course_at(&ws, &outside, "Escape", Some("en"), &pool)
             .await
             .is_err());
-        assert!(create_course_at(&ws, &ws, "../Escape", "en", &pool)
+        assert!(create_course_at(&ws, &ws, "../Escape", Some("en"), &pool)
             .await
             .is_err());
     }

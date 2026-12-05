@@ -38,8 +38,8 @@ export const api = {
     ) => invoke<NoteMetadata>('create_note_with_properties', { workspace, folder, title, properties }),
   },
   course: {
-    create: (workspace: string, parent: string, name: string, language: string) =>
-      invoke<string>('create_course', { workspace, parent, name, language }),
+    create: (workspace: string, parent: string, name: string, language?: string) =>
+      invoke<string>('create_course', { workspace, parent, name, language: language ?? null }),
     createLecture: (workspace: string, course: string, title: string, number?: number) =>
       invoke<NoteMetadata>('create_lecture', { workspace, course, title, number: number ?? null }),
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),
@@ -333,8 +333,13 @@ export const api = {
       invoke<number | null>('find_pdf_page', { notePath, term }),
     hasTextLayer: (pdfPath: string) =>
       invoke<boolean>('pdf_has_text_layer', { pdfPath }),
-    importMarkdown: (pdfPath: string, slideAnchors = false) =>
-      invoke<PdfMarkdownImport>('import_pdf_markdown', { pdfPath, slideAnchors }),
+    importMarkdown: (pdfPath: string, slideAnchors = false, course?: { workspace: string; path: string }) =>
+      invoke<PdfMarkdownImport>('import_pdf_markdown', {
+        pdfPath,
+        slideAnchors,
+        workspace: course?.workspace ?? null,
+        course: course?.path ?? null,
+      }),
     storeSource: (workspace: string, notePath: string, pdfPath: string) =>
       invoke<string>('store_source_pdf', { workspace, notePath, pdfPath }),
   },

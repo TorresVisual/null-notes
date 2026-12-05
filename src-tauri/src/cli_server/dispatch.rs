@@ -90,7 +90,7 @@ struct MoveArgs {
 struct CourseCreateArgs {
     parent: String,
     name: String,
-    language: String,
+    language: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -409,7 +409,8 @@ impl<R: Runtime> Ctx<'_, R> {
                 let ws = self.ws().await?;
                 let parent = self.abs(&a.parent).await?;
                 let created =
-                    course::create_course_at(&ws, &parent, &a.name, &a.language, &db()).await?;
+                    course::create_course_at(&ws, &parent, &a.name, a.language.as_deref(), &db())
+                        .await?;
                 json(to_relative(&ws, &created))
             }
             "lecture.create" => {
