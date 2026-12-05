@@ -22,6 +22,7 @@ pub mod practice;
 pub mod process;
 pub mod recall;
 pub mod trace;
+pub mod variant;
 
 use crate::course::Course;
 use serde_json::Value;

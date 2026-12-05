@@ -122,7 +122,7 @@ fn parse(out: &Value, cited: &HashSet<String>, known: &[String]) -> Result<Vec<E
 
 /// The second run: `Some(true)` the solution holds, `Some(false)` it is wrong,
 /// `None` the model could not tell (or could not be asked).
-async fn check<P: Provider>(ai: &Ai<P>, e: &Exercise) -> Option<bool> {
+pub(super) async fn check<P: Provider>(ai: &Ai<P>, e: &Exercise) -> Option<bool> {
     let prompt = format!(
         "{CHECK_PROMPT}\n\nExercise:\n{}\n\nSolution:\n{}",
         e.problem, e.solution
