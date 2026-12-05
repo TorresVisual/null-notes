@@ -175,6 +175,7 @@ export interface ItemDraft {
   kind: string
   concepts: string[]
   source: string
+  unverified: boolean
   text: string
 }
 

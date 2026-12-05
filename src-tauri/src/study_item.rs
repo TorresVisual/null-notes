@@ -35,6 +35,8 @@ pub struct Question {
     pub id: String,
     pub prompt: String,
     pub answer: String,
+    /// Nudges toward the answer, gentlest first; each is a `> [!hint]` callout.
+    pub hints: Vec<String>,
     pub language: Option<String>,
     pub starter: Option<String>,
     pub tests: Option<String>,
@@ -55,6 +57,10 @@ pub struct Item {
     pub version: u32,
     /// `source_hash` of the source note when the item was made; `None` for items with no source note.
     pub source_hash: Option<String>,
+    /// `easy`, `medium` or `hard`; `None` when not graded.
+    pub difficulty: Option<String>,
+    /// `Some(false)` when a generated solution could not be checked; `None` for items never checked.
+    pub verified: Option<bool>,
     pub content: Content,
 }
 
@@ -93,12 +99,14 @@ fn parse_question(id: &str, lines: &[&str]) -> Question {
         id: id.to_string(),
         prompt: String::new(),
         answer: String::new(),
+        hints: Vec::new(),
         language: None,
         starter: None,
         tests: None,
     };
     let (mut prompt, mut answer) = (Vec::new(), Vec::new());
-    let mut in_answer = false;
+    let mut hints: Vec<Vec<&str>> = Vec::new();
+    let (mut in_answer, mut in_hint) = (false, false);
     let mut block: Option<(&str, Vec<&str>)> = None;
     let mut plain_fence = false;
     for line in lines {
@@ -120,11 +128,18 @@ fn parse_question(id: &str, lines: &[&str]) -> Question {
         } else if let Some((language, role)) = fence_open(line) {
             q.language = Some(language.to_string());
             block = Some((role, Vec::new()));
+        } else if line.starts_with("> [!hint]") {
+            (in_hint, in_answer) = (true, false);
+            hints.push(Vec::new());
         } else if line.starts_with("> [!answer]") {
-            in_answer = true;
-        } else if in_answer && line.starts_with('>') {
+            (in_hint, in_answer) = (false, true);
+        } else if (in_answer || in_hint) && line.starts_with('>') {
             let rest = &line[1..];
-            answer.push(rest.strip_prefix(' ').unwrap_or(rest));
+            let rest = rest.strip_prefix(' ').unwrap_or(rest);
+            match hints.last_mut() {
+                Some(hint) if in_hint => hint.push(rest),
+                _ => answer.push(rest),
+            }
         } else {
             plain_fence = line.starts_with("```");
             prompt.push(*line);
@@ -132,6 +147,7 @@ fn parse_question(id: &str, lines: &[&str]) -> Question {
     }
     q.prompt = prompt.join("\n").trim().to_string();
     q.answer = answer.join("\n");
+    q.hints = hints.iter().map(|h| h.join("\n")).collect();
     q
 }
 
@@ -194,6 +210,11 @@ pub fn parse_item(text: &str) -> Result<Item, String> {
             .get("source_hash")
             .and_then(|h| h.as_str())
             .map(str::to_string),
+        difficulty: props
+            .get("difficulty")
+            .and_then(|d| d.as_str())
+            .map(str::to_string),
+        verified: props.get("verified").and_then(|v| v.as_bool()),
         content,
     })
 }
@@ -206,8 +227,17 @@ fn render_question(q: &Question) -> String {
             out.push_str(&format!("```{language} {role}\n{code}\n```\n\n"));
         }
     }
-    out.push_str("> [!answer]\n");
-    for line in q.answer.lines() {
+    for hint in &q.hints {
+        out.push_str(&callout("hint", hint));
+        out.push('\n');
+    }
+    out.push_str(&callout("answer", &q.answer));
+    out
+}
+
+fn callout(name: &str, text: &str) -> String {
+    let mut out = format!("> [!{name}]\n");
+    for line in text.lines() {
         out.push_str(&if line.is_empty() {
             ">\n".to_string()
         } else {
@@ -227,6 +257,12 @@ pub fn render_item(item: &Item) -> String {
     props.insert("version".into(), item.version.into());
     if let Some(hash) = &item.source_hash {
         props.insert("source_hash".into(), hash.clone().into());
+    }
+    if let Some(difficulty) = &item.difficulty {
+        props.insert("difficulty".into(), difficulty.clone().into());
+    }
+    if let Some(verified) = item.verified {
+        props.insert("verified".into(), verified.into());
     }
     let body = match &item.content {
         Content::Cards(text) => text.clone(),
@@ -248,6 +284,7 @@ mod tests {
             id: id.into(),
             prompt: "Why is the halting problem undecidable?".into(),
             answer: "A diagonal argument.\n\nNo decider can survive it.".into(),
+            hints: Vec::new(),
             language: None,
             starter: None,
             tests: None,
@@ -261,6 +298,8 @@ mod tests {
             source: "[[Lecture 03#s12]]".into(),
             version: 3,
             source_hash: Some("00ff00ff00ff00ff".into()),
+            difficulty: None,
+            verified: None,
             content,
         }
     }
@@ -282,6 +321,22 @@ mod tests {
         let mut q = question("q1");
         q.prompt = "Trace this:\n\n```python\n## q9\nx = 1\n```\n\nWhat is x?".into();
         round_trips(item(Kind::Exercise, Content::Questions(vec![q])));
+    }
+
+    #[test]
+    fn exercise_round_trips_with_hints_difficulty_and_verification() {
+        let mut q = question("q1");
+        q.hints = vec![
+            "Think of a table.".into(),
+            "Flip the diagonal.
+
+Then compare."
+                .into(),
+        ];
+        let mut it = item(Kind::Exercise, Content::Questions(vec![q, question("q2")]));
+        it.difficulty = Some("hard".into());
+        it.verified = Some(false);
+        round_trips(it);
     }
 
     #[test]

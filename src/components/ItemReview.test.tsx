@@ -15,6 +15,7 @@ const draft = {
   kind: 'recall',
   concepts: ['Halting'],
   source: 'ai',
+  unverified: false,
   text: '---\ntype: recall\nstatus: draft\n---\n## q1\n\nWhy?\n',
 }
 
@@ -37,6 +38,19 @@ describe('ItemReview', () => {
     await user.click(screen.getByRole('button', { name: 'Reject' }))
     expect(api.course.rejectItem).toHaveBeenCalledWith('/ws', '/ws/L', draft.path)
     expect(api.course.itemDrafts).toHaveBeenCalledTimes(3)
+  })
+
+  it('flags a draft whose solution could not be checked', async () => {
+    vi.mocked(api.course.itemDrafts).mockResolvedValue([{ ...draft, unverified: true }])
+    render(<ItemReview coursePath="/ws/L" onClose={vi.fn()} />)
+    const item = await screen.findByRole('region', { name: 'Item a' })
+    expect(item).toHaveTextContent('unverified')
+  })
+
+  it('shows no flag for a checked draft', async () => {
+    render(<ItemReview coursePath="/ws/L" onClose={vi.fn()} />)
+    const item = await screen.findByRole('region', { name: 'Item a' })
+    expect(item).not.toHaveTextContent('unverified')
   })
 
   it('saves an edited text', async () => {

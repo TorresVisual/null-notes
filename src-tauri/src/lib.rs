@@ -288,6 +288,7 @@ pub fn run() {
             commands::course::draft_trace,
             commands::course::extract_concepts,
             commands::course::generate_recall,
+            commands::course::generate_exercises,
             commands::course::concept_drafts,
             commands::course::approve_concept,
             commands::course::reject_concept,

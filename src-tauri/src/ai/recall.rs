@@ -58,6 +58,36 @@ fn schema() -> Value {
     })
 }
 
+/// The `sN` slide anchors a note body cites.
+pub(super) fn cited_slides(body: &str) -> HashSet<String> {
+    body.lines()
+        .filter_map(anchor_of)
+        .map(|n| format!("s{n}"))
+        .collect()
+}
+
+/// The slides and listed concepts an item names, when it can be traced: at
+/// least one of each, and every slide one the note cites.
+pub(super) fn traced(
+    item: &Value,
+    cited: &HashSet<String>,
+    known: &[String],
+) -> Option<(Vec<String>, Vec<String>)> {
+    let slides: Vec<String> = item["slides"]
+        .as_array()?
+        .iter()
+        .filter_map(|n| n.as_u64().map(|n| format!("s{n}")))
+        .collect();
+    let concepts: Vec<String> = item["concepts"]
+        .as_array()?
+        .iter()
+        .filter_map(|c| c.as_str().map(|c| c.trim().to_string()))
+        .filter(|c| known.contains(c))
+        .collect();
+    let ok = !slides.is_empty() && slides.iter().all(|s| cited.contains(s)) && !concepts.is_empty();
+    ok.then_some((slides, concepts))
+}
+
 /// Keeps what can be traced: a known kind, a question and answer, only slides
 /// the note cites and only listed concepts, with at least one of each.
 fn parse(out: &Value, cited: &HashSet<String>, known: &[String]) -> Result<Vec<Recall>, AiError> {
@@ -70,30 +100,15 @@ fn parse(out: &Value, cited: &HashSet<String>, known: &[String]) -> Result<Vec<R
         .filter_map(|item| {
             let kind = text(&item["kind"]);
             let (question, answer) = (text(&item["question"]), text(&item["answer"]));
-            let slides: Vec<String> = item["slides"]
-                .as_array()?
-                .iter()
-                .filter_map(|n| n.as_u64().map(|n| format!("s{n}")))
-                .collect();
-            let concepts: Vec<String> = item["concepts"]
-                .as_array()?
-                .iter()
-                .map(text)
-                .filter(|c| known.contains(c))
-                .collect();
-            let traced = !slides.is_empty() && slides.iter().all(|s| cited.contains(s));
-            (KINDS.contains(&kind.as_str())
-                && !question.is_empty()
-                && !answer.is_empty()
-                && traced
-                && !concepts.is_empty())
-            .then_some(Recall {
-                kind,
-                question,
-                answer,
-                concepts,
-                slides,
-            })
+            let (slides, concepts) = traced(item, cited, known)?;
+            (KINDS.contains(&kind.as_str()) && !question.is_empty() && !answer.is_empty())
+                .then_some(Recall {
+                    kind,
+                    question,
+                    answer,
+                    concepts,
+                    slides,
+                })
         })
         .collect();
     if recalls.is_empty() {
@@ -123,11 +138,7 @@ pub async fn generate<P: Provider>(
         ));
     }
     let body = split_frontmatter(note).1.trim();
-    let cited: HashSet<String> = body
-        .lines()
-        .filter_map(anchor_of)
-        .map(|n| format!("s{n}"))
-        .collect();
+    let cited = cited_slides(body);
     let prompt = format!(
         "{PROMPT} Write questions and answers in {}.\n\nConcepts: {}\n\n{body}",
         course.language,
@@ -143,10 +154,13 @@ fn item_of(r: &Recall, lecture: &str, note: &str) -> Item {
         source: format!("[[{lecture}#{}]]", r.slides[0]),
         version: 1,
         source_hash: Some(source_hash(note)),
+        difficulty: None,
+        verified: None,
         content: Content::Questions(vec![Question {
             id: "q1".into(),
             prompt: r.question.clone(),
             answer: r.answer.clone(),
+            hints: Vec::new(),
             language: None,
             starter: None,
             tests: None,
@@ -178,7 +192,7 @@ pub async fn write(
 }
 
 /// The names of the approved concepts of `lecture`.
-async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
+pub(super) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
     let courses = HashSet::from([course_dir.to_string_lossy().into_owned()]);
     let mut names = Vec::new();
     if let Ok(mut entries) = tokio::fs::read_dir(course_dir.join(CONCEPTS_DIR)).await {

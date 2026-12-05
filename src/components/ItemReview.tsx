@@ -61,6 +61,7 @@ export function ItemReview({ coursePath, onClose }: ItemReviewProps) {
                 <div className="draft-section-head">
                   <span className="course-counts">
                     {draft.name} · {draft.kind}
+                    {draft.unverified && ' · unverified'}
                   </span>
                   {draftEdit ? (
                     <>

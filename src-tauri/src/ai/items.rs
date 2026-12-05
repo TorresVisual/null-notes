@@ -18,6 +18,8 @@ pub struct View {
     pub kind: String,
     pub concepts: Vec<String>,
     pub source: String,
+    /// A generated solution the model could not check.
+    pub unverified: bool,
     /// The whole note, for the reviewer to edit.
     pub text: String,
 }
@@ -55,6 +57,7 @@ pub async fn drafts(course_dir: &Path) -> anyhow::Result<Vec<View>> {
                 kind: item.kind.name().into(),
                 concepts: item.concepts,
                 source: item.source,
+                unverified: item.verified == Some(false),
                 text,
             });
         }
