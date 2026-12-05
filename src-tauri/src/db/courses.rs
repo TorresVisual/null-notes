@@ -122,6 +122,50 @@ pub async fn set_lecture(
     Ok(())
 }
 
+pub async fn set_concept(
+    pool: &SqlitePool,
+    workspace: &str,
+    note_path: &str,
+    props: &Properties,
+) -> Result<()> {
+    let courses = course_paths(pool, workspace).await?;
+    remove_concept(pool, note_path).await?;
+    if let Some(concept) = course::concept_of(note_path, &courses, props) {
+        sqlx::query(
+            "INSERT INTO concepts (note_path, course_path, name, lecture) VALUES (?, ?, ?, ?)",
+        )
+        .bind(note_path)
+        .bind(&concept.course_path)
+        .bind(&concept.name)
+        .bind(&concept.lecture)
+        .execute(pool)
+        .await?;
+        for source in &concept.sources {
+            sqlx::query(
+                "INSERT INTO concept_sources (concept_path, note, anchor) VALUES (?, ?, ?)",
+            )
+            .bind(note_path)
+            .bind(&source.note)
+            .bind(source.anchor.as_deref().unwrap_or(""))
+            .execute(pool)
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+pub async fn remove_concept(pool: &SqlitePool, note_path: &str) -> Result<()> {
+    sqlx::query("DELETE FROM concepts WHERE note_path = ?")
+        .bind(note_path)
+        .execute(pool)
+        .await?;
+    sqlx::query("DELETE FROM concept_sources WHERE concept_path = ?")
+        .bind(note_path)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 pub async fn remove_lecture(pool: &SqlitePool, note_path: &str) -> Result<()> {
     sqlx::query("DELETE FROM lectures WHERE note_path = ?")
         .bind(note_path)
@@ -166,11 +210,24 @@ pub async fn reindex(pool: &SqlitePool, workspace: &str, root: &Path) -> Result<
     .bind(workspace)
     .execute(&mut *tx)
     .await?;
+    sqlx::query(
+        "DELETE FROM concept_sources WHERE concept_path IN (SELECT path FROM notes WHERE workspace = ?)",
+    )
+    .bind(workspace)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "DELETE FROM concepts WHERE note_path IN (SELECT path FROM notes WHERE workspace = ?)",
+    )
+    .bind(workspace)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
 
     for (path, json, _) in super::properties::all_properties(pool, workspace).await? {
         let props: Properties = serde_json::from_str(&json).unwrap_or_default();
         set_lecture(pool, workspace, &path, &props).await?;
+        set_concept(pool, workspace, &path, &props).await?;
     }
     Ok(())
 }
@@ -346,5 +403,72 @@ mod tests {
             .await
             .unwrap();
         assert!(snapshot(&pool).await.1.is_empty());
+    }
+    #[tokio::test]
+    async fn concept_files_reindex_with_their_slide_sources_and_follow_edits() {
+        let (dir, ws, [lecture, ..]) = workspace().await;
+        let concept = dir
+            .path()
+            .join("Logic and Computability")
+            .join("Concepts")
+            .join("Halting Problem.md")
+            .to_string_lossy()
+            .into_owned();
+        let pool = make_pool().await;
+        add_note(&pool, &ws, &lecture, json!({"lecture": 3})).await;
+        add_note(
+            &pool,
+            &ws,
+            &concept,
+            json!({"name": "Halting", "lecture": "[[03 Equivalence Checking]]", "sources": ["[[03 Equivalence Checking#s12]]"]}),
+        )
+        .await;
+        let rows = || async {
+            let c: Vec<(String, String, Option<String>)> =
+                sqlx::query_as("SELECT note_path, name, lecture FROM concepts")
+                    .fetch_all(&pool)
+                    .await
+                    .unwrap();
+            let s: Vec<(String, String, String)> =
+                sqlx::query_as("SELECT concept_path, note, anchor FROM concept_sources")
+                    .fetch_all(&pool)
+                    .await
+                    .unwrap();
+            (c, s)
+        };
+
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+        let first = rows().await;
+        assert_eq!(
+            first,
+            (
+                vec![(
+                    concept.clone(),
+                    "Halting".into(),
+                    Some("03 Equivalence Checking".into())
+                )],
+                vec![(
+                    concept.clone(),
+                    "03 Equivalence Checking".into(),
+                    "s12".into()
+                )]
+            )
+        );
+        reindex(&pool, &ws, dir.path()).await.unwrap();
+        assert_eq!(rows().await, first, "reindex is idempotent");
+
+        set_concept(
+            &pool,
+            &ws,
+            &concept,
+            json!({"sources": []}).as_object().unwrap(),
+        )
+        .await
+        .unwrap();
+        let (c, s) = rows().await;
+        assert_eq!(c[0].1, "Halting Problem");
+        assert!(s.is_empty());
+        remove_concept(&pool, &concept).await.unwrap();
+        assert_eq!(rows().await, (vec![], vec![]));
     }
 }

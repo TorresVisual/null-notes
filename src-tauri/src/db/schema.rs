@@ -187,6 +187,28 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<()> {
     .execute(pool)
     .await?;
 
+    // Concepts are notes in a course's `Concepts/` folder; both tables are
+    // derived from their frontmatter (`lecture`, `sources`).
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS concepts (
+            note_path   TEXT PRIMARY KEY,
+            course_path TEXT NOT NULL,
+            name        TEXT NOT NULL,
+            lecture     TEXT
+        )",
+    )
+    .execute(pool)
+    .await?;
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS concept_sources (
+            concept_path TEXT NOT NULL,
+            note         TEXT NOT NULL,
+            anchor       TEXT NOT NULL
+        )",
+    )
+    .execute(pool)
+    .await?;
+
     // Code deep link drift detection (issue #52). `line` records the line
     // number written in the link, and `fingerprint` records the trimmed
     // live content of that line at index time.
