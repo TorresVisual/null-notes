@@ -3,7 +3,7 @@ import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
 import type { ReactNodeViewProps } from '@tiptap/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TracePlayer } from '../../components/TracePlayer'
-import { parseFrames } from '../../lib/tracePlayer'
+import { parseFrames, parseLineMap } from '../../lib/tracePlayer'
 
 const TRACE_MARKER = '--- trace'
 
@@ -21,6 +21,7 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { code, trace } = splitAlgorithm(source)
   const frames = useMemo(() => parseFrames(trace), [trace])
+  const map = useMemo(() => parseLineMap(trace), [trace])
 
   useEffect(() => {
     if (editing) textareaRef.current?.focus()
@@ -62,7 +63,7 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
         />
       ) : frames.length > 0 ? (
         <div className="algorithm-block-preview">
-          <TracePlayer code={code} frames={frames} />
+          <TracePlayer code={code} frames={frames} map={map} />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>
               Edit

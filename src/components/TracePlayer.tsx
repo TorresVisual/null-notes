@@ -1,23 +1,26 @@
 import { useTracePlayer } from '../hooks/useTracePlayer'
-import type { TraceFrame } from '../lib/tracePlayer'
+import { activeLine } from '../lib/tracePlayer'
+import type { LineMap, TraceFrame } from '../lib/tracePlayer'
 
 const SPEEDS = [0.5, 1, 2, 4]
 
 interface TracePlayerProps {
   code: string
   frames: TraceFrame[]
+  map: LineMap
 }
 
-export function TracePlayer({ code, frames }: TracePlayerProps) {
+export function TracePlayer({ code, frames, map }: TracePlayerProps) {
   const { state, dispatch } = useTracePlayer(frames.length)
   const frame = frames[state.index]
   const lines = code.split('\n')
+  const active = activeLine(frame, map, lines.length)
 
   return (
     <div className="trace-player">
       <pre>
         {lines.map((text, i) => (
-          <div key={i} className={frame && frame.line === i + 1 ? 'trace-player-line active' : 'trace-player-line'}>
+          <div key={i} className={active === i + 1 ? 'trace-player-line active' : 'trace-player-line'}>
             {text || ' '}
           </div>
         ))}

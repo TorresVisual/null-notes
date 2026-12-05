@@ -1,23 +1,50 @@
 export interface TraceFrame {
-  line: number
+  line?: number
+  at?: string
   vars: Record<string, unknown>
 }
 
-export function parseFrames(trace: string): TraceFrame[] {
-  const frames: TraceFrame[] = []
+export type LineMap = Record<string, number>
+
+function records(trace: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = []
   for (const text of trace.split('\n')) {
     if (!text.trim()) continue
     try {
       const v: unknown = JSON.parse(text)
-      if (typeof v !== 'object' || v === null) continue
-      const { line, vars } = v as { line?: unknown; vars?: unknown }
-      if (typeof line !== 'number') continue
-      frames.push({ line, vars: typeof vars === 'object' && vars !== null ? (vars as Record<string, unknown>) : {} })
+      if (typeof v === 'object' && v !== null) out.push(v as Record<string, unknown>)
     } catch {
       continue
     }
   }
+  return out
+}
+
+export function parseFrames(trace: string): TraceFrame[] {
+  const frames: TraceFrame[] = []
+  for (const { line, at, vars } of records(trace)) {
+    const frame: TraceFrame = { vars: typeof vars === 'object' && vars !== null ? (vars as Record<string, unknown>) : {} }
+    if (typeof line === 'number') frame.line = line
+    else if (typeof at === 'string') frame.at = at
+    else continue
+    frames.push(frame)
+  }
   return frames
+}
+
+export function parseLineMap(trace: string): LineMap {
+  const map: LineMap = {}
+  for (const { map: m } of records(trace)) {
+    if (typeof m !== 'object' || m === null) continue
+    for (const [label, line] of Object.entries(m)) if (typeof line === 'number') map[label] = line
+  }
+  return map
+}
+
+export function activeLine(frame: TraceFrame | undefined, map: LineMap, lineCount: number): number | null {
+  if (!frame) return null
+  const line = frame.line ?? (frame.at !== undefined ? map[frame.at] : undefined)
+  return line !== undefined && line >= 1 && line <= lineCount ? line : null
 }
 
 export interface PlayerState {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initPlayer, parseFrames, playerReducer } from './tracePlayer'
+import { activeLine, initPlayer, parseFrames, parseLineMap, playerReducer } from './tracePlayer'
 
 describe('parseFrames', () => {
   it('reads one frame per line and skips malformed ones', () => {
@@ -8,6 +8,30 @@ describe('parseFrames', () => {
       { line: 1, vars: { i: 1 } },
       { line: 2, vars: {} },
     ])
+  })
+})
+
+describe('line maps', () => {
+  const trace = '{"map":{"swap":4,"loop":2,"bad":"x"}}\n{"at":"loop","vars":{"i":0}}\n{"at":"swap"}\n{"at":"gone"}\n{"line":3}'
+
+  it('reads the map record and keeps frames addressed by label', () => {
+    expect(parseLineMap(trace)).toEqual({ swap: 4, loop: 2 })
+    expect(parseFrames(trace).map((f) => f.at ?? f.line)).toEqual(['loop', 'swap', 'gone', 3])
+  })
+
+  it('resolves a frame to a code line, or null when unmapped or out of range', () => {
+    const map = parseLineMap(trace)
+    const [loop, swap, gone, direct] = parseFrames(trace)
+    expect(activeLine(loop, map, 5)).toBe(2)
+    expect(activeLine(swap, map, 5)).toBe(4)
+    expect(activeLine(gone, map, 5)).toBeNull()
+    expect(activeLine(direct, map, 5)).toBe(3)
+    expect(activeLine(swap, map, 3)).toBeNull()
+    expect(activeLine(undefined, map, 3)).toBeNull()
+  })
+
+  it('returns an empty map when there is none', () => {
+    expect(parseLineMap('{"line":1}\nnope')).toEqual({})
   })
 })
 
