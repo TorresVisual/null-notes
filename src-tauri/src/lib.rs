@@ -289,6 +289,7 @@ pub fn run() {
             commands::course::extract_concepts,
             commands::course::generate_recall,
             commands::course::generate_exercises,
+            commands::course::generate_flashcards,
             commands::course::concept_drafts,
             commands::course::approve_concept,
             commands::course::reject_concept,

@@ -11,6 +11,7 @@ pub mod eval;
 pub mod exercise;
 pub mod fidelity;
 pub mod flags;
+pub mod flashcard;
 pub mod items;
 pub mod judge;
 pub mod lecture;
