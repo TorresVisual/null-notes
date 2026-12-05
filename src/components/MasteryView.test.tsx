@@ -5,7 +5,7 @@ import { MasteryView } from './MasteryView'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
 
-vi.mock('../lib/tauri', () => ({ api: { course: { courseMastery: vi.fn() } } }))
+vi.mock('../lib/tauri', () => ({ api: { course: { courseMastery: vi.fn(), courseGame: vi.fn() } } }))
 
 const concept = {
   name: 'Halting',
@@ -23,6 +23,7 @@ const concept = {
 beforeEach(() => {
   useWorkspaceStore.setState({ path: '/ws', openTab: vi.fn() })
   vi.mocked(api.course.courseMastery).mockResolvedValue([concept] as never)
+  vi.mocked(api.course.courseGame).mockResolvedValue(null)
 })
 afterEach(cleanup)
 
@@ -51,5 +52,26 @@ describe('MasteryView', () => {
     await userEvent.click(await screen.findByRole('button', { name: '2026-12-01' }))
     expect(useWorkspaceStore.getState().openTab).toHaveBeenCalledWith('/ws/Logic/Study/X.md')
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('shows level, XP gains and quests, and nothing when switched off', async () => {
+    vi.mocked(api.course.courseGame).mockResolvedValue({
+      xp: 3,
+      level: 1,
+      streakDays: 1,
+      gains: [{ attempt: 'a1', t: '2026-12-01T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q1', xp: 3 }],
+      quests: [{ name: 'Halting', score: 4, reasons: ['Learning: 1 evidence attempts'] }],
+    } as never)
+    const { unmount } = render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    const progress = await screen.findByRole('region', { name: 'Progress' })
+    expect(within(progress).getByText(/Level 1/)).toBeTruthy()
+    expect(within(within(progress).getByRole('group', { name: 'XP gains' })).getByText(/\+3 XP for a exercise/)).toBeTruthy()
+    expect(within(progress).getByRole('group', { name: "Today's quests" })).toBeTruthy()
+    unmount()
+
+    vi.mocked(api.course.courseGame).mockResolvedValue(null)
+    render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    await screen.findByRole('region', { name: 'Concept Halting' })
+    expect(screen.queryByRole('region', { name: 'Progress' })).toBeNull()
   })
 })

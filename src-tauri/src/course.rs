@@ -42,6 +42,14 @@ pub fn exam_date(text: &str) -> Option<chrono::NaiveDate> {
     chrono::NaiveDate::parse_from_str(value["examDate"].as_str()?, "%Y-%m-%d").ok()
 }
 
+/// The marker's optional `gamification` switch; on unless it is `false`.
+pub fn gamification_enabled(text: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(text)
+        .ok()
+        .and_then(|v| v["gamification"].as_bool())
+        .unwrap_or(true)
+}
+
 const DE_WORDS: &[&str] = &[
     "der", "die", "das", "und", "ist", "nicht", "ein", "eine", "mit", "von", "wir", "für", "auf",
     "den", "zu", "sich", "auch", "wird", "dass", "im", "dem", "des", "es", "als", "sind",
@@ -209,6 +217,14 @@ mod tests {
         assert_eq!(exam_date(r#"{"examDate":"soon"}"#), None);
         assert_eq!(exam_date("{}"), None);
         assert_eq!(exam_date(""), None);
+    }
+
+    #[test]
+    fn gamification_is_on_unless_the_marker_turns_it_off() {
+        assert!(gamification_enabled("{}"));
+        assert!(gamification_enabled(""));
+        assert!(gamification_enabled(r#"{"gamification":true}"#));
+        assert!(!gamification_enabled(r#"{"gamification":false}"#));
     }
 
     use super::*;

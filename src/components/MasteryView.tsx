@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
-import type { ConceptMastery, EvidenceRow, MasteryState } from '../types'
+import type { ConceptMastery, EvidenceRow, Game, MasteryState } from '../types'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 interface MasteryViewProps {
@@ -27,11 +27,13 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
   const workspace = useWorkspaceStore((s) => s.path)
   const openTab = useWorkspaceStore((s) => s.openTab)
   const [concepts, setConcepts] = useState<ConceptMastery[] | null>(null)
+  const [game, setGame] = useState<Game | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!workspace) return
     api.course.courseMastery(workspace, coursePath).then(setConcepts, (err) => setError(failure('load the mastery', err)))
+    api.course.courseGame(workspace, coursePath).then(setGame, () => setGame(null))
   }, [workspace, coursePath])
 
   function openItem(item: string) {
@@ -65,6 +67,50 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
                 </span>
               ))}
             </p>
+          )}
+          {game && (
+            <section className="draft-section" aria-label="Progress">
+              <div className="draft-section-head">
+                <span className="mastery-name">Level {game.level}</span>
+                <span className="course-counts mastery-state">
+                  {game.xp} XP · {plural(game.streakDays, 'active day')}
+                </span>
+              </div>
+              <p className="template-empty-hint">
+                Levels come from mastered concepts only; XP is the first success on each item.
+              </p>
+              {game.quests.length > 0 && (
+                <div className="mastery-kind" role="group" aria-label="Today's quests">
+                  <span className="course-counts">Today&apos;s quests</span>
+                  <ul className="draft-flags">
+                    {game.quests.map((q) => (
+                      <li key={q.name} className="draft-flag">
+                        <span className="draft-flag-text">
+                          {q.name}: {q.reasons[0]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {game.gains.length > 0 && (
+                <div className="mastery-kind" role="group" aria-label="XP gains">
+                  <span className="course-counts">XP gains</span>
+                  <ul className="draft-flags">
+                    {game.gains.map((g) => (
+                      <li key={g.attempt} className="draft-flag">
+                        <button className="trash-action" onClick={() => openItem(g.item)} title={g.item}>
+                          {g.t.slice(0, 10)}
+                        </button>
+                        <span className="draft-flag-text">
+                          +{g.xp} XP for a {g.kind} success
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
           )}
           {concepts?.map((concept) => (
             <section key={concept.name} className="draft-section" aria-label={`Concept ${concept.name}`}>

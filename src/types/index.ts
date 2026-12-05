@@ -191,6 +191,22 @@ export interface ConceptMastery {
   repeated: RepeatedMistake[]
 }
 
+export interface XpGain {
+  attempt: string
+  t: string
+  kind: string
+  item: string
+  xp: number
+}
+
+export interface Game {
+  xp: number
+  level: number
+  streakDays: number
+  gains: XpGain[]
+  quests: { name: string; score: number; reasons: string[] }[]
+}
+
 export interface RepeatedMistake {
   item: string
   kind: string

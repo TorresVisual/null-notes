@@ -427,6 +427,38 @@ pub async fn course_queue(
     ))
 }
 
+/// XP, level, streak and quests, or `None` when the course's `.course.json` sets `gamification` to false.
+#[tauri::command]
+pub async fn course_game(
+    workspace: String,
+    course_path: String,
+) -> Result<Option<crate::study::game::Game>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let marker = tokio::fs::read_to_string(dir.join(course::MARKER))
+        .await
+        .unwrap_or_default();
+    if !course::gamification_enabled(&marker) {
+        return Ok(None);
+    }
+    let mut names: Vec<String> = crate::ai::recall::approved(dir)
+        .await
+        .into_iter()
+        .map(|c| c.name)
+        .collect();
+    names.sort();
+    let attempts = crate::study_attempts::read_all(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let today = chrono::Local::now().date_naive();
+    Ok(Some(crate::study::game::build(
+        &names,
+        &attempts,
+        today,
+        course::exam_date(&marker),
+    )))
+}
+
 #[tauri::command]
 pub async fn approve_concept(
     workspace: String,

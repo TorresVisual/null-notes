@@ -301,6 +301,7 @@ pub fn run() {
             commands::course::concept_drafts,
             commands::course::course_mastery,
             commands::course::course_queue,
+            commands::course::course_game,
             commands::course::course_reviews,
             commands::course::approve_concept,
             commands::course::reject_concept,

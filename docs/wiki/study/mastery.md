@@ -10,6 +10,7 @@ Each approved concept in a course has a state: Unfamiliar, Learning, Developing,
 - [study/view.rs](../../../src-tauri/src/study/view.rs): `build`, state plus evidence rows per concept.
 - [study/queue.rs](../../../src-tauri/src/study/queue.rs): `recommend`, the study queue.
 - [study/schedule.rs](../../../src-tauri/src/study/schedule.rs): `review`, per-concept spaced review.
+- [study/game.rs](../../../src-tauri/src/study/game.rs): `build`, the engagement layer (XP, level, streak, quests).
 - [study/practice.rs](../../../src-tauri/src/study/practice.rs): `next`, the practice item picker.
 - [commands/course.rs](../../../src-tauri/src/commands/course.rs): `course_mastery`, `course_queue`, `course_reviews`.
 - [MasteryView.tsx](../../../src/components/MasteryView.tsx): the dialog.
@@ -33,6 +34,8 @@ A success is an evidence attempt scoring at least 0.7. Each success earns its ki
 - **Review**: a concept's evidence is replayed through the workspace scheduler (SM-2 or FSRS, see [schedulers](schedulers.md)); a score below 0.7 is Again, below 0.85 Hard, below 0.95 Good, else Easy.
 - **Repeated mistakes**: per concept, an evidence item scored below 0.7 at least twice is listed with its kind and miss count, most missed first; the Mastery view shows them above the evidence.
 - **Practice**: Unfamiliar and Learning get easy items, Developing medium, Strong and Mastered hard; an item seen in the concept's last 5 attempts is not offered again.
+
+- **Engagement**: XP is the weight of an item's first success on evidence (repeats earn 0), each gain naming its attempt; the level is 1 + Mastered concepts, so XP never raises it; the streak counts days with a success and a missed day pauses it; quests are the top 3 of the queue. `"gamification": false` in `.course.json` turns it off (`course_game` returns nothing).
 
 ## Invariants and gotchas
 

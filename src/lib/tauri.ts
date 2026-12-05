@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery, ItemDraft, PracticeQuestion, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery,
+  Game, ItemDraft, PracticeQuestion, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -73,6 +74,8 @@ export const api = {
       invoke<ConceptDraft[]>('concept_drafts', { workspace, coursePath }),
     courseMastery: (workspace: string, coursePath: string) =>
       invoke<ConceptMastery[]>('course_mastery', { workspace, coursePath }),
+    courseGame: (workspace: string, coursePath: string) =>
+      invoke<Game | null>('course_game', { workspace, coursePath }),
     approveConcept: (workspace: string, coursePath: string, path: string, overrides: string[]) =>
       invoke<void>('approve_concept', { workspace, coursePath, path, overrides }),
     rejectConcept: (workspace: string, coursePath: string, path: string) =>
