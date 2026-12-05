@@ -35,7 +35,7 @@ const key = new PluginKey<SpellRange[]>('spellcheck')
 const RECHECK_DELAY_MS = 400
 
 // Nodes and marks that hold code, markup or notation rather than prose.
-const NON_PROSE_NODES = new Set(['codeBlock', 'htmlBlock', 'htmlInline', 'htmlComment', 'blockMath', 'inlineMath'])
+const NON_PROSE_NODES = new Set(['codeBlock', 'htmlBlock', 'htmlInline', 'htmlComment', 'blockMath', 'inlineMath', 'algorithmBlock'])
 const NON_PROSE_MARKS = new Set(['code', 'kbd'])
 // Stands in for anything that is not checkable text, same width as what it
 // replaces so string offsets stay equal to document offsets.

@@ -25,6 +25,7 @@ import { InlineMath } from './InlineMath'
 import { BlockMath } from './BlockMath'
 import { MermaidBlock } from './MermaidBlock'
 import { PlotBlock } from './PlotBlock'
+import { AlgorithmBlock } from './AlgorithmBlock'
 import { DiagramBlock } from './DiagramBlock'
 import { Callout } from './Callout'
 import { FootnoteReference } from './FootnoteReference'
@@ -280,6 +281,7 @@ export const coreExtensions = [
   BlockMath,
   MermaidBlock,
   PlotBlock,
+  AlgorithmBlock,
   DiagramBlock,
   Callout,
   FootnoteReference,
