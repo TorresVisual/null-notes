@@ -1,13 +1,15 @@
 import { activeLine, parseRecords } from './tracePlayer'
 import type { LineMap, TraceFrame } from './tracePlayer'
+import { isTree, keysOf } from './treeTraces'
 
 export type TraceCheck =
   | { kind: 'permutation'; var: string }
   | { kind: 'sorted'; var: string }
   | { kind: 'visited'; var: string }
+  | { kind: 'bst'; var: string }
   | { kind: 'reference'; var: string; expected: unknown }
 
-const KINDS = ['permutation', 'sorted', 'visited', 'reference']
+const KINDS = ['permutation', 'sorted', 'visited', 'bst', 'reference']
 
 export function parseChecks(trace: string): TraceCheck[] {
   const out: TraceCheck[] = []
@@ -36,6 +38,14 @@ function checkVar(check: TraceCheck, frames: TraceFrame[]): string | null {
     case 'permutation':
       if (!Array.isArray(first) || !Array.isArray(last)) return `${name} is not a list`
       return sameJson(canon(first), canon(last)) ? null : `${name} is not a permutation of its starting values`
+    case 'bst':
+      for (const [i, f] of frames.entries()) {
+        const t = f.vars[name]
+        if (!isTree(t)) return `${name} is not a tree at step ${i + 1}`
+        const ks = keysOf(t)
+        if (ks.some((k, j) => j > 0 && (ks[j - 1] ?? 0) >= k)) return `${name} breaks the search-tree order at step ${i + 1}`
+      }
+      return null
     case 'visited': {
       let prev: unknown[] = []
       for (const [i, f] of frames.entries()) {

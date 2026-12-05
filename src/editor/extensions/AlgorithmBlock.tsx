@@ -7,6 +7,8 @@ import { parseFrames, parseLineMap } from '../../lib/tracePlayer'
 import { checkTrace, parseChecks } from '../../lib/traceInvariants'
 import { GRAPH_ALGOS, graphSource, parseGraph, parseGraphSpec } from '../../lib/graphTraces'
 import type { GraphAlgo, GraphSpec } from '../../lib/graphTraces'
+import { TREE_OPS, parseTreeSpec, takesKey, treeSource } from '../../lib/treeTraces'
+import type { TreeOp, TreeSpec } from '../../lib/treeTraces'
 
 const TRACE_MARKER = '--- trace'
 
@@ -67,6 +69,63 @@ function GraphControls({ spec, onChange }: { spec: GraphSpec; onChange: (source:
   )
 }
 
+function TreeControls({ spec, onChange }: { spec: TreeSpec; onChange: (source: string) => void }) {
+  const [keys, setKeys] = useState(spec.keys)
+  const [arg, setArg] = useState(spec.arg)
+  const [error, setError] = useState('')
+
+  function apply(next: TreeSpec) {
+    try {
+      onChange(treeSource(next))
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+  const stop = (e: React.KeyboardEvent) => e.stopPropagation()
+
+  return (
+    <div className="algorithm-block-graph">
+      <select
+        aria-label="Operation"
+        value={spec.op}
+        onChange={(e) => apply({ keys, arg, op: e.target.value as TreeOp })}
+      >
+        {TREE_OPS.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      {takesKey(spec.op) && (
+        <input
+          aria-label="Key"
+          value={arg}
+          size={4}
+          onChange={(e) => setArg(e.target.value)}
+          onBlur={() => apply({ ...spec, keys, arg })}
+          onKeyDown={(e) => {
+            stop(e)
+            if (e.key === 'Enter') apply({ ...spec, keys, arg })
+          }}
+        />
+      )}
+      <input
+        aria-label="Tree keys"
+        value={keys}
+        placeholder="50 30 70 20 40"
+        onChange={(e) => setKeys(e.target.value)}
+        onBlur={() => apply({ ...spec, keys, arg })}
+        onKeyDown={(e) => {
+          stop(e)
+          if (e.key === 'Enter') apply({ ...spec, keys, arg })
+        }}
+      />
+      {error && <span role="alert">{error}</span>}
+    </div>
+  )
+}
+
 function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const source = node.attrs.source as string
   const [editing, setEditing] = useState(false)
@@ -76,6 +135,7 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
   const frames = useMemo(() => parseFrames(trace), [trace])
   const map = useMemo(() => parseLineMap(trace), [trace])
   const spec = useMemo(() => parseGraphSpec(trace), [trace])
+  const treeSpec = useMemo(() => parseTreeSpec(trace), [trace])
   const graph = useMemo(() => {
     try {
       return spec ? parseGraph(spec.edges) : undefined
@@ -139,6 +199,9 @@ function AlgorithmView({ node, editor, updateAttributes }: ReactNodeViewProps) {
             </div>
           )}
           {spec && editor.isEditable && <GraphControls key={source} spec={spec} onChange={(next) => next !== source && updateAttributes({ source: next })} />}
+          {treeSpec && editor.isEditable && (
+            <TreeControls key={source} spec={treeSpec} onChange={(next) => next !== source && updateAttributes({ source: next })} />
+          )}
           <TracePlayer code={code} frames={frames} map={map} graph={graph} />
           {editor.isEditable && (
             <button type="button" className="algorithm-block-edit" onClick={open}>

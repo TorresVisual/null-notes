@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { graphSource, parseGraphSpec } from '../../lib/graphTraces'
+import { parseTreeSpec, treeSource } from '../../lib/treeTraces'
 import { Editor } from '@tiptap/core'
 import { DOMParser, DOMSerializer } from '@tiptap/pm/model'
 import { coreExtensions } from './index'
@@ -98,5 +99,30 @@ describe('algorithm block graph editing', () => {
     fireEvent.change(input, { target: { value: 'A-B:-1' } })
     fireEvent.blur(input)
     expect((await screen.findByRole('alert')).textContent).toContain('weight')
+  })
+})
+
+describe('algorithm block tree editing', () => {
+  it('rebuilds the trace when the key is edited and draws the tree', async () => {
+    const md = ['```algorithm', treeSource({ op: 'insert', keys: '5 3', arg: '8' }), '```'].join('\n')
+    let ed: Editor | null = null
+    const { container } = render(<Harness content={md} onReady={(e) => (ed = e)} />)
+    expect(container.querySelector('.trace-player-tree')).not.toBeNull()
+    const input = await screen.findByLabelText('Key')
+    fireEvent.change(input, { target: { value: '9' } })
+    fireEvent.blur(input)
+    await waitFor(() => {
+      const src = (ed as Editor | null)?.state.doc.firstChild?.attrs.source as string
+      expect(parseTreeSpec(splitAlgorithm(src).trace)?.arg).toBe('9')
+    })
+  })
+
+  it('shows the reason when the key is not a number', async () => {
+    const md = ['```algorithm', treeSource({ op: 'insert', keys: '5 3', arg: '8' }), '```'].join('\n')
+    render(<Harness content={md} onReady={() => {}} />)
+    const input = await screen.findByLabelText('Key')
+    fireEvent.change(input, { target: { value: 'x' } })
+    fireEvent.blur(input)
+    expect((await screen.findByRole('alert')).textContent).toContain('whole number')
   })
 })

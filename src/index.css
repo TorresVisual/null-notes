@@ -3871,6 +3871,11 @@ li .fold-toggle { left: -2.4em; }
 .graph-node.cur circle { fill: #fde68a; stroke: #f59e0b; }
 .graph-node text { fill: #222; font: 11px var(--font-mono); text-anchor: middle; }
 .graph-node .graph-dist { fill: #444; font-size: 10px; }
+.trace-player-tree { display: block; max-width: 100%; margin-top: 8px; }
+.tree-edge { stroke: #94a3b8; stroke-width: 1.5; }
+.tree-node circle { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+.tree-node.cur circle { fill: #fde68a; stroke: #f59e0b; }
+.tree-node text { fill: #222; font: 11px var(--font-mono); text-anchor: middle; }
 .algorithm-block-graph { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; }
 .algorithm-block-graph input { flex: 1; min-width: 120px; padding: 2px 6px; border: 1px solid #bbb; border-radius: 4px; font: 12px var(--font-mono); }
 .algorithm-block-graph [role="alert"] { color: var(--danger, #c0392b); }

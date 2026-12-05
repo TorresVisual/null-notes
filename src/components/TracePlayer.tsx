@@ -2,6 +2,8 @@ import { useTracePlayer } from '../hooks/useTracePlayer'
 import { activeLine } from '../lib/tracePlayer'
 import type { LineMap, TraceFrame } from '../lib/tracePlayer'
 import type { Graph } from '../lib/graphTraces'
+import { isTree } from '../lib/treeTraces'
+import type { Tree } from '../lib/treeTraces'
 
 const SPEEDS = [0.5, 1, 2, 4]
 
@@ -73,6 +75,38 @@ function GraphView({ graph, vars }: { graph: Graph; vars: Record<string, unknown
   )
 }
 
+function TreeView({ tree, cur }: { tree: NonNullable<Tree>; cur: unknown }) {
+  const nodes: { key: number; x: number; y: number }[] = []
+  const edges: [number, number, number, number][] = []
+  let col = 0
+  let depth = 0
+  const lay = (t: Tree, d: number): { x: number; y: number } | null => {
+    if (!t) return null
+    depth = Math.max(depth, d)
+    const l = lay(t[1], d + 1)
+    const me = { x: 14 + 28 * col++, y: 18 + 36 * d }
+    nodes.push({ key: t[0], ...me })
+    for (const c of [l, lay(t[2], d + 1)]) if (c) edges.push([me.x, me.y, c.x, c.y])
+    return me
+  }
+  lay(tree, 0)
+  return (
+    <svg className="trace-player-tree" viewBox={`0 0 ${28 * col} ${36 * depth + 36}`} style={{ width: 28 * col }} aria-hidden="true">
+      {edges.map(([x1, y1, x2, y2], i) => (
+        <line key={i} className="tree-edge" x1={x1} y1={y1} x2={x2} y2={y2} />
+      ))}
+      {nodes.map((n) => (
+        <g key={n.key} className={cur === n.key ? 'tree-node cur' : 'tree-node'}>
+          <circle cx={n.x} cy={n.y} r={12} />
+          <text x={n.x} y={n.y + 4}>
+            {n.key}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 interface TracePlayerProps {
   code: string
   frames: TraceFrame[]
@@ -96,6 +130,7 @@ export function TracePlayer({ code, frames, map, graph }: TracePlayerProps) {
         ))}
       </pre>
       {frame && graph && <GraphView graph={graph} vars={frame.vars} />}
+      {frame && isTree(frame.vars.tree) && frame.vars.tree && <TreeView tree={frame.vars.tree} cur={frame.vars.cur} />}
       {frame && isNumbers(frame.vars.a) && <Bars values={frame.vars.a} compare={frame.vars.compare} swap={frame.vars.swap} />}
       <div className="trace-player-vars">
         {frame &&
