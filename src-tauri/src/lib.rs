@@ -299,6 +299,7 @@ pub fn run() {
             commands::course::cancel_process_lecture,
             commands::course::generate_flashcards,
             commands::course::concept_drafts,
+            commands::course::course_mastery,
             commands::course::approve_concept,
             commands::course::reject_concept,
             commands::course::item_drafts,

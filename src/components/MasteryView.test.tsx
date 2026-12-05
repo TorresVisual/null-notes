@@ -1,0 +1,47 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, cleanup, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MasteryView } from './MasteryView'
+import { useWorkspaceStore } from '../store/workspace'
+import { api } from '../lib/tauri'
+
+vi.mock('../lib/tauri', () => ({ api: { course: { courseMastery: vi.fn() } } }))
+
+const concept = {
+  name: 'Halting',
+  state: 'Developing',
+  points: 3,
+  successDays: 1,
+  reasons: ['2 evidence attempts, 1 successes worth 3 points on 1 days'],
+  evidence: [
+    { id: 'a', t: '2026-12-01T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q1', score: 1, by: 'check', points: 3 },
+    { id: 'b', t: '2026-12-02T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q2', score: 0.2, by: 'self', points: 0 },
+  ],
+}
+
+beforeEach(() => {
+  useWorkspaceStore.setState({ path: '/ws', openTab: vi.fn() })
+  vi.mocked(api.course.courseMastery).mockResolvedValue([concept] as never)
+})
+afterEach(cleanup)
+
+describe('MasteryView', () => {
+  it('shows the state, why, and every score with its points', async () => {
+    render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    const section = await screen.findByRole('region', { name: 'Concept Halting' })
+    expect(within(section).getByText(/Developing · 3 points on 1 day/)).toBeTruthy()
+    expect(within(section).getByText(/2 evidence attempts/)).toBeTruthy()
+    const group = within(section).getByRole('group', { name: 'exercise evidence' })
+    expect(within(group).getByText(/100% by automatic check → \+3 points/)).toBeTruthy()
+    expect(within(group).getByText(/20% by your own grade → no points/)).toBeTruthy()
+    expect(screen.getByLabelText('Course overview').textContent).toContain('Developing: 1')
+  })
+
+  it('opens the item behind a row', async () => {
+    const onClose = vi.fn()
+    render(<MasteryView coursePath="/ws/Logic" onClose={onClose} />)
+    await userEvent.click(await screen.findByRole('button', { name: '2026-12-01' }))
+    expect(useWorkspaceStore.getState().openTab).toHaveBeenCalledWith('/ws/Logic/Study/X.md')
+    expect(onClose).toHaveBeenCalled()
+  })
+})

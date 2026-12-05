@@ -357,6 +357,26 @@ pub async fn concept_drafts(
         .map_err(|e| e.to_string())
 }
 
+/// Every approved concept of the course with its mastery state and the attempts behind it.
+#[tauri::command]
+pub async fn course_mastery(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::study::view::ConceptMastery>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let mut names: Vec<String> = crate::ai::recall::approved(dir)
+        .await
+        .into_iter()
+        .map(|c| c.name)
+        .collect();
+    names.sort();
+    let attempts = crate::study_attempts::read_all(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(crate::study::view::build(&names, &attempts))
+}
+
 #[tauri::command]
 pub async fn approve_concept(
     workspace: String,

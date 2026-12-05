@@ -169,6 +169,27 @@ export interface ConceptDraft {
   flags: DraftFlag[]
 }
 
+export type MasteryState = 'Unfamiliar' | 'Learning' | 'Developing' | 'Strong' | 'Mastered'
+
+export interface EvidenceRow {
+  id: string
+  t: string
+  kind: string
+  item: string
+  score: number
+  by: string
+  points: number
+}
+
+export interface ConceptMastery {
+  name: string
+  state: MasteryState
+  points: number
+  successDays: number
+  reasons: string[]
+  evidence: EvidenceRow[]
+}
+
 export interface ItemDraft {
   path: string
   name: string

@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { api } from '../lib/tauri'
+import { failure } from '../lib/failure'
+import { useWorkspaceStore } from '../store/workspace'
+import type { ConceptMastery, EvidenceRow, MasteryState } from '../types'
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+
+interface MasteryViewProps {
+  coursePath: string
+  onClose: () => void
+}
+
+const STATES: MasteryState[] = ['Mastered', 'Strong', 'Developing', 'Learning', 'Unfamiliar']
+
+function byKind(evidence: EvidenceRow[]): [string, EvidenceRow[]][] {
+  const groups = new Map<string, EvidenceRow[]>()
+  for (const row of evidence) groups.set(row.kind, [...(groups.get(row.kind) ?? []), row])
+  return [...groups]
+}
+
+function plural(n: number, word: string) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`
+}
+
+export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
+  const workspace = useWorkspaceStore((s) => s.path)
+  const openTab = useWorkspaceStore((s) => s.openTab)
+  const [concepts, setConcepts] = useState<ConceptMastery[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!workspace) return
+    api.course.courseMastery(workspace, coursePath).then(setConcepts, (err) => setError(failure('load the mastery', err)))
+  }, [workspace, coursePath])
+
+  function openItem(item: string) {
+    openTab(`${coursePath}/${item.split('#')[0]}`)
+    onClose()
+  }
+
+  const summary = STATES.map((state) => [state, concepts?.filter((c) => c.state === state).length ?? 0] as const).filter(
+    ([, n]) => n > 0,
+  )
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="settings-panel draft-review" showCloseButton={false}>
+        <div className="settings-panel-header">
+          <DialogTitle asChild>
+            <h2>Mastery</h2>
+          </DialogTitle>
+          <button className="settings-panel-close" onClick={onClose} aria-label="Close mastery" title="Close mastery">
+            <X size={16} />
+          </button>
+        </div>
+        <div className="settings-panel-body draft-list">
+          {error && <p className="template-empty-hint" role="alert">{error}</p>}
+          {concepts?.length === 0 && <p className="template-empty-hint">No approved concepts yet.</p>}
+          {summary.length > 0 && (
+            <p className="course-counts mastery-summary" aria-label="Course overview">
+              {summary.map(([state, n]) => (
+                <span key={state}>
+                  {state}: {n}
+                </span>
+              ))}
+            </p>
+          )}
+          {concepts?.map((concept) => (
+            <section key={concept.name} className="draft-section" aria-label={`Concept ${concept.name}`}>
+              <div className="draft-section-head">
+                <span className="mastery-name">{concept.name}</span>
+                <span className="course-counts mastery-state">
+                  {concept.state} · {plural(concept.points, 'point')} on {plural(concept.successDays, 'day')}
+                </span>
+              </div>
+              <ul className="draft-flags">
+                {concept.reasons.map((reason) => (
+                  <li key={reason} className="draft-flag">
+                    <span className="draft-flag-text">{reason}</span>
+                  </li>
+                ))}
+              </ul>
+              {byKind(concept.evidence).map(([kind, rows]) => (
+                <div key={kind} className="mastery-kind" role="group" aria-label={`${kind} evidence`}>
+                  <span className="course-counts">{kind}</span>
+                  <ul className="draft-flags">
+                    {rows.map((row) => (
+                      <li key={row.id} className="draft-flag">
+                        <button className="trash-action" onClick={() => openItem(row.item)} title={row.item}>
+                          {row.t.slice(0, 10)}
+                        </button>
+                        <span className="draft-flag-text">
+                          {Math.round(row.score * 100)}% by {row.by === 'check' ? 'automatic check' : 'your own grade'}
+                          {' → '}
+                          {row.points > 0 ? `+${plural(row.points, 'point')}` : 'no points (below 70%)'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -192,7 +192,7 @@ pub async fn write(
 }
 
 /// Every approved concept of the course.
-pub(super) async fn approved(course_dir: &Path) -> Vec<Concept> {
+pub(crate) async fn approved(course_dir: &Path) -> Vec<Concept> {
     let courses = HashSet::from([course_dir.to_string_lossy().into_owned()]);
     let mut found = Vec::new();
     if let Ok(mut entries) = tokio::fs::read_dir(course_dir.join(CONCEPTS_DIR)).await {

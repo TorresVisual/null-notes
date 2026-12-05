@@ -57,7 +57,15 @@
     is_release_build: () => false,
     detect_repo: () => null,
     list_trash: () => [],
-    list_courses: () => [{ path: '/ws/Logic', name: 'Logic and Computability', language: 'de', lectures: [{ path: '/ws/Logic/Basics.md', title: 'Propositional Logic', number: 1 }, { path: '/ws/Logic/Eq.md', title: 'Equivalence Checking', number: 3 }] }],
+    course_mastery: () => [
+      { name: 'Halting Problem', state: 'Strong', points: 8, successDays: 2, reasons: ['3 evidence attempts, 3 successes worth 8 points on 2 days'], evidence: [
+        { id: 'a', t: '2026-12-01T10:00:00Z', kind: 'exercise', item: 'Study/Halting Exercises.md#q1', score: 1, by: 'check', points: 3 },
+        { id: 'b', t: '2026-12-02T10:00:00Z', kind: 'exercise', item: 'Study/Halting Exercises.md#q2', score: 0.9, by: 'check', points: 3 },
+        { id: 'c', t: '2026-12-02T11:00:00Z', kind: 'recall', item: 'Study/Halting Recall.md#q1', score: 1, by: 'self', points: 1 },
+        { id: 'd', t: '2026-12-03T11:00:00Z', kind: 'recall', item: 'Study/Halting Recall.md#q2', score: 0.3, by: 'self', points: 0 }] },
+      { name: 'Reductions', state: 'Unfamiliar', points: 0, successDays: 0, reasons: ['no evidence yet'], evidence: [] },
+    ],
+    list_courses: () => [{ path: '/ws/Logic', name: 'Logic and Computability', language: 'de', lectures: [{ path: '/ws/Logic/Basics.md', title: 'Propositional Logic', number: 1, materials: [] }, { path: '/ws/Logic/Eq.md', title: 'Equivalence Checking', number: 3, materials: [] }] }],
     backlinks_for_with_context: () => [],
     code_backlinks_for_with_context: () => [],
     unlinked_mentions_for_with_context: () => [],

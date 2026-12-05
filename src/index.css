@@ -6674,6 +6674,11 @@ input[type='checkbox']:focus-visible {
 .draft-flag { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
 .draft-flag-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .draft-flag.is-overridden { color: var(--text-tertiary); }
+.mastery-name { flex: 1; min-width: 0; color: var(--text-primary); font-size: 13px; overflow-wrap: anywhere; }
+.draft-section-head .mastery-state { flex: none; }
+.mastery-summary { flex-wrap: wrap; padding: 0; }
+.mastery-kind { display: flex; flex-direction: column; gap: var(--space-xs); }
+.mastery-kind > .course-counts { padding: 0; }
 .draft-footer { display: flex; align-items: center; justify-content: space-between; }
 .draft-footer .course-counts { padding: 0; }
 .trash-action:disabled { opacity: 0.5; cursor: default; }
