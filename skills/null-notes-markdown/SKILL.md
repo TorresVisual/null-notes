@@ -49,6 +49,7 @@ Encode only when writing the Markdown; the file on disk keeps its real name. Wra
 - **Maths**: inline `$x^2$`; block with `$$` on its own line above and below the LaTeX. A number after the opening fence (`$$3`) numbers the equation.
 - **Mermaid**: a fenced block with language `mermaid`.
 - **Plots**: a fenced block with language `plot` — one expression of `x` (or `n`) per line, e.g. `x^2 * ln(x)`, plus an optional `x: -5..5` range line.
+- **Algorithms**: a fenced block with language `algorithm`: pseudocode, then optionally a line `--- trace` and one JSON record per line (`{"map":{label:line}}`, `{"check":[…]}`, frames `{"at":label,"vars":{…}}` or `{"line":n,"vars":{…}}`). The editor plays it step by step. Keep the `--- trace` part byte for byte; never hand-write or edit a trace, only the pseudocode above it.
 - **Footnotes**: `text[^1]` and a line `[^1]: the note`.
 - **Tasks**: `- [ ] todo`, `- [x] done`.
 - **Details**: `<details><summary>Title</summary> … </details>`.

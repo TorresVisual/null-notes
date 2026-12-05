@@ -16,6 +16,7 @@ Covers the TipTap editor, its nodes, Markdown round-trip, spellcheck, tabs and e
 - [Note embeds](note-embeds.md): `![[Note#Heading]]` transclusion.
 - [Callouts, collapsible blocks and dividers](callouts-details.md).
 - [Diagrams and plots](diagrams.md): Mermaid, plot, Excalidraw.
+- [Algorithm block](algorithm-block.md): pseudocode with a step-through trace player.
 - [Images and occlusion cards](images.md).
 - [Ink and PDF blocks in the editor](ink-and-pdf-blocks.md).
 - [HTML passthrough and inline marks](html-and-inline-marks.md).
