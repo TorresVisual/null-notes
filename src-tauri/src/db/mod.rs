@@ -7,6 +7,7 @@ pub mod fts_query;
 pub mod notes;
 pub mod properties;
 pub mod schema;
+pub mod study;
 
 pub type DbPool = SqlitePool;
 

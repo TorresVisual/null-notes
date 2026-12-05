@@ -1275,6 +1275,8 @@ pub(super) async fn index_note_at(
     db::properties::set_properties(db, path, &props, parse_error.as_deref()).await?;
     db::courses::set_lecture(db, workspace, path, &props).await?;
     db::courses::set_concept(db, workspace, path, &props).await?;
+    db::study::set_item(db, workspace, path, content).await?;
+    db::study::source_changed(db, path, content).await?;
     let code_links = extract_code_links_with_fingerprints(content, workspace).await;
     db::notes::set_code_links(db, path, &code_links).await?;
     db::notes::set_tasks(db, path, &extract_tasks(content)).await?;
@@ -2062,6 +2064,7 @@ pub(super) async fn forget_note(path: &str, db: &DbPool) -> anyhow::Result<()> {
     db::properties::remove_properties(db, path).await?;
     db::courses::remove_lecture(db, path).await?;
     db::courses::remove_concept(db, path).await?;
+    db::study::remove_item(db, path).await?;
     db::notes::set_code_links(db, path, &[]).await?;
     db::notes::set_tasks(db, path, &[]).await?;
     db::notes::set_cards(db, path, &[]).await?;

@@ -209,6 +209,19 @@ pub async fn run_migrations(pool: &SqlitePool) -> Result<()> {
     .execute(pool)
     .await?;
 
+    // Items whose source note changed since they were made; derived from the
+    // item's `source_hash` and the source note, so index.db can be rebuilt.
+    sqlx::query(
+        "CREATE TABLE IF NOT EXISTS study_items (
+            note_path   TEXT PRIMARY KEY,
+            source_note TEXT NOT NULL,
+            source_hash TEXT NOT NULL,
+            outdated    INTEGER NOT NULL DEFAULT 0
+        )",
+    )
+    .execute(pool)
+    .await?;
+
     // Code deep link drift detection (issue #52). `line` records the line
     // number written in the link, and `fingerprint` records the trimmed
     // live content of that line at index time.

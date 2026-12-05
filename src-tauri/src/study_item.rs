@@ -53,7 +53,26 @@ pub struct Item {
     pub concepts: Vec<String>,
     pub source: String,
     pub version: u32,
+    /// `source_hash` of the source note when the item was made; `None` for items with no source note.
+    pub source_hash: Option<String>,
     pub content: Content,
+}
+
+impl Item {
+    /// The note a `[[Lecture 03#s12]]` source names; `None` for `user`, `ai` or anything not a link.
+    pub fn source_note(&self) -> Option<String> {
+        link_name(&self.source)
+    }
+}
+
+/// A fixed-algorithm (FNV-1a) hash of a note's body, frontmatter excluded, so
+/// the stored value means the same on every machine and Rust version.
+pub fn source_hash(note: &str) -> String {
+    let body = split_frontmatter(note).1;
+    let hash = body.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    });
+    format!("{hash:016x}")
 }
 
 fn link_name(text: &str) -> Option<String> {
@@ -171,6 +190,10 @@ pub fn parse_item(text: &str) -> Result<Item, String> {
             .unwrap_or("user")
             .to_string(),
         version: props.get("version").and_then(|v| v.as_u64()).unwrap_or(1) as u32,
+        source_hash: props
+            .get("source_hash")
+            .and_then(|h| h.as_str())
+            .map(str::to_string),
         content,
     })
 }
@@ -202,6 +225,9 @@ pub fn render_item(item: &Item) -> String {
     props.insert("concepts".into(), links.into());
     props.insert("source".into(), item.source.clone().into());
     props.insert("version".into(), item.version.into());
+    if let Some(hash) = &item.source_hash {
+        props.insert("source_hash".into(), hash.clone().into());
+    }
     let body = match &item.content {
         Content::Cards(text) => text.clone(),
         Content::Questions(qs) => qs
@@ -234,6 +260,7 @@ mod tests {
             concepts: vec!["Halting Problem".into(), "Reductions".into()],
             source: "[[Lecture 03#s12]]".into(),
             version: 3,
+            source_hash: Some("00ff00ff00ff00ff".into()),
             content,
         }
     }
