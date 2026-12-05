@@ -11,6 +11,7 @@ import { useCodeRunConfirmStore } from '../../store/codeRunConfirm'
 import { useSettingsStore } from '../../store/settings'
 import { useWorkspaceStore } from '../../store/workspace'
 import { isMobile, isWeb } from '../../lib/platform'
+import { algorithmFromRun, pythonTraceHarness, stripTraceLines, traceUnsupported } from '../../lib/runTrace'
 
 /**
  * Run button + output panel on every `python`/`cpp`/`c++`/`c` code block
@@ -31,14 +32,16 @@ export const RUNNABLE_LANGUAGES = new Set(['python', 'cpp', 'c++', 'c', 'java'])
 
 export interface RunEntry {
   runId: string
-  status: 'starting' | 'running' | 'exited' | 'timeout' | 'stopped'
+  status: 'starting' | 'running' | 'exited' | 'timeout' | 'stopped' | 'notice'
+  trace?: boolean
   exitCode: number | null
   output: { stream: 'stdout' | 'stderr'; text: string }[]
   expectedOutput?: string | null
 }
 
 export type CodeRunMeta =
-  | { type: 'start'; pos: number; runId: string; expectedOutput?: string | null }
+  | { type: 'start'; pos: number; runId: string; expectedOutput?: string | null; trace?: boolean }
+  | { type: 'notice'; pos: number; text: string }
   | { type: 'output'; runId: string; stream: 'stdout' | 'stderr'; text: string }
   | { type: 'exit'; runId: string; code: number | null }
   | { type: 'timeout'; runId: string }
@@ -138,6 +141,18 @@ export function applyCodeRunMeta(entries: Map<number, RunEntry>, meta: CodeRunMe
       exitCode: null,
       output: [],
       expectedOutput: meta.expectedOutput ?? null,
+      ...(meta.trace ? { trace: true } : {}),
+    })
+    return next
+  }
+
+  if (meta.type === 'notice') {
+    const next = new Map(entries)
+    next.set(meta.pos, {
+      runId: `notice-${meta.pos}`,
+      status: 'notice',
+      exitCode: null,
+      output: [{ stream: 'stderr', text: meta.text }],
     })
     return next
   }
@@ -224,6 +239,8 @@ function runPanel(pos: number): HTMLElement {
   panel.innerHTML = `
     <div class="code-run-bar">
       <button type="button" class="code-run-run" data-action="run">Run</button>
+      <button type="button" class="code-run-trace" data-action="trace" title="Run once and record every step as a playable algorithm block">Trace</button>
+      <button type="button" class="code-run-insert-trace" data-action="insert-trace" hidden>Insert trace</button>
       <button type="button" class="code-run-stop" data-action="stop" hidden>Stop</button>
       <button type="button" class="code-run-install" data-action="install" hidden></button>
       <button type="button" class="code-run-expect" data-action="expect">Add expected</button>
@@ -243,6 +260,7 @@ function runPanel(pos: number): HTMLElement {
 /** Text pinned into the note and shown in the live panel — kept identical so what you pin is what you saw. */
 export function formatRunOutput(entry: RunEntry): string {
   let text = entry.output.map((chunk) => chunk.text).join('')
+  if (entry.trace) text = stripTraceLines(text)
   if (entry.status === 'exited') text += `\n[exited with code ${entry.exitCode ?? 'unknown'}]`
   if (entry.status === 'timeout') text += '\n[stopped: exceeded the run timeout]'
   if (entry.status === 'stopped') text += '\n[stopped]'
@@ -272,6 +290,13 @@ export function formatRunOutput(entry: RunEntry): string {
   }
 
   return text
+}
+
+function traceFor(entry: RunEntry): string {
+  return entry.output
+    .filter((c) => c.stream === 'stderr')
+    .map((c) => c.text)
+    .join('')
 }
 
 function decorate(state: EditorState): DecorationSet {
@@ -304,6 +329,8 @@ function syncRunPanelUi(view: EditorView) {
     const entry = entries.get(pos)
 
     const run = el.querySelector('.code-run-run')
+    const trace = el.querySelector('.code-run-trace')
+    const insertTrace = el.querySelector('.code-run-insert-trace')
     const stop = el.querySelector('.code-run-stop')
     const expectBtn = el.querySelector('.code-run-expect')
     const install = el.querySelector('.code-run-install')
@@ -314,6 +341,8 @@ function syncRunPanelUi(view: EditorView) {
     const stdinRow = el.querySelector('.code-run-stdin-row')
     if (
       !(run instanceof HTMLElement) ||
+      !(trace instanceof HTMLElement) ||
+      !(insertTrace instanceof HTMLElement) ||
       !(stop instanceof HTMLElement) ||
       !(expectBtn instanceof HTMLElement) ||
       !(install instanceof HTMLElement) ||
@@ -330,6 +359,8 @@ function syncRunPanelUi(view: EditorView) {
 
     if (!entry) {
       run.hidden = false
+      trace.hidden = false
+      insertTrace.hidden = true
       stop.hidden = true
       expectBtn.hidden = hasExpect
       expectBtn.textContent = 'Add expected'
@@ -347,6 +378,8 @@ function syncRunPanelUi(view: EditorView) {
 
     const running = entry.status === 'starting' || entry.status === 'running'
     run.hidden = true
+    trace.hidden = true
+    insertTrace.hidden = !(entry.trace && entry.status === 'exited' && entry.exitCode === 0)
     stop.hidden = !running
     pin.hidden = running
     close.hidden = running
@@ -459,11 +492,18 @@ export const CodeBlockRun = Extension.create({
             return listening
           }
 
-          function startRun(pos: number) {
+          function startRun(pos: number, trace = false) {
             const node = view.state.doc.nodeAt(pos)
             if (!node) return
             const language = String(node.attrs['language'] ?? '')
             const source = node.textContent
+            if (trace) {
+              const why = traceUnsupported(language)
+              if (why) {
+                view.dispatch(view.state.tr.setMeta(codeRunKey, { type: 'notice', pos, text: why }))
+                return
+              }
+            }
             const notePath = useWorkspaceStore.getState().activeTab
             if (!notePath) return
 
@@ -476,9 +516,9 @@ export const CodeBlockRun = Extension.create({
                   const runId = crypto.randomUUID()
                   const expected = findExpectedOutput(view.state.doc, pos)
                   const expectedOutput = expected ? expected.text : null
-                  view.dispatch(view.state.tr.setMeta(codeRunKey, { type: 'start', pos, runId, expectedOutput }))
+                  view.dispatch(view.state.tr.setMeta(codeRunKey, { type: 'start', pos, runId, expectedOutput, trace }))
                   const settings = useSettingsStore.getState().settings
-                  void api.codeRun.run(runId, language, source, settings.codeRunTimeoutSecs)
+                  void api.codeRun.run(runId, language, trace ? pythonTraceHarness(source) : source, settings.codeRunTimeoutSecs)
                 })
               })
           }
@@ -493,8 +533,8 @@ export const CodeBlockRun = Extension.create({
             if (!action) return
             event.preventDefault()
 
-            if (action === 'run') {
-              startRun(pos)
+            if (action === 'run' || action === 'trace') {
+              startRun(pos, action === 'trace')
               return
             }
 
@@ -548,7 +588,21 @@ export const CodeBlockRun = Extension.create({
 
             if (!entry) return
 
-            if (action === 'stop') {
+            if (action === 'insert-trace') {
+              const node = view.state.doc.nodeAt(pos)
+              const algorithm = view.state.schema.nodes['algorithmBlock']
+              if (!node || !algorithm) return
+              const built = algorithmFromRun(node.textContent, traceFor(entry))
+              if (!built.ok) {
+                view.dispatch(view.state.tr.setMeta(codeRunKey, { type: 'notice', pos, text: built.reason }))
+                return
+              }
+              view.dispatch(
+                view.state.tr
+                  .insert(pos + node.nodeSize, algorithm.create({ source: built.source }))
+                  .setMeta(codeRunKey, { type: 'close', pos }),
+              )
+            } else if (action === 'stop') {
               void api.codeRun.stop(entry.runId)
               view.dispatch(view.state.tr.setMeta(codeRunKey, { type: 'stopped', runId: entry.runId }))
             } else if (action === 'close') {

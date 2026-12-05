@@ -11,6 +11,7 @@ A fenced block with language `algorithm` holds pseudocode and, below a `--- trac
 - [traceInvariants.ts](../../../src/lib/traceInvariants.ts): the checks run on every trace.
 - [sortTraces.ts](../../../src/lib/sortTraces.ts), [graphTraces.ts](../../../src/lib/graphTraces.ts), [treeTraces.ts](../../../src/lib/treeTraces.ts), [dpTraces.ts](../../../src/lib/dpTraces.ts): built-in traces.
 - [traceDraft.ts](../../../src/lib/traceDraft.ts), [step-language.md](../study/step-language.md): the AI-drafted trace.
+- [runTrace.ts](../../../src/lib/runTrace.ts), [CodeBlockRun.ts](../../../src/editor/extensions/CodeBlockRun.ts): the trace recorded from a real Python code block.
 
 ## How it works
 
@@ -36,8 +37,9 @@ bubbleSort(a)
 - The trace is plain data in the note, so it syncs and merges like any text; nothing is stored outside the `.md`.
 - Serialisation writes `source` back unchanged. It is a source-only-style atom: edit it as text, never rebuild it from the rendered view.
 - Excluded from spellcheck (`spellcheck="false"`).
+- **Trace** on a Python code block (next to Run, same confirm-per-note) runs it once under a `sys.settrace` harness that writes one `@@trace` JSON line per executed line to stderr; Insert trace turns those into an `algorithm` block after the code block. Line numbers are the code block's own. Recording stops at 2000 steps. Other runnable languages (C, C++, Java) get an explanation in the panel instead: they have no built-in tracer.
 - Model output never runs outside the sandboxed [step-language](../study/step-language.md) interpreter, and a draft that fails a check has no Approve button.
 
 ## Tests
 
-[AlgorithmBlock.test.tsx](../../../src/editor/extensions/AlgorithmBlock.test.tsx), [sortTraces.test.ts](../../../src/lib/sortTraces.test.ts), [graphTraces.test.ts](../../../src/lib/graphTraces.test.ts), [treeTraces.test.ts](../../../src/lib/treeTraces.test.ts), [dpTraces.test.ts](../../../src/lib/dpTraces.test.ts); end to end: [algorithm-block.e2e.ts](../../../e2e/specs/algorithm-block.e2e.ts) plays a sort. Run: `npm test`, `npm run test:e2e`.
+[AlgorithmBlock.test.tsx](../../../src/editor/extensions/AlgorithmBlock.test.tsx), [sortTraces.test.ts](../../../src/lib/sortTraces.test.ts), [graphTraces.test.ts](../../../src/lib/graphTraces.test.ts), [treeTraces.test.ts](../../../src/lib/treeTraces.test.ts), [dpTraces.test.ts](../../../src/lib/dpTraces.test.ts), [runTrace.test.ts](../../../src/lib/runTrace.test.ts) (runs the harness under real Python); end to end: [algorithm-block.e2e.ts](../../../e2e/specs/algorithm-block.e2e.ts) plays a sort. Run: `npm test`, `npm run test:e2e`.

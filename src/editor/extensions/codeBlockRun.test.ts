@@ -262,6 +262,47 @@ describe('Pin output', () => {
   })
 })
 
+describe('Trace', () => {
+  const frame = (line: number) => `@@trace ${JSON.stringify({ line, vars: { x: line } })}\n`
+
+  it('runs the python block under the tracer and inserts a playable algorithm block', async () => {
+    useWorkspaceStore.getState().setActiveTab('note.md')
+    mount(codeBlock('python', 'x = 1\ny = 2'))
+    editor!.view.dom.querySelector('.code-run-trace')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    await vi.waitFor(() => expect(api.codeRun.run).toHaveBeenCalled())
+    const [runId, language, source] = vi.mocked(api.codeRun.run).mock.calls[0]!
+    expect(language).toBe('python')
+    expect(source).toContain('settrace')
+    expect(source).toContain('x = 1\\ny = 2')
+
+    listenCallbacks.get('code-run-output')?.({ payload: { runId, stream: 'stderr', data: btoa(frame(1) + frame(2)) } })
+    listenCallbacks.get('code-run-exit')?.({ payload: { runId, code: 0 } })
+
+    const output = editor!.view.dom.querySelector('.code-run-output') as HTMLElement
+    expect(output.textContent).not.toContain('@@trace')
+    editor!.view.dom.querySelector('.code-run-insert-trace')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    const blocks: string[] = []
+    editor!.state.doc.descendants((node) => {
+      if (node.type.name === 'algorithmBlock') blocks.push(node.attrs['source'] as string)
+      return true
+    })
+    expect(blocks).toEqual([`x = 1\ny = 2\n--- trace\n{"line":1,"vars":{"x":1}}\n{"line":2,"vars":{"x":2}}`])
+  })
+
+  it('explains a language it cannot trace instead of running it', () => {
+    useWorkspaceStore.getState().setActiveTab('note.md')
+    mount(codeBlock('cpp', 'int main() {}'))
+    editor!.view.dom.querySelector('.code-run-trace')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+
+    expect(api.codeRun.run).not.toHaveBeenCalled()
+    const output = editor!.view.dom.querySelector('.code-run-output') as HTMLElement
+    expect(output.hidden).toBe(false)
+    expect(output.textContent).toMatch(/only Python/)
+  })
+})
+
 describe('Expected output and assertion UI in editor', () => {
   it('shows a green Passed badge when stdout matches the expect block', async () => {
     useWorkspaceStore.getState().setActiveTab('note.md')
