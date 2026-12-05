@@ -10,6 +10,7 @@ pub mod draft;
 pub mod eval;
 pub mod fidelity;
 pub mod flags;
+pub mod items;
 pub mod judge;
 pub mod lecture;
 pub mod pack;

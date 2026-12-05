@@ -308,6 +308,57 @@ pub async fn reject_concept(
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+pub async fn item_drafts(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::ai::items::View>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::items::drafts(Path::new(&course_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn approve_item(
+    workspace: String,
+    course_path: String,
+    path: String,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::items::approve(Path::new(&course_path), Path::new(&path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn reject_item(
+    workspace: String,
+    course_path: String,
+    path: String,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::items::reject(Path::new(&course_path), Path::new(&path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn edit_item(
+    workspace: String,
+    course_path: String,
+    path: String,
+    text: String,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::items::edit(Path::new(&course_path), Path::new(&path), &text)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

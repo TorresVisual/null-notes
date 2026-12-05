@@ -6,6 +6,7 @@ import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
 import type { CourseOverview as CourseSummary } from '../types'
 import { ConceptReview } from './ConceptReview'
+import { ItemReview } from './ItemReview'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 interface CourseOverviewProps {
@@ -19,6 +20,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [reviewing, setReviewing] = useState<string | null>(null)
+  const [reviewingItems, setReviewingItems] = useState<string | null>(null)
 
   useEffect(() => {
     if (!workspace) return
@@ -92,6 +94,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 <button className="trash-action" onClick={() => setReviewing(course.path)}>
                   Review concepts
                 </button>
+                <button className="trash-action" onClick={() => setReviewingItems(course.path)}>
+                  Review items
+                </button>
               </div>
               {course.lectures.map((lecture) => (
                 <div key={lecture.path} className="course-lecture-row">
@@ -127,6 +132,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
           ))}
         </div>
         {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
+        {reviewingItems && <ItemReview coursePath={reviewingItems} onClose={() => setReviewingItems(null)} />}
       </DialogContent>
     </Dialog>
   )

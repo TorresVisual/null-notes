@@ -49,7 +49,8 @@ assert f(1) == 1
 
 - Headings inside code fences are never questions; ordinary fences stay in the prompt.
 - Only `## q<digits>` opens a question. Text before the first one is dropped.
-- Not yet wired to the index or the UI: this is the file format only.
+- Review: a generated item carries `status: draft` and is invisible to practice until approved. `ai/items.rs` lists drafts, approves, rejects (deletes) and edits them (an edit stays a draft and must still parse); the UI is `ItemReview` ("Review items" in the course overview). `items::practicable` is the only list practice may read: it returns items with no `status` (the user's own) or `approved`, never a draft or any other status. Only notes directly in `Study/` can be reviewed.
+- Not yet wired to the index.
 
 ## Why
 
@@ -57,4 +58,4 @@ Items are Markdown so they trace, edit and sync like notes ([ADR 0001](../../adr
 
 ## Tests
 
-`cargo test --lib study_item`: a round trip per type, fences, defaults and refusal.
+`cargo test --lib study_item` (round trip per type, fences, defaults, refusal); `cargo test --lib ai::items` (drafts hidden from practice, edits, rejection limits); `ItemReview.test.tsx`.
