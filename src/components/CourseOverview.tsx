@@ -8,6 +8,7 @@ import { useWorkspaceStore } from '../store/workspace'
 import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep } from '../types'
 import { ConceptReview } from './ConceptReview'
 import { ItemReview } from './ItemReview'
+import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 const STEP_NAMES: Record<LectureStep, string> = { draft: 'Drafting notes', check: 'Checking against slides', concepts: 'Extracting concepts' }
@@ -25,7 +26,8 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [reviewingItems, setReviewingItems] = useState<string | null>(null)
 
-  const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan } | null>(null)
+  const importLecture = useImportLecture()
+  const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
   const [processing, setProcessing] = useState<string | null>(null)
 
   useEffect(() => {
@@ -71,16 +73,24 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     }
   }
 
-  async function planLecture(lecture: { path: string }) {
+  async function planLecture(lecture: { path: string }, imported = false) {
     if (!workspace) return
     setError(null)
     try {
       const plan = await api.course.planLecture(workspace, lecture.path)
       if (plan.runs === 0) setStatus('Nothing to run: this lecture waits for a review or hand edits.')
-      else setConfirming({ path: lecture.path, plan })
+      else setConfirming({ path: lecture.path, plan, imported })
     } catch (err) {
       setError(failure('plan the lecture', err))
     }
+  }
+
+  async function importAndPlan(coursePath: string) {
+    if (!workspace) return
+    const path = await importLecture(coursePath)
+    if (!path) return
+    setCourses(await api.course.list(workspace))
+    await planLecture({ path }, true)
   }
 
   async function processLecture(path: string, coursePath: string) {
@@ -140,6 +150,14 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
               <div className="course-counts">
                 <span>Pending drafts: 0</span>
                 <span>Outdated: 0</span>
+                <button
+                  className="trash-action"
+                  onClick={() => void importAndPlan(course.path)}
+                  disabled={!course.ai || processing !== null}
+                  title={course.ai ? 'Import a lecture PDF, then draft, check and extract concepts' : 'Turn on AI for this course to process lectures'}
+                >
+                  Import and process
+                </button>
                 <button className="trash-action" onClick={() => setReviewing(course.path)}>
                   Review concepts
                 </button>
@@ -179,6 +197,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   </button>
                   {confirming?.path === lecture.path && (
                     <p className="template-empty-hint" role="status">
+                      {confirming.imported && 'Importing the PDF (0), '}
                       {confirming.plan.steps.map((s) => `${STEP_NAMES[s.step]} (${s.runs})`).join(', ')}:{' '}
                       {confirming.plan.runs} model run{confirming.plan.runs === 1 ? '' : 's'}. Nothing is approved.{' '}
                       <button className="trash-action" onClick={() => void processLecture(lecture.path, course.path)}>

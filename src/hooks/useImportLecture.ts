@@ -14,12 +14,12 @@ import { refreshTree } from './useWorkspace'
 export function useImportLecture() {
   const { pickPdf, importPages } = usePdfImport()
 
-  return useCallback(async (course: string): Promise<void> => {
+  return useCallback(async (course: string): Promise<string | null> => {
     const { path: workspace, expandFolder, openTab, addGitPendingPath } =
       useWorkspaceStore.getState()
-    if (!workspace) return
+    if (!workspace) return null
     const picked = (await pickPdf())?.[0]
-    if (!picked) return
+    if (!picked) return null
     showToast(`Importing "${picked.title}"…`)
     try {
       const convertible = await api.pdf.hasTextLayer(picked.path)
@@ -56,11 +56,13 @@ export function useImportLecture() {
       await refreshTree()
       openTab(note.path)
       showToast(`Imported "${picked.title}" as a lecture`)
+      return note.path
     } catch (e) {
       const detail = e instanceof Error ? e.message : String(e)
       showToast(
         `Couldn't import "${picked.title}": ${detail}. Your PDF wasn't changed — if a lecture was partly created, delete it and try again.`,
       )
+      return null
     }
   }, [pickPdf, importPages])
 }

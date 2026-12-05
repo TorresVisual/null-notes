@@ -20,6 +20,9 @@ vi.mock('../lib/tauri', () => ({
 
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => {}) }))
 
+const importLecture = vi.fn()
+vi.mock('../hooks/useImportLecture', () => ({ useImportLecture: () => importLecture }))
+
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
 
 const course = {
@@ -139,5 +142,49 @@ describe('CourseOverview', () => {
 
     finish({ stop: 'cancelled', steps: [], flags: [], concepts: null, costUsd: 0 })
     expect(await screen.findByText(/kept as a draft/)).toBeInTheDocument()
+  })
+
+  it('keeps Import and process disabled until the course opts in to AI', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    expect(await screen.findByRole('button', { name: 'Import and process' })).toBeDisabled()
+  })
+
+  it('imports a PDF, then shows the import step and model runs before processing', async () => {
+    const imported = { ...course, lectures: [...course.lectures, { path: '/ws/Logic/New.md', title: 'New', number: 4, materials: [] }] }
+    vi.mocked(api.course.list).mockResolvedValueOnce([course]).mockResolvedValue([imported])
+    importLecture.mockResolvedValue('/ws/Logic/New.md')
+    vi.mocked(api.course.planLecture).mockResolvedValue({ steps: [{ step: 'draft', runs: 2 }], runs: 2 })
+    vi.mocked(api.course.processLecture).mockResolvedValue({
+      stop: 'review',
+      steps: ['draft'],
+      flags: [],
+      concepts: null,
+      costUsd: 0,
+    })
+    render(<CourseOverview onClose={vi.fn()} />)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Import and process' }))
+    expect(importLecture).toHaveBeenCalledWith('/ws/Logic')
+    await waitFor(() => expect(api.course.planLecture).toHaveBeenCalledWith('/ws', '/ws/Logic/New.md'))
+    expect(await screen.findByText(/Importing the PDF \(0\)/)).toBeInTheDocument()
+    expect(screen.getByText(/2 model runs/)).toBeInTheDocument()
+    expect(api.course.processLecture).not.toHaveBeenCalled()
+    await waitFor(() => expect(api.course.list).toHaveBeenCalledTimes(2))
+
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await waitFor(() => expect(api.course.processLecture).toHaveBeenCalledWith('/ws', '/ws/Logic/New.md'))
+  })
+
+  it('does nothing further when the import fails or is cancelled', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    importLecture.mockResolvedValue(null)
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Import and process' }))
+    await waitFor(() => expect(importLecture).toHaveBeenCalled())
+    expect(api.course.planLecture).not.toHaveBeenCalled()
   })
 })
