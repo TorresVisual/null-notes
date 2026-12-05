@@ -377,6 +377,33 @@ pub async fn course_mastery(
     Ok(crate::study::view::build(&names, &attempts))
 }
 
+/// What to study next, weakest first, each with its reasons. An `examDate` in `.course.json` raises weak concepts as it nears.
+#[tauri::command]
+pub async fn course_queue(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::study::queue::Recommendation>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let mut names: Vec<String> = crate::ai::recall::approved(dir)
+        .await
+        .into_iter()
+        .map(|c| c.name)
+        .collect();
+    names.sort();
+    let attempts = crate::study_attempts::read_all(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let exam = tokio::fs::read_to_string(dir.join(course::MARKER))
+        .await
+        .ok()
+        .and_then(|t| course::exam_date(&t));
+    let today = chrono::Local::now().date_naive();
+    Ok(crate::study::queue::recommend(
+        &names, &attempts, today, exam,
+    ))
+}
+
 #[tauri::command]
 pub async fn approve_concept(
     workspace: String,

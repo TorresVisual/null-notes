@@ -1,4 +1,5 @@
 //! Study rules that are pure functions of the attempt log.
 
 pub mod mastery;
+pub mod queue;
 pub mod view;

@@ -300,6 +300,7 @@ pub fn run() {
             commands::course::generate_flashcards,
             commands::course::concept_drafts,
             commands::course::course_mastery,
+            commands::course::course_queue,
             commands::course::approve_concept,
             commands::course::reject_concept,
             commands::course::item_drafts,

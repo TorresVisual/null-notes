@@ -36,6 +36,12 @@ pub fn parse_marker(dir: &Path, text: &str) -> Course {
     }
 }
 
+/// The marker's optional `examDate` (`YYYY-MM-DD`); anything else is no date.
+pub fn exam_date(text: &str) -> Option<chrono::NaiveDate> {
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    chrono::NaiveDate::parse_from_str(value["examDate"].as_str()?, "%Y-%m-%d").ok()
+}
+
 const DE_WORDS: &[&str] = &[
     "der", "die", "das", "und", "ist", "nicht", "ein", "eine", "mit", "von", "wir", "für", "auf",
     "den", "zu", "sich", "auch", "wird", "dass", "im", "dem", "des", "es", "als", "sind",
@@ -196,6 +202,15 @@ pub fn concept_frontmatter(name: &str, lecture: Option<&str>, sources: &[Source]
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn exam_date_reads_only_a_valid_date_and_keeps_other_keys_out_of_the_way() {
+        let ok = exam_date(r#"{"name":"A","examDate":"2026-12-31","future":1}"#);
+        assert_eq!(ok, chrono::NaiveDate::from_ymd_opt(2026, 12, 31));
+        assert_eq!(exam_date(r#"{"examDate":"soon"}"#), None);
+        assert_eq!(exam_date("{}"), None);
+        assert_eq!(exam_date(""), None);
+    }
+
     use super::*;
     use serde_json::json;
 
