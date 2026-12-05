@@ -22,7 +22,7 @@ pub struct Flag {
     pub text: String,
 }
 
-fn flag(
+pub(super) fn flag(
     layer: &'static str,
     anchor: &str,
     kind: String,

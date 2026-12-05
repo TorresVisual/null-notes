@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Paperclip, X } from 'lucide-react'
+import { Paperclip, Sparkles, X } from 'lucide-react'
 import { open } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
 import type { CourseOverview as CourseSummary } from '../types'
+import { ConceptReview } from './ConceptReview'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 interface CourseOverviewProps {
@@ -16,6 +17,8 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const openTab = useWorkspaceStore((s) => s.openTab)
   const [courses, setCourses] = useState<CourseSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [status, setStatus] = useState<string | null>(null)
+  const [reviewing, setReviewing] = useState<string | null>(null)
 
   useEffect(() => {
     if (!workspace) return
@@ -33,6 +36,20 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
       setCourses(await api.course.list(workspace))
     } catch (err) {
       setError(failure('attach the files', err))
+    }
+  }
+
+  async function extractConcepts(lecture: { path: string; title: string }, coursePath: string) {
+    if (!workspace) return
+    setError(null)
+    setStatus(`Extracting concepts from ${lecture.title}…`)
+    try {
+      const report = await api.course.extractConcepts(workspace, lecture.path)
+      setStatus(`${report.written} concept draft${report.written === 1 ? '' : 's'} written${report.kept ? `, ${report.kept} kept as they were` : ''}.`)
+      setReviewing(coursePath)
+    } catch (err) {
+      setStatus(null)
+      setError(failure('extract the concepts', err))
     }
   }
 
@@ -60,6 +77,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
 
         <div className="settings-panel-body course-list">
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
+          {status && <p className="template-empty-hint" role="status">{status}</p>}
           {courses?.length === 0 && (
             <p className="template-empty-hint">
               No courses yet. A folder with a .course.json file is a course.
@@ -71,6 +89,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
               <div className="course-counts">
                 <span>Pending drafts: 0</span>
                 <span>Outdated: 0</span>
+                <button className="trash-action" onClick={() => setReviewing(course.path)}>
+                  Review concepts
+                </button>
               </div>
               {course.lectures.map((lecture) => (
                 <div key={lecture.path} className="course-lecture-row">
@@ -85,6 +106,14 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   >
                     <Paperclip size={14} />
                   </button>
+                  <button
+                    className="settings-panel-close"
+                    onClick={() => void extractConcepts(lecture, course.path)}
+                    aria-label={`Extract concepts from ${lecture.title}`}
+                    title="Extract concepts (approved notes only)"
+                  >
+                    <Sparkles size={14} />
+                  </button>
                   {lecture.materials.length > 0 && (
                     <ul className="course-materials" aria-label={`Materials of ${lecture.title}`}>
                       {lecture.materials.map((name) => (
@@ -97,6 +126,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
             </section>
           ))}
         </div>
+        {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
       </DialogContent>
     </Dialog>
   )

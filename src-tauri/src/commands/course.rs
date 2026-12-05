@@ -252,6 +252,62 @@ pub async fn draft_trace(
         .map_err(|e| e.to_string())
 }
 
+/// Drafts the concepts of the approved lecture note at `note_path` into its
+/// course's `Concepts/` folder. Needs the course to have AI on.
+#[tauri::command]
+pub async fn extract_concepts(
+    workspace: String,
+    note_path: String,
+) -> Result<crate::ai::concepts::Report, String> {
+    require_within_workspace(&workspace, &note_path)?;
+    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
+    let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&dir), &marker);
+    crate::ai::concepts::run_for_course(&course, Path::new(&note_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn concept_drafts(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<crate::ai::concepts::View>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::concepts::drafts(Path::new(&course_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn approve_concept(
+    workspace: String,
+    course_path: String,
+    path: String,
+    overrides: Vec<String>,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::concepts::approve(Path::new(&course_path), Path::new(&path), &overrides)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn reject_concept(
+    workspace: String,
+    course_path: String,
+    path: String,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    require_within_workspace(&workspace, &path)?;
+    crate::ai::concepts::reject(Path::new(&course_path), Path::new(&path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
 /// Stores `svg` as `<image stem>-redraw.svg` in the note's `.assets` sidecar and
 /// returns its Markdown-ready relative path.
 async fn store_svg(note_path: &str, image_path: &str, svg: &str) -> Result<String, String> {

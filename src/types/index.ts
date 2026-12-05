@@ -161,6 +161,14 @@ export interface DraftFlag {
   text: string
 }
 
+export interface ConceptDraft {
+  path: string
+  name: string
+  definition: string
+  lecture: string | null
+  flags: DraftFlag[]
+}
+
 export interface CourseOverview {
   path: string
   name: string

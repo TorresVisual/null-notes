@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, ConceptDraft, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -61,6 +61,14 @@ export const api = {
       invoke<string[]>('draft_versions', { workspace, path }),
     recordDraftVersion: (workspace: string, path: string, text: string) =>
       invoke<void>('record_draft_version', { workspace, path, text }),
+    extractConcepts: (workspace: string, notePath: string) =>
+      invoke<{ written: number; kept: number }>('extract_concepts', { workspace, notePath }),
+    conceptDrafts: (workspace: string, coursePath: string) =>
+      invoke<ConceptDraft[]>('concept_drafts', { workspace, coursePath }),
+    approveConcept: (workspace: string, coursePath: string, path: string, overrides: string[]) =>
+      invoke<void>('approve_concept', { workspace, coursePath, path, overrides }),
+    rejectConcept: (workspace: string, coursePath: string, path: string) =>
+      invoke<void>('reject_concept', { workspace, coursePath, path }),
     saveEvalCandidate: (workspace: string, slidesPath: string, section: string) =>
       invoke<string>('save_eval_candidate', { workspace, slidesPath, section }),
   },
