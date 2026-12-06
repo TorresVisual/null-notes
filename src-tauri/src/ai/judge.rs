@@ -57,7 +57,7 @@ fn schema() -> Value {
 }
 
 /// The model's output is untrusted: a finding must be well formed and cite a
-/// slide of the section it judged.
+/// slide it was given.
 fn parse(out: &Value, given: &[&str]) -> Result<Vec<Finding>, AiError> {
     let bad = || AiError::Provider("the judge returned a finding of the wrong shape".into());
     out["findings"]
@@ -91,8 +91,8 @@ fn parse(out: &Value, given: &[&str]) -> Result<Vec<Finding>, AiError> {
         .collect()
 }
 
-/// Findings for every section of `note` that cites a usable slide, one model
-/// run per section. `images` maps a slide anchor to its PNG; a slide without
+/// Findings for every section of `note` that cites a usable slide, all in one
+/// model run. `images` maps a slide anchor to its PNG; a slide without
 /// one is judged on its text. Slides in `flagged` have no usable text and are
 /// left out. Findings come back most severe first.
 pub async fn judge<P: Provider>(
@@ -103,7 +103,9 @@ pub async fn judge<P: Provider>(
     images: &HashMap<String, Vec<u8>>,
 ) -> Result<Vec<Finding>, AiError> {
     let slides = split_slides(slides);
-    let mut findings = Vec::new();
+    let mut prompt = String::new();
+    let mut pngs: Vec<Vec<u8>> = Vec::new();
+    let mut given: Vec<&str> = Vec::new();
     for (anchors, text) in sections(note) {
         let cited: Vec<_> = slides
             .iter()
@@ -112,21 +114,23 @@ pub async fn judge<P: Provider>(
         if cited.is_empty() {
             continue;
         }
-        let mut prompt = format!("NOTE SECTION:\n{text}\nSLIDES it cites:\n");
-        for s in &cited {
+        prompt.push_str(&format!("\nNOTE SECTION:\n{text}\nSLIDES it cites:\n"));
+        for s in cited {
             prompt.push_str(&format!("\n<!--{}-->\n{}", s.anchor, s.text));
+            if let Some(png) = images.get(&s.anchor) {
+                pngs.push(png.clone());
+            }
+            given.push(&s.anchor);
         }
-        let pngs: Vec<Vec<u8>> = cited
-            .iter()
-            .filter_map(|s| images.get(&s.anchor).cloned())
-            .collect();
-        if !pngs.is_empty() {
-            prompt.push_str("\nThe slide images follow, in the order above.\n");
-        }
-        let out = ai.generate_with_images(&prompt, &pngs, &schema()).await?;
-        let given: Vec<&str> = cited.iter().map(|s| s.anchor.as_str()).collect();
-        findings.extend(parse(&out, &given)?);
     }
+    if given.is_empty() {
+        return Ok(Vec::new());
+    }
+    if !pngs.is_empty() {
+        prompt.push_str("\nThe slide images follow, in the order above.\n");
+    }
+    let out = ai.generate_with_images(&prompt, &pngs, &schema()).await?;
+    let mut findings = parse(&out, &given)?;
     findings.sort_by_key(|f| std::cmp::Reverse(f.severity));
     Ok(findings)
 }
@@ -160,7 +164,11 @@ mod tests {
                 .lock()
                 .unwrap()
                 .push((prompt.to_string(), images.len()));
-            let note = prompt.split("SLIDES it cites").next().unwrap();
+            // Only the note text can trigger a seeded finding, not the slides.
+            let note: String = prompt
+                .split("NOTE SECTION:")
+                .filter_map(|p| p.split("SLIDES it cites").next())
+                .collect();
             let findings: Vec<Value> = self
                 .seeded
                 .iter()
@@ -217,23 +225,22 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn each_section_is_its_own_run_with_its_slides_and_images() {
+    async fn all_sections_go_in_one_run_with_their_slides_and_images() {
         let ai = ai(vec![]);
         let images = HashMap::from([("s1".to_string(), vec![1u8]), ("s2".to_string(), vec![2])]);
         judge(&ai, SLIDES, NOTE, &["s2".into()], &images)
             .await
             .unwrap();
         let calls = ai.0.calls.lock().unwrap();
-        assert_eq!(calls.len(), 2);
-        assert!(calls[0].0.contains("Sorting is stable"));
-        assert!(!calls[0].0.contains("Heap\n"));
+        assert_eq!(calls.len(), 1);
+        assert!(calls[0].0.contains("Sorting is stable") && calls[0].0.contains("Heap\n"));
+        assert!(!calls[0].0.contains("Blank"), "s2 is flagged");
         assert_eq!(calls[0].1, 1);
-        assert_eq!(calls[1].1, 0, "s3 has no image, s2 is flagged");
     }
 
     #[tokio::test]
-    async fn a_slide_the_section_does_not_cite_is_not_a_valid_finding() {
-        let ai = ai(vec![("unstable", finding("s3", "invention", "high"))]);
+    async fn a_slide_no_section_cites_is_not_a_valid_finding() {
+        let ai = ai(vec![("unstable", finding("s2", "invention", "high"))]);
         let err = judge(&ai, SLIDES, NOTE, &[], &HashMap::new()).await;
         assert!(matches!(err, Err(AiError::Provider(_))));
     }
@@ -252,6 +259,6 @@ mod tests {
         judge(&ai, SLIDES, NOTE, &[], &HashMap::new())
             .await
             .unwrap();
-        assert!(ai.0.calls.lock().unwrap()[1].0.contains("<!--src:ai-->"));
+        assert!(ai.0.calls.lock().unwrap()[0].0.contains("<!--src:ai-->"));
     }
 }

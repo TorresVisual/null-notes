@@ -13,7 +13,7 @@ use tokio::process::Command;
 use tokio::sync::Semaphore;
 
 const MODEL: &str = "haiku";
-const TIMEOUT: Duration = Duration::from_secs(120);
+const TIMEOUT: Duration = Duration::from_secs(600);
 const CONCURRENCY: usize = 4;
 
 pub struct ClaudeCli {

@@ -4,7 +4,7 @@
 //! and the action is run again.
 
 use super::flags::{self, Flag};
-use super::lecture::{split_slides, SLIDES_PER_SECTION};
+use super::lecture::split_slides;
 use super::{concepts, draft, fidelity, judge, lecture, Ai, Provider};
 use crate::course::Course;
 use serde::Serialize;
@@ -75,8 +75,8 @@ pub fn plan(slides: &str, notes: Option<&str>) -> Plan {
         .collect();
     let steps = match notes {
         None => {
-            let sections = usable.len().div_ceil(SLIDES_PER_SECTION);
-            vec![(Step::Draft, sections), (Step::Check, sections)]
+            let runs = usable.len().min(1);
+            vec![(Step::Draft, runs), (Step::Check, runs)]
         }
         Some(note) => match draft::status_of(note).as_deref() {
             Some("draft") => {
@@ -84,7 +84,7 @@ pub fn plan(slides: &str, notes: Option<&str>) -> Plan {
                     .iter()
                     .filter(|(anchors, _)| anchors.iter().any(|a| usable.contains(a)))
                     .count();
-                vec![(Step::Check, judged)]
+                vec![(Step::Check, judged.min(1))]
             }
             Some("approved") => vec![(Step::Concepts, 1)],
             _ => Vec::new(),
@@ -99,8 +99,8 @@ pub fn plan(slides: &str, notes: Option<&str>) -> Plan {
     }
 }
 
-/// Runs the plan. When `cancel` completes the running model call is dropped and
-/// the sections already drafted stay a draft; an error leaves the same.
+/// Runs the plan. When `cancel` completes the running model call is dropped;
+/// notes already drafted stay a draft, and an error leaves the same.
 pub async fn run<P: Provider>(
     ai: &Ai<P>,
     course: &Course,
@@ -149,7 +149,6 @@ pub async fn run<P: Provider>(
                     &source,
                     notes_path,
                     &mut cancel,
-                    |p| event(step, p.done, p.total),
                 )
                 .await?;
                 if report.outcome.is_some() {
@@ -277,22 +276,22 @@ mod tests {
             [
                 Planned {
                     step: Step::Draft,
-                    runs: 2
+                    runs: 1
                 },
                 Planned {
                     step: Step::Check,
-                    runs: 2
+                    runs: 1
                 },
             ]
         );
-        assert_eq!(fresh.runs, 4);
+        assert_eq!(fresh.runs, 2);
         let approved = plan(SLIDES, Some("---\nstatus: approved\n---\n<!--s1-->\nx\n"));
         assert_eq!((approved.runs, approved.steps[0].step), (1, Step::Concepts));
         let drafted = plan(
             SLIDES,
             Some("---\nstatus: draft\n---\n<!--s1-->\nx\n\n<!--s3-->\ny\n"),
         );
-        assert_eq!((drafted.runs, drafted.steps[0].step), (2, Step::Check));
+        assert_eq!((drafted.runs, drafted.steps[0].step), (1, Step::Check));
         assert_eq!(plan(SLIDES, Some("plain note")).runs, 0);
     }
 
@@ -313,9 +312,9 @@ mod tests {
         assert!(out.concepts.is_none());
         let text = tokio::fs::read_to_string(&notes).await.unwrap();
         assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
-        assert_eq!(*ai.0.runs.lock().unwrap(), 4);
+        assert_eq!(*ai.0.runs.lock().unwrap(), 2);
         let seen = seen.lock().unwrap();
-        assert!(seen.contains(&(Step::Draft, 1, 2)) && seen.contains(&(Step::Check, 2, 2)));
+        assert!(seen.contains(&(Step::Draft, 1, 1)) && seen.contains(&(Step::Check, 1, 1)));
     }
 
     #[tokio::test]
@@ -338,7 +337,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn cancel_keeps_what_was_drafted_and_skips_the_rest() {
+    async fn cancel_during_the_check_keeps_the_draft() {
         let (_tmp, slides, notes) = lecture_dir().await;
         let stop = tokio::sync::Notify::new();
         let out = run(
@@ -348,22 +347,22 @@ mod tests {
             &notes,
             stop.notified(),
             |e| {
-                if e.step == Step::Draft && e.done == 1 {
+                if e.step == Step::Check && e.done == 0 {
                     stop.notify_one()
                 }
             },
         )
         .await
         .unwrap();
-        assert_eq!((out.stop, out.steps), (Stop::Cancelled, vec![]));
+        assert_eq!((out.stop, out.steps), (Stop::Cancelled, vec![Step::Draft]));
         assert_eq!(out.notes_path, Some(notes.to_string_lossy().into_owned()));
         let text = tokio::fs::read_to_string(&notes).await.unwrap();
         assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
-        assert!(text.contains("<!--s1-->") && !text.contains("<!--s4-->"));
+        assert!(text.contains("<!--s1-->") && text.contains("<!--s4-->"));
     }
 
     #[tokio::test]
-    async fn cancelling_before_any_section_reports_no_notes() {
+    async fn cancelling_before_the_draft_reports_no_notes() {
         let (_tmp, slides, notes) = lecture_dir().await;
         let out = run(
             &fake(),
