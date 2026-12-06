@@ -19,7 +19,7 @@ Each approved concept in a course has a state: Unfamiliar, Learning, Developing,
 
 ## How it works
 
-A success is an evidence attempt scoring at least 0.7. Each success earns its kind's weight: `exam`, `exercise`, `coding` 3; `predict` 2; `recall`, `flashcard` and the rest 1. A miss earns 0.
+A success is an evidence attempt scoring at least 0.7. Only the first success on a question counts, plus its first success in an exam (a timed, closed sitting is new evidence); repeats earn no points and no success day, but a later miss still counts. A counted success earns its kind's weight: `exam`, `exercise`, `coding` 3; `predict` 2; `recall`, `flashcard` and the rest 1. A miss earns 0.
 
 | State | Needs |
 |---|---|

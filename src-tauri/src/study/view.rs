@@ -81,7 +81,7 @@ pub fn build(names: &[String], attempts: &[Attempt]) -> Vec<ConceptMastery> {
                     item: a.item.clone(),
                     score: a.result.score,
                     by: a.result.by.clone(),
-                    points: if a.result.score >= SUCCESS_SCORE {
+                    points: if m.scored.contains(&a.id) {
                         weight(&a.kind)
                     } else {
                         0

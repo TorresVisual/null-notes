@@ -3,7 +3,9 @@
 //!
 //! An attempt counts only if `is_evidence` accepts it (the student's own grade
 //! or a deterministic check, never an AI critique). It is a *success* when its
-//! score is at least `SUCCESS_SCORE`. Each success earns the weight of its kind:
+//! score is at least `SUCCESS_SCORE`. Only the first success on a question
+//! counts, plus the first one on it in an exam; later ones earn no points and no
+//! success day. A counted success earns the weight of its kind:
 //!
 //! | kind                      | weight |
 //! |---------------------------|--------|
@@ -30,7 +32,7 @@
 
 use crate::study_attempts::{is_evidence, Attempt};
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 pub const SUCCESS_SCORE: f64 = 0.7;
 pub const DEVELOPING_POINTS: u32 = 2;
@@ -53,6 +55,8 @@ pub struct Mastery {
     pub success_days: usize,
     /// Ids of the attempts that counted, oldest first.
     pub evidence: Vec<String>,
+    /// Ids of the successes that earned points and a success day.
+    pub scored: Vec<String>,
     pub reasons: Vec<String>,
 }
 
@@ -85,22 +89,30 @@ pub fn assess(concept: &str, attempts: &[Attempt]) -> Mastery {
         .copied()
         .filter(|a| a.result.score >= SUCCESS_SCORE)
         .collect();
-    let points: u32 = wins.iter().map(|a| weight(&a.kind)).sum();
-    let days: BTreeSet<&str> = wins.iter().map(|a| day(a)).collect();
-    let demo_days: BTreeSet<&str> = wins
+    // A question counts the first time it is got right, and once more the
+    // first time in an exam: repeating it shows memory of that question only.
+    let mut met = HashSet::new();
+    let fresh: Vec<&Attempt> = wins
+        .iter()
+        .copied()
+        .filter(|a| met.insert((a.item.as_str(), a.kind == "exam")))
+        .collect();
+    let points: u32 = fresh.iter().map(|a| weight(&a.kind)).sum();
+    let days: BTreeSet<&str> = fresh.iter().map(|a| day(a)).collect();
+    let demo_days: BTreeSet<&str> = fresh
         .iter()
         .filter(|a| demonstrates(&a.kind))
         .map(|a| day(a))
         .collect();
-    let beyond_cards = wins.iter().any(|a| a.kind != "flashcard");
+    let beyond_cards = fresh.iter().any(|a| a.kind != "flashcard");
     let latest_won = counted
         .last()
         .is_some_and(|a| a.result.score >= SUCCESS_SCORE);
 
     let mut reasons = vec![format!(
-        "{} evidence attempts, {} successes worth {} points on {} days",
+        "{} evidence attempts, {} first-time successes worth {} points on {} days",
         counted.len(),
-        wins.len(),
+        fresh.len(),
         points,
         days.len()
     )];
@@ -134,6 +146,7 @@ pub fn assess(concept: &str, attempts: &[Attempt]) -> Mastery {
         points,
         success_days: days.len(),
         evidence: counted.iter().map(|a| a.id.clone()).collect(),
+        scored: fresh.iter().map(|a| a.id.clone()).collect(),
         reasons,
     }
 }
@@ -151,7 +164,7 @@ mod tests {
             id: format!("a{n}"),
             t: t.into(),
             kind: kind.into(),
-            item: "x".into(),
+            item: format!("i{n}"),
             item_version: None,
             concepts: vec![C.into()],
             answer: String::new(),
@@ -255,6 +268,30 @@ mod tests {
     }
 
     #[test]
+    fn repeating_one_question_counts_once_in_practice_and_once_in_an_exam() {
+        let same = |n, kind, d, score| {
+            let mut a = at(n, kind, &day_n(d), score, "self");
+            a.item = "Study/a.md#q1".into();
+            a
+        };
+        let mut work: Vec<_> = (0..4).map(|n| same(n, "exercise", n % 2, 1.0)).collect();
+        let m = assess(C, &work);
+        assert_eq!(
+            (m.points, m.success_days, m.state),
+            (3, 1, State::Developing)
+        );
+        assert_eq!(m.scored, ["a0"]);
+
+        work.push(same(4, "exam", 2, 1.0));
+        work.push(same(5, "exam", 3, 1.0));
+        let m = assess(C, &work);
+        assert_eq!((m.points, m.success_days, m.state), (6, 2, State::Strong));
+
+        work.push(same(6, "exercise", 4, 0.0));
+        assert_eq!(assess(C, &work).state, State::Developing);
+    }
+
+    #[test]
     fn heavier_kinds_outweigh_cards() {
         assert!(weight("exercise") > weight("flashcard"));
         assert!(weight("exam") > weight("recall"));
@@ -320,7 +357,7 @@ mod tests {
             assert_eq!(m.state == State::Unfamiliar, m.evidence.is_empty());
             let recomputed: u32 = a
                 .iter()
-                .filter(|x| m.evidence.contains(&x.id) && x.result.score >= SUCCESS_SCORE)
+                .filter(|x| m.scored.contains(&x.id))
                 .map(|x| weight(&x.kind))
                 .sum();
             assert_eq!(recomputed, m.points);
