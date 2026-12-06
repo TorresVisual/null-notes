@@ -199,8 +199,10 @@ pub async fn run_for_course(
     notes_path: &Path,
     cancel: impl Future<Output = ()>,
     on_event: impl Fn(Event),
+    on_said: impl Fn(super::claude::Said, &str) + Send + Sync + 'static,
 ) -> anyhow::Result<Outcome> {
-    let ai = Ai::for_course(course, super::claude::ClaudeCli::new(None))?;
+    let cli = super::claude::ClaudeCli::new(None).with_listener(on_said);
+    let ai = Ai::for_course(course, cli)?;
     run(&ai, course, slides_path, notes_path, cancel, on_event).await
 }
 

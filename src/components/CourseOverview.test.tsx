@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup, waitFor } from '@testing-library/react'
+import { act, render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CourseOverview } from './CourseOverview'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
 import { confirm, open, save } from '@tauri-apps/plugin-dialog'
 import { promptText } from '../store/promptDialog'
+import { useLectureRunStore } from '../store/lectureRun'
 
 vi.mock('../lib/tauri', () => ({
   api: {
@@ -30,7 +31,14 @@ vi.mock('../lib/tauri', () => ({
   },
 }))
 
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => {}) }))
+const events = new Map<string, (e: { payload: unknown }) => void>()
+const emit = (name: string, payload: unknown) => act(() => events.get(name)?.({ payload }))
+vi.mock('@tauri-apps/api/event', () => ({
+  listen: vi.fn(async (name: string, handler: (e: { payload: unknown }) => void) => {
+    events.set(name, handler)
+    return () => events.delete(name)
+  }),
+}))
 
 const importLecture = vi.fn()
 vi.mock('../hooks/useImportLecture', () => ({ useImportLecture: () => importLecture }))
@@ -68,6 +76,8 @@ const disabledItem = async (menu: string, item: string) => {
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  useLectureRunStore.setState({ run: null })
+  events.clear()
 })
 
 describe('CourseOverview', () => {
@@ -189,6 +199,38 @@ describe('CourseOverview', () => {
 
     await waitFor(() => expect(openTab).toHaveBeenCalledWith('/ws/Logic/Basics Notes.md'))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('keeps showing what the model says, and can cancel, after being closed and reopened', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.planLecture).mockResolvedValue({ steps: [{ step: 'draft', runs: 1 }], runs: 1 })
+    let fail: (reason: string) => void = () => {}
+    vi.mocked(api.course.processLecture).mockReturnValue(new Promise((_, reject) => (fail = reject)))
+    const first = render(<CourseOverview onClose={vi.fn()} />)
+    const user = userEvent.setup()
+
+    await choose('Basics', 'Process lecture', user)
+    await user.click(await screen.findByRole('button', { name: 'Start' }))
+    await waitFor(() => expect(api.course.processLecture).toHaveBeenCalled())
+    const path = '/ws/Logic/Basics.md'
+    emit('lecture-process', { path, event: { step: 'draft', done: 0, total: 1, costUsd: 0 } })
+    emit('lecture-output', { path, kind: 'thinking', text: 'Weighing the ' })
+    first.unmount()
+    emit('lecture-output', { path, kind: 'thinking', text: 'slides' })
+    emit('lecture-output', { path, kind: 'output', text: '{"markdown": "# One\\nTwo' })
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    expect(await screen.findByText('Weighing the slides')).toBeInTheDocument()
+    expect(screen.getByText(/# One/).textContent).toContain('# One\nTwo')
+    expect(screen.getByText(/Basics · Drafting notes · 0:0\d/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(api.course.cancelProcessLecture).toHaveBeenCalledWith(path)
+
+    await act(async () => fail('the Claude CLI timed out after 600 s'))
+    expect(screen.getByRole('alert')).toHaveTextContent('timed out after 600 s')
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('keeps Import lecture disabled until the course opts in to AI', async () => {

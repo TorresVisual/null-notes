@@ -6771,6 +6771,15 @@ input[type='checkbox']:focus-visible {
 .course-step:hover:not(:disabled) { color: var(--accent-hover); }
 .course-confirm { margin: 0; padding: var(--space-sm) 0; white-space: normal; color: var(--text-secondary); }
 
+.course-run { margin: 0 var(--space-xl) var(--space-md); font-size: 13px; color: var(--text-secondary); }
+.course-run-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); font-variant-numeric: tabular-nums; }
+.course-run p { margin: var(--space-xs) 0 0; }
+.course-run-log { max-height: 180px; overflow-y: auto; margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; font-size: 12px; }
+.course-run-log > div + div { margin-top: var(--space-sm); }
+.course-run-log [data-kind='step'] { color: var(--text-primary); }
+.course-run-log [data-kind='thinking'] { color: var(--text-tertiary); }
+.course-run-log [data-kind='output'] { font-family: var(--font-mono); }
+
 .course-side { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; overflow-y: auto; padding: var(--space-md) var(--space-lg) var(--space-lg); border-left: 1px solid var(--border); }
 .course-side h4 { margin: var(--space-md) 0 var(--space-xs); font-size: 12px; font-weight: 400; color: var(--text-tertiary); }
 .course-side h4:first-child { margin-top: 0; }

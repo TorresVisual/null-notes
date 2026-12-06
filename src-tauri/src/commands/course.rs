@@ -1278,7 +1278,7 @@ pub async fn plan_lecture(
 
 /// Drafts, checks and extracts concepts for a lecture, stopping at each review.
 /// Needs the course to have AI on; approves nothing. Progress arrives as
-/// `lecture-process` events.
+/// `lecture-process` events, what the model says as `lecture-output` events.
 #[tauri::command]
 pub async fn process_lecture(
     app: tauri::AppHandle,
@@ -1296,6 +1296,7 @@ pub async fn process_lecture(
         running.insert(slides_path.clone(), cancel.clone());
     }
     let path = slides_path.clone();
+    let (output_app, output_path) = (app.clone(), slides_path.clone());
     let result = crate::ai::process::run_for_course(
         &course,
         Path::new(&slides_path),
@@ -1303,6 +1304,10 @@ pub async fn process_lecture(
         cancel.notified(),
         |event| {
             let _ = app.emit("lecture-process", json!({ "path": path, "event": event }));
+        },
+        move |kind, text| {
+            let payload = json!({ "path": output_path, "kind": kind, "text": text });
+            let _ = output_app.emit("lecture-output", payload);
         },
     )
     .await;

@@ -17,6 +17,10 @@ fn main() {
     std::fs::write(dir.join("cwd.txt"), cwd.display().to_string()).unwrap();
     let entries = std::fs::read_dir(&cwd).unwrap().count();
     std::fs::write(dir.join("cwd_entries.txt"), entries.to_string()).unwrap();
+    if let Ok(early) = std::fs::read_to_string(dir.join("early.txt")) {
+        print!("{early}");
+        std::io::Write::flush(&mut std::io::stdout()).unwrap();
+    }
     if let Ok(ms) = std::fs::read_to_string(dir.join("sleep_ms")) {
         std::thread::sleep(std::time::Duration::from_millis(ms.trim().parse().unwrap()));
     }

@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { listen } from '@tauri-apps/api/event'
 import { confirm, open, save } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
@@ -9,9 +8,7 @@ import type {
   ConceptMastery,
   CourseOverview as CourseSummary,
   LecturePlan,
-  LectureProgress,
   LectureStatus,
-  LectureStep,
   StudyKind,
 } from '../types'
 import type { NextStep } from '../lib/lectureStep'
@@ -26,8 +23,8 @@ import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { LectureTable, STUDY_KINDS } from './LectureTable'
 import { MasteryMeter } from './MasteryMeter'
-
-const STEP_NAMES: Record<LectureStep, string> = { draft: 'Drafting notes', check: 'Checking against slides', concepts: 'Extracting concepts' }
+import { LectureRunPanel } from './LectureRunPanel'
+import { STEP_NAMES, useLectureRunStore } from '../store/lectureRun'
 
 const AI_DISCLOSURE = `Turn on AI for this course?
 
@@ -62,7 +59,10 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
 
   const importLecture = useImportLecture()
   const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
-  const [processing, setProcessing] = useState<string | null>(null)
+  const run = useLectureRunStore((s) => s.run)
+  const startRun = useLectureRunStore((s) => s.start)
+  const processing = run && run.endedAt === null ? run.path : null
+  const mounted = useRef(true)
   const [generating, setGenerating] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [statuses, setStatuses] = useState<LectureStatus[]>([])
@@ -70,17 +70,12 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const course = courses?.find((c) => c.path === selected) ?? courses?.[0]
   const coursePath = course?.path
   // Anything opened from here can change where a lecture stands.
-  const busy = Boolean(reviewing || reviewingItems || practising || examining || mastery || processing || generating)
+  const busy = Boolean(reviewing || reviewingItems || practising || examining || mastery || generating)
 
   useEffect(() => {
-    if (!processing) return
-    const unlisten = listen<{ path: string; event: LectureProgress }>('lecture-process', ({ payload }) => {
-      if (payload.path !== processing) return
-      const { step, done, total, costUsd } = payload.event
-      setStatus(`${STEP_NAMES[step]}: ${done} of ${total}${costUsd ? ` · $${costUsd.toFixed(2)}` : ''}`)
-    })
-    return () => void unlisten.then((off) => off())
-  }, [processing])
+    mounted.current = true
+    return () => void (mounted.current = false)
+  }, [])
 
   useEffect(() => {
     if (!workspace) return
@@ -104,7 +99,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
       () => !stale && setConcepts([]),
     )
     return () => void (stale = true)
-  }, [workspace, coursePath, busy, courses])
+  }, [workspace, coursePath, busy, processing, courses])
 
   async function newCourse() {
     if (!workspace) return
@@ -261,23 +256,13 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   async function processLecture(path: string, coursePath: string) {
     if (!workspace) return
     setConfirming(null)
-    setProcessing(path)
-    try {
-      const outcome = await api.course.processLecture(workspace, path)
-      const flags = outcome.flags.length ? `, ${outcome.flags.length} flag${outcome.flags.length === 1 ? '' : 's'} to look at` : ''
-      setStatus(
-        outcome.stop === 'cancelled'
-          ? 'Stopped. What was produced is kept as a draft.'
-          : `Done${flags}. Review the draft before the next step.`,
-      )
-      if (outcome.concepts) setReviewing(coursePath)
-      else if (outcome.stop === 'cancelled' && outcome.notesPath) openLecture(outcome.notesPath)
-    } catch (err) {
-      setStatus(null)
-      setError(failure('process the lecture', err))
-    } finally {
-      setProcessing(null)
-    }
+    setStatus(null)
+    setError(null)
+    const outcome = await startRun(workspace, path)
+    // Closed meanwhile: opening or closing anything now would act on whatever replaced this view.
+    if (!outcome || !mounted.current) return
+    if (outcome.concepts) setReviewing(coursePath)
+    else if (outcome.stop === 'cancelled' && outcome.notesPath) openLecture(outcome.notesPath)
   }
 
   function openLecture(path: string) {
@@ -353,6 +338,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
             {concepts.length > 0 && <MasteryMeter concepts={concepts} />}
             {error && <p className="course-message" role="alert">{error}</p>}
             {status && <p className="course-message" role="status">{status}</p>}
+            {run && <LectureRunPanel run={run} />}
             <div className="course-body">
               <div className="course-lectures">
                 <div className="course-lectures-head">
@@ -395,12 +381,6 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                           </button>{' '}
                           <button className="dialog-action" onClick={() => setConfirming(null)}>
                             Not now
-                          </button>
-                        </p>
-                      ) : processing === lecture.path ? (
-                        <p className="course-confirm">
-                          <button className="dialog-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
-                            Cancel
                           </button>
                         </p>
                       ) : null

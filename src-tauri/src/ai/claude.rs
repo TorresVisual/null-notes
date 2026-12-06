@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::Semaphore;
 
@@ -16,11 +16,24 @@ const MODEL: &str = "haiku";
 const TIMEOUT: Duration = Duration::from_secs(600);
 const CONCURRENCY: usize = 4;
 
+/// What a delta of a running call is: reasoning, a message, or a piece of the
+/// structured output (partial JSON).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Said {
+    Thinking,
+    Message,
+    Output,
+}
+
+type Listener = Box<dyn Fn(Said, &str) + Send + Sync>;
+
 pub struct ClaudeCli {
     program: PathBuf,
     timeout: Duration,
     slots: Arc<Semaphore>,
     cost_usd: Mutex<f64>,
+    listener: Option<Listener>,
 }
 
 impl ClaudeCli {
@@ -31,7 +44,14 @@ impl ClaudeCli {
             timeout: TIMEOUT,
             slots: Arc::new(Semaphore::new(CONCURRENCY)),
             cost_usd: Mutex::new(0.0),
+            listener: None,
         }
+    }
+
+    /// Hears every delta of every call as it arrives.
+    pub fn with_listener(mut self, listener: impl Fn(Said, &str) + Send + Sync + 'static) -> Self {
+        self.listener = Some(Box::new(listener));
+        self
     }
 
     async fn run(
@@ -49,16 +69,15 @@ impl ClaudeCli {
             .map_err(|e| AiError::Provider(e.to_string()))?;
         let scratch = tempfile::tempdir().map_err(|e| AiError::Provider(e.to_string()))?;
         let mut cmd = Command::new(&self.program);
-        let streaming = !images.is_empty();
         cmd.args(["-p", "--model", MODEL]);
-        if streaming {
-            cmd.args(["--input-format", "stream-json"]).args([
-                "--output-format",
-                "stream-json",
-                "--verbose",
-            ]);
-        } else {
-            cmd.args(["--output-format", "json"]);
+        if !images.is_empty() {
+            cmd.args(["--input-format", "stream-json"]);
+        }
+        cmd.args(["--output-format", "stream-json", "--verbose"]);
+        if self.listener.is_some() {
+            // Without the second flag the reasoning deltas arrive empty.
+            cmd.arg("--include-partial-messages")
+                .args(["--thinking-display", "summarized"]);
         }
         cmd.arg("--json-schema")
             .arg(schema.to_string())
@@ -79,10 +98,10 @@ impl ClaudeCli {
             .spawn()
             .map_err(|e| AiError::Provider(format!("could not start the Claude CLI: {e}")))?;
         let mut stdin = child.stdin.take();
-        let input = if streaming {
-            stream_message(prompt, images)
-        } else {
+        let input = if images.is_empty() {
             prompt.to_string()
+        } else {
+            stream_message(prompt, images)
         };
         let feed = async {
             if let Some(stdin) = stdin.as_mut() {
@@ -90,23 +109,48 @@ impl ClaudeCli {
             }
             drop(stdin.take());
         };
-        // Dropping the future on timeout or cancel drops the child, which kills it.
-        let (_, output) = tokio::time::timeout(self.timeout, async {
-            tokio::join!(feed, child.wait_with_output())
+        let stdout = child.stdout.take();
+        let mut envelope: Option<Value> = None;
+        let mut bytes_out = 0;
+        let read = async {
+            let Some(stdout) = stdout else { return Ok(()) };
+            let mut lines = BufReader::new(stdout).split(b'\n');
+            while let Some(line) = lines.next_segment().await? {
+                bytes_out += line.len();
+                let Ok(v) = serde_json::from_slice::<Value>(&line) else {
+                    continue;
+                };
+                if v["type"] == "result" {
+                    envelope = Some(v);
+                } else if let (Some(listener), Some((said, text))) = (&self.listener, delta_of(&v))
+                {
+                    listener(said, text);
+                }
+            }
+            std::io::Result::Ok(())
+        };
+        let mut errors = Vec::new();
+        let stderr = child.stderr.take();
+        let drain = async {
+            if let Some(mut stderr) = stderr {
+                let _ = stderr.read_to_end(&mut errors).await;
+            }
+        };
+        // Returning on timeout, or dropping the future on cancel, drops the
+        // child, which kills it.
+        let (_, read, _, status) = tokio::time::timeout(self.timeout, async {
+            tokio::join!(feed, read, drain, child.wait())
         })
         .await
-        .map_err(|_| AiError::Provider("the Claude CLI timed out".into()))?;
-        let output = output.map_err(|e| AiError::Provider(e.to_string()))?;
+        .map_err(|_| {
+            AiError::Provider(format!(
+                "the Claude CLI timed out after {} s",
+                self.timeout.as_secs()
+            ))
+        })?;
+        read.map_err(|e| AiError::Provider(e.to_string()))?;
+        let status = status.map_err(|e| AiError::Provider(e.to_string()))?;
 
-        let envelope: Option<Value> = if streaming {
-            output
-                .stdout
-                .split(|b| *b == b'\n')
-                .filter_map(|l| serde_json::from_slice::<Value>(l).ok())
-                .find(|v| v["type"] == "result")
-        } else {
-            serde_json::from_slice(&output.stdout).ok()
-        };
         let cost = envelope
             .as_ref()
             .and_then(|v| v["total_cost_usd"].as_f64())
@@ -116,7 +160,7 @@ impl ClaudeCli {
             kind,
             pack = pack::version(),
             bytes_in = prompt.len(),
-            bytes_out = output.stdout.len(),
+            bytes_out,
             ms = started.elapsed().as_millis() as u64,
             cost_usd = cost,
             "claude call"
@@ -128,12 +172,12 @@ impl ClaudeCli {
                 .and_then(|v| v["result"].as_str())
                 .map(str::to_owned)
         };
-        if !output.status.success() {
+        if !status.success() {
             let detail = message(&envelope).unwrap_or_else(|| {
-                let stderr = String::from_utf8_lossy(&output.stderr);
+                let stderr = String::from_utf8_lossy(&errors);
                 format!(
                     "exit {}: {}",
-                    output.status,
+                    status,
                     stderr.trim().chars().take(200).collect::<String>()
                 )
             });
@@ -156,6 +200,19 @@ impl ClaudeCli {
             )),
         }
     }
+}
+
+/// The text a partial-message line adds, if any.
+fn delta_of(line: &Value) -> Option<(Said, &str)> {
+    let delta = &line["event"]["delta"];
+    let (said, field) = match delta["type"].as_str()? {
+        "thinking_delta" => (Said::Thinking, "thinking"),
+        "text_delta" => (Said::Message, "text"),
+        "input_json_delta" => (Said::Output, "partial_json"),
+        _ => return None,
+    };
+    let text = delta[field].as_str().filter(|t| !t.is_empty())?;
+    Some((said, text))
 }
 
 /// One stream-json user turn: the prompt, then each image.
@@ -282,7 +339,7 @@ mod tests {
     }
 
     fn ok(structured: Value) -> String {
-        json!({ "is_error": false, "result": "x", "structured_output": structured, "total_cost_usd": 0.001 })
+        json!({ "type": "result", "is_error": false, "result": "x", "structured_output": structured, "total_cost_usd": 0.001 })
             .to_string()
     }
 
@@ -406,7 +463,7 @@ mod tests {
 
     #[tokio::test]
     async fn exit_zero_without_structured_output_is_not_success() {
-        let fake = Fake::answering(r#"{"is_error":false,"result":"prose"}"#, 0);
+        let fake = Fake::answering(r#"{"type":"result","is_error":false,"result":"prose"}"#, 0);
         assert!(fake.cli().generate("p", &Value::Null).await.is_err());
         let fake = Fake::answering("not json", 0);
         assert!(fake.cli().generate("p", &Value::Null).await.is_err());
@@ -415,7 +472,7 @@ mod tests {
     #[tokio::test]
     async fn cli_errors_surface_their_message() {
         let fake = Fake::answering(
-            r#"{"is_error":true,"result":"Not logged in · Please run /login"}"#,
+            r#"{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}"#,
             1,
         );
         let err = fake.cli().generate("p", &Value::Null).await.unwrap_err();
@@ -436,6 +493,44 @@ mod tests {
             let fake = Fake::answering(&ok(bad), 0);
             assert!(fake.cli().evaluate("q", "a").await.is_err());
         }
+    }
+
+    #[tokio::test]
+    async fn reasoning_messages_and_output_arrive_while_the_model_is_still_running() {
+        let delta = |delta: Value| {
+            json!({ "type": "stream_event", "event": { "type": "content_block_delta", "delta": delta } })
+                .to_string()
+        };
+        let early = [
+            delta(json!({ "type": "thinking_delta", "thinking": "hmm" })),
+            delta(json!({ "type": "thinking_delta", "thinking": "" })),
+            delta(json!({ "type": "signature_delta", "signature": "sig" })),
+            delta(json!({ "type": "text_delta", "text": "Here goes." })),
+            delta(json!({ "type": "input_json_delta", "partial_json": "{\"a\"" })),
+        ]
+        .join("\n");
+        let fake = Fake::answering("", 0);
+        std::fs::write(fake.dir.path().join("early.txt"), format!("{early}\n")).unwrap();
+        std::fs::write(fake.dir.path().join("sleep_ms"), "30000").unwrap();
+        let heard = Arc::new(Mutex::new(Vec::new()));
+        let sink = heard.clone();
+        let mut cli = fake
+            .cli()
+            .with_listener(move |kind, text| sink.lock().unwrap().push((kind, text.to_owned())));
+        cli.timeout = Duration::from_secs(5);
+        let err = cli.generate("p", &Value::Null).await.unwrap_err();
+        assert!(err.to_string().contains("timed out after 5 s"), "{err}");
+        assert_eq!(
+            *heard.lock().unwrap(),
+            [
+                (Said::Thinking, "hmm".to_owned()),
+                (Said::Message, "Here goes.".to_owned()),
+                (Said::Output, "{\"a\"".to_owned()),
+            ]
+        );
+        let argv = fake.seen("argv.txt");
+        assert!(argv.contains("--include-partial-messages"));
+        assert!(argv.contains("--thinking-display\nsummarized"));
     }
 
     #[tokio::test]
