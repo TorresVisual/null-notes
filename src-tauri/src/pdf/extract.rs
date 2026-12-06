@@ -305,6 +305,22 @@ fn correct_known_font_misdecode(value: char, family: super::maths::Family) -> ch
     }
 }
 
+/// pdfium on Windows reports a character above U+FFFF (every maths italic
+/// letter, `𝑝`, `𝜑`) as two entries, one per UTF-16 half, neither of which is a
+/// `char` by itself. Returns nothing for the first half and the whole character
+/// for the second.
+fn decode_unit(unit: u32, pending_high: &mut Option<u16>) -> Option<char> {
+    let high = pending_high.take();
+    if (0xD800..0xDC00).contains(&unit) {
+        *pending_high = u16::try_from(unit).ok();
+        return None;
+    }
+    match (high, u16::try_from(unit)) {
+        (Some(high), Ok(low @ 0xDC00..=0xDFFF)) => char::decode_utf16([high, low]).next()?.ok(),
+        _ => char::from_u32(unit),
+    }
+}
+
 #[cfg(feature = "pdf-native")]
 fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
     use pdfium_render::prelude::{PdfFontWeight, PdfPageObject, PdfPageObjectsCommon};
@@ -317,8 +333,10 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
         let text = page.text()?;
         let mut chars = Vec::new();
 
+        let mut pending_high = None;
+
         for ch in text.chars().iter() {
-            let Some(value) = ch.unicode_char() else {
+            let Some(value) = decode_unit(ch.unicode_value(), &mut pending_high) else {
                 continue;
             };
             // pdfium injects synthetic characters that describe the text
@@ -513,6 +531,17 @@ fn extract_image(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn joins_the_two_halves_of_a_character_above_the_bmp() {
+        let mut pending = None;
+        let text: String = [0xD835, 0xDC5D, 0x2227, 0xD835, 0xDF11]
+            .into_iter()
+            .filter_map(|unit| decode_unit(unit, &mut pending))
+            .collect();
+
+        assert_eq!(text, "𝑝∧𝜑");
+    }
 
     // pdfium's own layout filler consistently measures 1.0pt in every
     // document seen; ordinary superscripts/subscripts still sit well above
