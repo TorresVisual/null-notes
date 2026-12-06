@@ -1136,3 +1136,46 @@ pub async fn build_exam(
         .await
         .map_err(|e| e.to_string())
 }
+
+/// Names of the course's saved exam specs.
+#[tauri::command]
+pub async fn list_exam_specs(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<String>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::exam::spec_names(Path::new(&course_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// The questions, time and points of a saved exam, for the timed runner.
+#[tauri::command]
+pub async fn exam_sitting(
+    workspace: String,
+    course_path: String,
+    name: String,
+) -> Result<crate::ai::exam::Sitting, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    crate::ai::exam::sitting(Path::new(&course_path), &name)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Logs the student's own grade of an exam answer, 0 to 1, as an `exam` attempt.
+#[tauri::command]
+pub async fn grade_exam_answer(
+    app: tauri::AppHandle,
+    workspace: String,
+    course_path: String,
+    item: String,
+    id: String,
+    answer: String,
+    score: f64,
+) -> Result<(), String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let device = device_id(&app).await?;
+    crate::ai::exam::grade_answer(Path::new(&course_path), &device, &item, &id, &answer, score)
+        .await
+        .map_err(|e| e.to_string())
+}

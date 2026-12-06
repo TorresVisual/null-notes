@@ -6,7 +6,7 @@
 use super::claude::ClaudeCli;
 use super::critique::{critique, source_links, with_sources, Critique};
 use super::{draft, items, recall, Ai, AiError, Provider};
-use crate::course::Course;
+use crate::course::{Concept, Course};
 use crate::study_attempts::{self, Attempt, AttemptResult, SCHEMA_VERSION};
 use crate::study_item::{parse_item, Content, Item, Kind, Question, STUDY_DIR};
 use serde::Serialize;
@@ -30,7 +30,7 @@ fn practicable(text: &str) -> bool {
     matches!(draft::status_of(text).as_deref(), None | Some("approved"))
 }
 
-async fn find(
+pub(super) async fn find(
     course_dir: &Path,
     item: &str,
     id: &str,
@@ -57,6 +57,27 @@ async fn find(
     anyhow::bail!("no such question to practise")
 }
 
+/// The questions of one practicable item, each with its sourced model answer.
+pub(super) fn views(file: &str, item: &Item, concepts: &[Concept]) -> Vec<PracticeQuestion> {
+    let Content::Questions(qs) = &item.content else {
+        return Vec::new();
+    };
+    if !matches!(item.kind, Kind::Recall | Kind::Exercise) {
+        return Vec::new();
+    }
+    let links = source_links(item, concepts);
+    qs.iter()
+        .map(|q| PracticeQuestion {
+            item: file.to_string(),
+            id: q.id.clone(),
+            concepts: item.concepts.clone(),
+            prompt: q.prompt.clone(),
+            hints: q.hints.clone(),
+            solution: with_sources(&q.answer, &links),
+        })
+        .collect()
+}
+
 /// Every question of the course's approved recall items.
 pub async fn questions(course_dir: &Path) -> anyhow::Result<Vec<PracticeQuestion>> {
     let concepts = recall::approved(course_dir).await;
@@ -68,29 +89,13 @@ pub async fn questions(course_dir: &Path) -> anyhow::Result<Vec<PracticeQuestion
         let Ok(item) = parse_item(&text) else {
             continue;
         };
-        let Content::Questions(qs) = &item.content else {
-            continue;
-        };
-        if !matches!(item.kind, Kind::Recall | Kind::Exercise) {
-            continue;
-        }
-        let links = source_links(&item, &concepts);
         let file = path.file_name().unwrap_or_default().to_string_lossy();
-        for q in qs {
-            out.push(PracticeQuestion {
-                item: file.to_string(),
-                id: q.id.clone(),
-                concepts: item.concepts.clone(),
-                prompt: q.prompt.clone(),
-                hints: q.hints.clone(),
-                solution: with_sources(&q.answer, &links),
-            });
-        }
+        out.extend(views(&file, &item, &concepts));
     }
     Ok(out)
 }
 
-fn attempt(
+pub(super) fn attempt(
     item: &Item,
     file: &str,
     id: &str,

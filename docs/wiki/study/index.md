@@ -12,5 +12,6 @@ Covers flashcards, tasks and study-system features.
 - [Courses](courses.md): the course marker, lectures as notes, the overview dialog and the CLI.
 - [Study evidence](evidence.md): the attempt log, who may grade, and what counts.
 - [Concept mastery](mastery.md): states from evidence, the Mastery view, the queue, reviews and the practice picker.
+- [Mock exams](mock-exams.md): the builder, the timed sitting and the self-graded review.
 - [One-click cards from tasks and callouts](one-click-cards.md): turning a worked task or theorem into a card.
 - [Step-language interpreter](step-language.md): runs the AI-translated pseudocode into a trace; conventions and sandbox limits.

@@ -1,0 +1,112 @@
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { browser, expect } from '@wdio/globals'
+import { fixtureWorkspace } from '../fixtureWorkspace.js'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const cliExe = resolve(here, '../../src-tauri/cli/target/release/nullnotes.exe')
+const appExe = resolve(here, '../../src-tauri/target/debug/null-notes.exe')
+
+function nullnotes(args: string[]) {
+  const run = spawnSync(cliExe, [`--workspace=${fixtureWorkspace}`, ...args], {
+    encoding: 'utf-8',
+    env: { ...process.env, NULLNOTES_APP_EXE: appExe },
+  })
+  return { status: run.status }
+}
+
+async function clickButton(label: string) {
+  await browser.waitUntil(
+    async () =>
+      browser.execute((text) => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === text)
+        if (!(btn instanceof HTMLButtonElement) || btn.disabled) return false
+        btn.click()
+        return true
+      }, label),
+    { timeout: 10000, timeoutMsg: `no enabled "${label}" button` },
+  )
+}
+
+async function clickCourseButton(course: string, label: string) {
+  await browser.waitUntil(
+    async () =>
+      browser.execute(
+        (name, text) => {
+          const section = Array.from(document.querySelectorAll('.course-section')).find(
+            (el) => el.querySelector('.course-name')?.textContent === name,
+          )
+          const btn = Array.from(section?.querySelectorAll('button') ?? []).find((b) => b.textContent?.trim() === text)
+          btn?.click()
+          return !!btn
+        },
+        course,
+        label,
+      ),
+    { timeout: 10000, timeoutMsg: `no ${label} button for ${course}` },
+  )
+}
+
+const exists = (selector: string) => browser.execute((css) => !!document.querySelector(css), selector)
+
+async function waitFor(selector: string) {
+  await browser.waitUntil(() => exists(selector), { timeout: 10000, timeoutMsg: `no ${selector}` })
+}
+
+describe('mock exam', () => {
+  it('sits a saved exam, hides the solution until submit and logs the own grade as an exam attempt', async () => {
+    const courseDir = join(fixtureWorkspace, 'Exam Course')
+    rmSync(courseDir, { recursive: true, force: true })
+    expect(nullnotes(['course', 'create', '', 'Exam Course']).status).toBe(0)
+    expect(nullnotes(['lecture', 'create', 'Exam Course', 'Lecture 01']).status).toBe(0)
+    mkdirSync(join(courseDir, 'Study', 'Exams'), { recursive: true })
+    writeFileSync(
+      join(courseDir, 'Study', 'Halting recall 1.md'),
+      '---\ntype: recall\nstatus: approved\ndifficulty: easy\nsource: "[[Lecture 01#s1]]"\n---\n## q1\n\nWhy is halting undecidable?\n\n> [!answer]\n> By diagonalisation.\n',
+    )
+    writeFileSync(
+      join(courseDir, 'Study', 'Exams', 'mid.exam.json'),
+      '{\n  "lectures": ["Lecture 01"],\n  "minutes": 5,\n  "difficulty": null,\n  "sections": [\n    {"kind":"recall","count":1,"points":10}\n  ]\n}\n',
+    )
+
+    await browser.waitUntil(
+      async () =>
+        browser.execute(() => {
+          const name = document.querySelector('.sidebar-workspace-name')?.textContent
+          return !!name && name !== 'Open Workspace' && name !== 'Opening…'
+        }),
+      { timeout: 15000, timeoutMsg: 'the fixture workspace never finished opening' },
+    )
+    await browser.execute(() => {
+      const btn = document.querySelector('.sidebar-rail [aria-label="Courses"]')
+      if (!(btn instanceof HTMLElement)) throw new Error('no Courses rail button')
+      btn.click()
+    })
+
+    await clickCourseButton('Exam Course', 'Mock exam')
+    await clickButton('Start mid')
+    await waitFor('textarea[aria-label="Answer 1"]')
+    await $('textarea[aria-label="Answer 1"]').setValue('Self-reference breaks it.')
+    expect(await exists('[aria-label="Solution 1"]')).toBe(false)
+
+    await clickButton('Submit')
+    await waitFor('[aria-label="Solution 1"]')
+    await clickButton('Got it')
+    await browser.waitUntil(
+      () => browser.execute(() => document.querySelector('p[role="status"]')?.textContent?.startsWith('Graded 1 of 1') ?? false),
+      { timeout: 10000, timeoutMsg: 'the grade never registered' },
+    )
+
+    const attemptsDir = join(courseDir, '.study', 'attempts')
+    const lines = readdirSync(attemptsDir)
+      .flatMap((f) => readFileSync(join(attemptsDir, f), 'utf-8').split('\n'))
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as { kind: string; answer: string; result: { score: number; by: string } })
+    expect(lines).toHaveLength(1)
+    expect(lines[0].kind).toBe('exam')
+    expect(lines[0].answer).toBe('Self-reference breaks it.')
+    expect(lines[0].result).toMatchObject({ score: 1, by: 'self' })
+  })
+})

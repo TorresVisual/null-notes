@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery,
-  Game, ItemDraft, PracticeQuestion, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+  Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -94,6 +94,14 @@ export const api = {
       invoke<Critique>('critique_answer', { workspace, coursePath, item, id, answer }),
     gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number, hintsUsed: number) =>
       invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score, hintsUsed }),
+    saveExamSpec: (workspace: string, coursePath: string, name: string, spec: ExamSpec) =>
+      invoke<void>('save_exam_spec', { workspace, coursePath, name, spec }),
+    listExamSpecs: (workspace: string, coursePath: string) =>
+      invoke<string[]>('list_exam_specs', { workspace, coursePath }),
+    examSitting: (workspace: string, coursePath: string, name: string) =>
+      invoke<ExamSitting>('exam_sitting', { workspace, coursePath, name }),
+    gradeExamAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number) =>
+      invoke<void>('grade_exam_answer', { workspace, coursePath, item, id, answer, score }),
     logPrediction: (workspace: string, notePath: string, frame: number, answer: string, score: number) =>
       invoke<void>('log_prediction', { workspace, notePath, frame, answer, score }),
     runChallenge: (workspace: string, coursePath: string, item: string, id: string, code: string) =>

@@ -3,10 +3,15 @@
 //! An exam draws only from `items::practicable`, so a draft never appears.
 
 use super::items::practicable_paths;
+use super::practice::{self, PracticeQuestion};
+use super::recall;
 use crate::commands::notes::write_atomic;
+use crate::study_attempts::{self, AttemptResult};
 use crate::study_item::{Item, STUDY_DIR};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+
+pub const EXAM_KIND: &str = "exam";
 
 pub const EXAM_DIR: &str = "Exams";
 
@@ -123,6 +128,85 @@ pub async fn build_exam(course_dir: &Path, name: &str) -> anyhow::Result<Exam> {
     build(&spec, &practicable_paths(course_dir).await?)
 }
 
+/// What the runner shows: the exam's questions in section order, the time
+/// allowed, and the points. Reference answers are in `solution`, which the
+/// runner keeps hidden until the exam is submitted.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Sitting {
+    pub minutes: u32,
+    pub points: u32,
+    pub questions: Vec<PracticeQuestion>,
+}
+
+pub async fn sitting(course_dir: &Path, name: &str) -> anyhow::Result<Sitting> {
+    let spec = load_spec(course_dir, name).await?;
+    let exam = build(&spec, &practicable_paths(course_dir).await?)?;
+    let pool = practicable_paths(course_dir).await?;
+    let concepts = recall::approved(course_dir).await;
+    let mut questions = Vec::new();
+    for path in &exam.items {
+        if let Some((p, item)) = pool.iter().find(|(p, _)| p.to_string_lossy() == *path) {
+            let file = p.file_name().unwrap_or_default().to_string_lossy();
+            questions.extend(practice::views(&file, item, &concepts));
+        }
+    }
+    anyhow::ensure!(!questions.is_empty(), "this exam has no written questions");
+    Ok(Sitting {
+        minutes: spec.minutes,
+        points: exam.points,
+        questions,
+    })
+}
+
+/// Names of the saved exam specs, sorted.
+pub async fn spec_names(course_dir: &Path) -> anyhow::Result<Vec<String>> {
+    let mut names = Vec::new();
+    let mut dir = match tokio::fs::read_dir(course_dir.join(STUDY_DIR).join(EXAM_DIR)).await {
+        Ok(d) => d,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(names),
+        Err(e) => return Err(e.into()),
+    };
+    while let Some(entry) = dir.next_entry().await? {
+        if let Some(name) = entry
+            .file_name()
+            .to_string_lossy()
+            .strip_suffix(".exam.json")
+        {
+            names.push(name.to_string());
+        }
+    }
+    names.sort();
+    Ok(names)
+}
+
+/// Logs the student's own grade (0 to 1) of an exam answer, which is evidence.
+pub async fn grade_answer(
+    course_dir: &Path,
+    device_id: &str,
+    item: &str,
+    id: &str,
+    answer: &str,
+    score: f64,
+) -> anyhow::Result<()> {
+    anyhow::ensure!((0.0..=1.0).contains(&score), "a grade is between 0 and 1");
+    let (parsed, _) = practice::find(course_dir, item, id, false).await?;
+    let mut line = practice::attempt(
+        &parsed,
+        item,
+        id,
+        answer,
+        AttemptResult {
+            score,
+            by: "self".into(),
+            note: None,
+        },
+        0,
+    );
+    line.kind = EXAM_KIND.into();
+    study_attempts::append(&study_attempts::device_file(course_dir, device_id), &line).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -188,5 +272,42 @@ mod tests {
             .unwrap();
         assert_eq!(raw.lines().filter(|l| l.contains("\"kind\"")).count(), 2);
         assert!(save_spec(tmp.path(), "../x", &s).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_sitting_lists_the_questions_and_a_grade_is_logged_as_exam_evidence() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        put(dir, "a.md", "approved", "recall", "easy", "L1").await;
+        put(dir, "b.md", "draft", "recall", "easy", "L1").await;
+        save_spec(dir, "mid", &spec(1)).await.unwrap();
+
+        let s = sitting(dir, "mid").await.unwrap();
+        assert_eq!((s.minutes, s.points, s.questions.len()), (90, 5, 1));
+        assert_eq!(s.questions[0].prompt, "Q?");
+
+        grade_answer(dir, "dev", "a.md", "q1", "my answer", 0.5)
+            .await
+            .unwrap();
+        let attempts = study_attempts::read_all(dir).await.unwrap();
+        assert_eq!(attempts.len(), 1);
+        assert_eq!(attempts[0].kind, "exam");
+        assert_eq!(attempts[0].answer, "my answer");
+        assert!(study_attempts::is_evidence(&attempts[0]));
+        assert!(grade_answer(dir, "dev", "a.md", "q1", "x", 1.5)
+            .await
+            .is_err());
+        assert!(grade_answer(dir, "dev", "b.md", "q1", "x", 1.0)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn saved_specs_are_listed_by_name() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert!(spec_names(tmp.path()).await.unwrap().is_empty());
+        save_spec(tmp.path(), "final", &spec(1)).await.unwrap();
+        save_spec(tmp.path(), "mid", &spec(1)).await.unwrap();
+        assert_eq!(spec_names(tmp.path()).await.unwrap(), ["final", "mid"]);
     }
 }

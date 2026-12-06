@@ -233,6 +233,19 @@ export interface PracticeQuestion {
   solution: string
 }
 
+export interface ExamSpec {
+  lectures: string[]
+  minutes: number
+  difficulty: string | null
+  sections: { kind: string; count: number; points: number }[]
+}
+
+export interface ExamSitting {
+  minutes: number
+  points: number
+  questions: PracticeQuestion[]
+}
+
 export interface Critique {
   feedback: string
   advice: number

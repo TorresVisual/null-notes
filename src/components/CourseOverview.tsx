@@ -10,6 +10,7 @@ import { ConceptReview } from './ConceptReview'
 import { MasteryView } from './MasteryView'
 import { ItemReview } from './ItemReview'
 import { RecallRunner } from './RecallRunner'
+import { ExamRunner } from './ExamRunner'
 import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
@@ -28,6 +29,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [reviewingItems, setReviewingItems] = useState<string | null>(null)
   const [practising, setPractising] = useState<string | null>(null)
+  const [examining, setExamining] = useState<CourseSummary | null>(null)
   const [mastery, setMastery] = useState<string | null>(null)
 
   const importLecture = useImportLecture()
@@ -171,6 +173,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 <button className="trash-action" onClick={() => setPractising(course.path)}>
                   Practise
                 </button>
+                <button className="trash-action" onClick={() => setExamining(course)}>
+                  Mock exam
+                </button>
                 <button className="trash-action" onClick={() => setMastery(course.path)}>
                   Mastery
                 </button>
@@ -239,6 +244,13 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
         </div>
         {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
         {practising && <RecallRunner coursePath={practising} onClose={() => setPractising(null)} />}
+        {examining && (
+          <ExamRunner
+            coursePath={examining.path}
+            lectures={examining.lectures.map((l) => l.path.replace(/^.*[\\/]/, '').replace(/\.md$/, ''))}
+            onClose={() => setExamining(null)}
+          />
+        )}
         {mastery && <MasteryView coursePath={mastery} onClose={() => setMastery(null)} />}
         {reviewingItems && <ItemReview coursePath={reviewingItems} onClose={() => setReviewingItems(null)} />}
       </DialogContent>
