@@ -43,6 +43,19 @@ describe('useOverlayManager', () => {
     expect(result.current.activeOverlay).toBeNull()
   })
 
+  it('leaves the overlay open when something on top of it took the Escape', () => {
+    const { result } = renderHook(() => useOverlayManager())
+    act(() => result.current.openOverlay('course'))
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    event.preventDefault()
+
+    act(() => {
+      document.body.dispatchEvent(event)
+    })
+
+    expect(result.current.activeOverlay).toBe('course')
+  })
+
   it('Escape with nothing open is a no-op', () => {
     const { result } = renderHook(() => useOverlayManager())
 

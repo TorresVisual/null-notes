@@ -36,7 +36,8 @@ export function useOverlayManager() {
   useEffect(() => {
     if (!activeOverlay) return
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') closeOverlay()
+      // A menu or dialog above the overlay marks the Escape it used.
+      if (e.key === 'Escape' && !e.defaultPrevented) closeOverlay()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
