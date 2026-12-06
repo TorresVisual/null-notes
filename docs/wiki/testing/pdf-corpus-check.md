@@ -19,7 +19,6 @@ If the folder is missing, as on a fresh clone, the script says so and exits clea
 ## Invariants and gotchas
 
 - Do not flag style differences such as heading depth or list markers.
-- A finding earns a fix only if it affects the whole document or recurs in two or more documents. A single cosmetic miss goes to the "Filed, not fixed" list in `TODO.md`. This is the freeze policy in CLAUDE.md, and it may be lifted.
 - The corpus is private coursework. Nothing under `notes/` is committed.
 
 ## Why

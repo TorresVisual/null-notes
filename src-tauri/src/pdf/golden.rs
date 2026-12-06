@@ -1,4 +1,4 @@
-//! Golden-file regression check for the frozen PDF pipeline.
+//! Golden-file regression check for the PDF pipeline.
 //!
 //! The corpus PDFs are not committed (they are coursework, and `/notes/` is
 //! gitignored), but the Markdown they must convert to is, in
@@ -10,7 +10,7 @@
 //! NULL_NOTES_PDF_UPDATE=1 NULL_NOTES_PDF_DIR=... cargo test pdf_corpus_matches_golden   # accept new output
 //! ```
 //!
-//! A diff here is a decision, not noise: the pipeline is frozen, so either
+//! A diff here is a decision, not noise: either
 //! the change is a deliberate fix (regenerate and review the golden diff in
 //! the same commit) or it is a regression.
 

@@ -12,7 +12,7 @@ Covers the PDF-to-Markdown pipeline, maths reconstruction, regression policy.
 - [Lists and sub-parts](lists.md): markers, numbering, nesting.
 - [Figures and images](images.md): raster images in reading order.
 - [Exercise splitting](exercise-splitting.md): Split Into Tasks and the solution scaffold.
-- [Frozen pipeline and regression policy](regression-policy.md): the corpus, golden files, diagnostics.
+- [Regression policy](regression-policy.md): the corpus, golden files, diagnostics.
 - [pdfium on iOS and Android](pdfium-on-mobile.md): bundling and binding on phones.
 
 The editor side of imported pages is [here](../editor/ink-and-pdf-blocks.md); drawing on them is [here](../ink/pdf-page-drawing.md).

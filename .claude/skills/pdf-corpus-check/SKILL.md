@@ -50,12 +50,3 @@ bug every past corpus pass actually found:
 list uses `-` or `*`, or phrasing differences from how the maintainer
 chose to write their own notes. The reference is a comparison aid, not a
 byte-exact fixture.
-
-## What a real finding earns
-
-Per CLAUDE.md's pipeline-freeze policy (P4-2e — a deliberate pause to
-ship other features, not a permanent rule, and worth rechecking against
-current state): a bug earns fix work only if it's **whole-document**
-(significant prose loss, mid-word tearing throughout) or **recurs across
-≥2 corpus documents**. A single-document cosmetic miss belongs in
-`TODO.md`'s "Filed, not fixed" section instead of a fix.

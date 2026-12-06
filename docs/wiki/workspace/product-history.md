@@ -7,7 +7,7 @@ Why the app is shaped the way it is: the original stack and scope, the roadmap r
 ## Where
 
 - [CLAUDE.md](../../../CLAUDE.md): the current stack and rules, which supersede anything below that differs.
-- [pdf-import/regression-policy.md](../pdf-import/regression-policy.md): the freeze that came from the roadmap reset.
+- [pdf-import/regression-policy.md](../pdf-import/regression-policy.md): how the corpus guards PDF conversion.
 
 ## How it works
 

@@ -101,7 +101,7 @@ Frontmatter is the source of truth for properties; `note_properties` in `index.d
 
 ## The PDF pipeline
 
-No OCR — a typeset PDF's own text layer is read exactly, never recognised from pixels. Structure, pdfium gotchas, maths/LaTeX reconstruction and the frozen-pipeline regression policy are documented in `src-tauri/src/pdf/CLAUDE.md`; read it before touching anything under `pdf/`.
+No OCR — a typeset PDF's own text layer is read exactly, never recognised from pixels. Structure, pdfium gotchas, maths/LaTeX reconstruction and the golden-file regression policy are documented in `src-tauri/src/pdf/CLAUDE.md`; read it before touching anything under `pdf/`.
 
 ---
 

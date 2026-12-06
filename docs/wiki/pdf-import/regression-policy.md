@@ -1,8 +1,8 @@
-# Frozen pipeline and regression policy
+# Regression policy
 
 ## Summary
 
-The conversion code is finished except for exercise splitting. New bugs are fixed only when they lose a whole document or hit several sheets; the rest are written down and left.
+Conversion changes are checked against the expected Markdown of real corpus sheets.
 
 ## Where
 
@@ -19,17 +19,14 @@ To judge a bug, run a diagnostic from `src-tauri/`: `dump_markdown` (output), `d
 
 ## Invariants and gotchas
 
-- A bug earns work only if it is whole-document (silent prose loss, mid-word tearing) or recurs across two or more corpus sheets. Single-sheet cosmetic bugs go under "Filed, not fixed" in `TODO.md` and are left.
-- "Recurs" means one root cause, not two similar symptoms.
 - Adding a corpus sheet is a deliberate decision.
-- 2D layout reconstruction is closed: matrices, `cases`, stacked fractions, operator limits, tables and ruled fractions. Anything else is glyph-order text.
+- 2D layout reconstruction covers matrices, `cases`, stacked fractions, operator limits, tables and ruled fractions. Anything else is glyph-order text.
 - Every bug so far was invisible in synthetic fixtures; always read real output.
-- Only `exercises.rs` may still change. It works on assembled Markdown because an exercise spans pages while blocks exist per region.
-- The `pdf-bug-triager` agent applies this bar.
+- `exercises.rs` works on assembled Markdown because an exercise spans pages while blocks exist per region.
 
 ## Why
 
-Each fix was found by comparing output with hand-made reference transcriptions of the sheets, and each exposed the next. The pipeline had to stop somewhere. Fixes stayed narrow: guards over a new algorithm, a constant retuned to a measured 0.4 rather than a planned 0.6, and codepoints confirmed by rendering, never assumed.
+Each fix was found by comparing output with hand-made reference transcriptions of the sheets. Fixes stay narrow: guards over a new algorithm, and codepoints confirmed by rendering, never assumed.
 
 ## Tests
 
