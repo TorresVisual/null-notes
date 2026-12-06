@@ -5,6 +5,7 @@ pub mod layout;
 pub mod ligatures;
 pub mod maths;
 pub mod models;
+pub mod parens;
 pub mod renderer;
 pub mod rules;
 

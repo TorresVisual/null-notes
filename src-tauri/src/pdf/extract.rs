@@ -8,6 +8,7 @@
 use super::columns;
 use super::layout::{self, CharBox};
 use super::models;
+use super::parens;
 use super::rules::{self, RuleBox};
 use anyhow::Result;
 use std::path::Path;
@@ -426,6 +427,7 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
 
         let mut images = Vec::new();
         let mut rules = Vec::new();
+        let mut outlines = Vec::new();
         for object in page.objects().iter() {
             match object {
                 PdfPageObject::Image(ref image_object) => {
@@ -434,6 +436,7 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
                     }
                 }
                 PdfPageObject::Path(ref path_object) => {
+                    outlines.extend(extract_outlines(path_object));
                     if let Some(rule) = extract_rule(path_object) {
                         rules.push(rule);
                     }
@@ -444,6 +447,7 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
         if rules.len() > rules::MAX_RULES_PER_PAGE {
             rules.clear();
         }
+        parens::restore(&mut chars, &outlines);
 
         pages.push(ExtractedPage {
             index,
@@ -454,6 +458,47 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
     }
 
     Ok(pages)
+}
+
+/// The closed shapes of a curved path, in page coordinates. Segment points are
+/// in the path's own space, so they are fitted into its page `bounds()`.
+#[cfg(feature = "pdf-native")]
+fn extract_outlines(path: &pdfium_render::prelude::PdfPagePathObject) -> Vec<parens::Outline> {
+    use pdfium_render::prelude::{PdfPageObjectCommon, PdfPathSegmentType, PdfPathSegments};
+
+    let mut outlines: Vec<parens::Outline> = Vec::new();
+    let mut curved = false;
+    for segment in path.segments().iter() {
+        curved |= segment.segment_type() == PdfPathSegmentType::BezierTo;
+        let (x, y) = segment.point();
+        match outlines.last_mut() {
+            Some(outline) if segment.segment_type() != PdfPathSegmentType::MoveTo => {
+                outline.push((x.value, y.value))
+            }
+            _ => outlines.push(vec![(x.value, y.value)]),
+        }
+    }
+    let Ok(bounds) = path.bounds() else {
+        return Vec::new();
+    };
+    if !curved {
+        return Vec::new();
+    }
+    let points = || outlines.iter().flatten();
+    let min_x = points().map(|p| p.0).fold(f32::MAX, f32::min);
+    let max_x = points().map(|p| p.0).fold(f32::MIN, f32::max);
+    let min_y = points().map(|p| p.1).fold(f32::MAX, f32::min);
+    let max_y = points().map(|p| p.1).fold(f32::MIN, f32::max);
+    let scale_x = bounds.width().value / (max_x - min_x).max(f32::EPSILON);
+    let scale_y = bounds.height().value / (max_y - min_y).max(f32::EPSILON);
+    let (left, bottom) = (bounds.left().value, bounds.bottom().value);
+    for point in outlines.iter_mut().flatten() {
+        *point = (
+            left + (point.0 - min_x) * scale_x,
+            bottom + (point.1 - min_y) * scale_y,
+        );
+    }
+    outlines
 }
 
 /// One drawn path as a horizontal rule, or `None` when it isn't one.
