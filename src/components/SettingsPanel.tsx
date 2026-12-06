@@ -85,6 +85,11 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
   const navSection = useSettingsNavStore((s) => s.section)
   const setNavSection = useSettingsNavStore((s) => s.setSection)
   const [fsrsRetention, setFsrsRetention] = useState<number | null>(null)
+  const [gamification, setGamification] = useState(true)
+  useEffect(() => {
+    if (!workspacePath) return
+    void api.course.getGamification(workspacePath).then(setGamification)
+  }, [workspacePath])
   useEffect(() => {
     if (!mobile) return
     return () => setNavSection(null)
@@ -622,6 +627,32 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
                   </label>
                 )}
               </div>
+              {!mobile && (
+                <>
+                  <h4 className="settings-group-title">Study</h4>
+                  <div className="settings-card">
+                    <label className="settings-row">
+                      <span>
+                        Levels, XP and boss fights
+                        <small>
+                          Applies to this workspace and syncs with it. A course&apos;s own <code>gamification</code>{' '}
+                          setting wins.
+                        </small>
+                      </span>
+                      <span className="settings-row-control">
+                        <input
+                          type="checkbox"
+                          checked={gamification}
+                          onChange={(e) => {
+                            setGamification(e.target.checked)
+                            void api.course.setGamification(workspacePath, e.target.checked)
+                          }}
+                        />
+                      </span>
+                    </label>
+                  </div>
+                </>
+              )}
             </>
           )}
 

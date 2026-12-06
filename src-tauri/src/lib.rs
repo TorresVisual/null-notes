@@ -302,6 +302,8 @@ pub fn run() {
             commands::course::course_mastery,
             commands::course::course_queue,
             commands::course::course_game,
+            commands::course::get_gamification,
+            commands::course::set_gamification,
             commands::course::course_reviews,
             commands::course::approve_concept,
             commands::course::reject_concept,

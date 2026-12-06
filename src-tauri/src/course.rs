@@ -42,12 +42,17 @@ pub fn exam_date(text: &str) -> Option<chrono::NaiveDate> {
     chrono::NaiveDate::parse_from_str(value["examDate"].as_str()?, "%Y-%m-%d").ok()
 }
 
-/// The marker's optional `gamification` switch; on unless it is `false`.
-pub fn gamification_enabled(text: &str) -> bool {
-    serde_json::from_str::<serde_json::Value>(text)
-        .ok()
-        .and_then(|v| v["gamification"].as_bool())
-        .unwrap_or(true)
+/// Workspace-wide study settings, synced with the notes.
+pub const STUDY_FILE: &str = ".study.json";
+
+/// The course's `gamification` switch, else the workspace's, else on.
+pub fn gamification_enabled(marker: &str, workspace: &str) -> bool {
+    let switch = |text: &str| {
+        serde_json::from_str::<serde_json::Value>(text)
+            .ok()
+            .and_then(|v| v["gamification"].as_bool())
+    };
+    switch(marker).or_else(|| switch(workspace)).unwrap_or(true)
 }
 
 const DE_WORDS: &[&str] = &[
@@ -239,10 +244,17 @@ mod tests {
 
     #[test]
     fn gamification_is_on_unless_the_marker_turns_it_off() {
-        assert!(gamification_enabled("{}"));
-        assert!(gamification_enabled(""));
-        assert!(gamification_enabled(r#"{"gamification":true}"#));
-        assert!(!gamification_enabled(r#"{"gamification":false}"#));
+        assert!(gamification_enabled("{}", ""));
+        assert!(gamification_enabled("", ""));
+        assert!(gamification_enabled(r#"{"gamification":true}"#, ""));
+        assert!(!gamification_enabled(r#"{"gamification":false}"#, ""));
+    }
+
+    #[test]
+    fn a_course_overrides_the_workspace_gamification_default() {
+        let off = r#"{"gamification":false}"#;
+        assert!(!gamification_enabled("{}", off));
+        assert!(gamification_enabled(r#"{"gamification":true}"#, off));
     }
 
     use super::*;

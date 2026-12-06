@@ -91,6 +91,7 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
                   <ul className="draft-flags">
                     {game.bosses.map((b) => (
                       <li key={b.lecture} className="draft-flag">
+                        <span className="course-counts">Level {b.level}</span>
                         {b.unlocked ? (
                           <button className="trash-action" onClick={() => setFighting(b.lecture)}>
                             Fight {b.lecture}

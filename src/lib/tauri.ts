@@ -78,6 +78,9 @@ export const api = {
       invoke<Recommendation[]>('course_queue', { workspace, coursePath }),
     courseGame: (workspace: string, coursePath: string) =>
       invoke<Game | null>('course_game', { workspace, coursePath }),
+    getGamification: (workspace: string) => invoke<boolean>('get_gamification', { workspace }),
+    setGamification: (workspace: string, enabled: boolean) =>
+      invoke<void>('set_gamification', { workspace, enabled }),
     approveConcept: (workspace: string, coursePath: string, path: string, overrides: string[]) =>
       invoke<void>('approve_concept', { workspace, coursePath, path, overrides }),
     rejectConcept: (workspace: string, coursePath: string, path: string) =>

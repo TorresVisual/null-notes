@@ -35,6 +35,8 @@ pub struct XpGain {
 #[serde(rename_all = "camelCase")]
 pub struct Boss {
     pub lecture: String,
+    /// 1 + the lecture's Mastered concepts.
+    pub level: u32,
     pub unlocked: bool,
     /// Concepts still below Developing.
     pub waiting: Vec<String>,
@@ -82,18 +84,20 @@ pub fn bosses(homes: &[(String, String)], attempts: &[Attempt]) -> Vec<Boss> {
         .into_iter()
         .map(|c| (c.name, c.state))
         .collect();
-    let mut by_lecture: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    let mut by_lecture: BTreeMap<&str, (u32, Vec<String>)> = BTreeMap::new();
     for (lecture, concept) in homes {
-        let below = states.get(concept).is_none_or(|s| *s < State::Developing);
-        let waiting = by_lecture.entry(lecture).or_default();
-        if below {
+        let state = states.get(concept).copied();
+        let (mastered, waiting) = by_lecture.entry(lecture).or_default();
+        *mastered += u32::from(state == Some(State::Mastered));
+        if state.is_none_or(|s| s < State::Developing) {
             waiting.push(concept.clone());
         }
     }
     by_lecture
         .into_iter()
-        .map(|(lecture, waiting)| Boss {
+        .map(|(lecture, (mastered, waiting))| Boss {
             lecture: lecture.to_string(),
+            level: 1 + mastered,
             unlocked: waiting.is_empty(),
             waiting,
         })
@@ -284,6 +288,27 @@ mod tests {
         assert_eq!(boss.waiting, vec!["Other".to_string()]);
         attempts.extend(two_exercises("Other"));
         assert!(bosses(&homes(), &attempts)[0].unlocked);
+    }
+
+    #[test]
+    fn a_lecture_levels_up_only_with_its_own_mastered_concepts() {
+        let mut homes = homes();
+        homes.push(("Lecture 02".into(), "Third".into()));
+        let mut attempts = two_exercises("Halting");
+        attempts.extend((2..4).map(|n| {
+            let mut a = at(
+                &format!("m{n}"),
+                "exercise",
+                &format!("M.md#{n}"),
+                n,
+                1.0,
+                "check",
+            );
+            a.concepts = vec![C.into()];
+            a
+        }));
+        let areas = bosses(&homes, &attempts);
+        assert_eq!((areas[0].level, areas[1].level), (2, 1));
     }
 
     #[test]

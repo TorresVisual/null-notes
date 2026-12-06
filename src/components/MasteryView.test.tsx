@@ -94,13 +94,14 @@ describe('MasteryView', () => {
       gains: [],
       quests: [],
       bosses: [
-        { lecture: 'Lecture 01', unlocked: true, waiting: [] },
-        { lecture: 'Lecture 02', unlocked: false, waiting: ['Sorting'] },
+        { lecture: 'Lecture 01', level: 3, unlocked: true, waiting: [] },
+        { lecture: 'Lecture 02', level: 1, unlocked: false, waiting: ['Sorting'] },
       ],
     } as never)
     render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
     const bosses = within(await screen.findByRole('group', { name: 'Boss fights' }))
     expect(bosses.getByRole('button', { name: 'Fight Lecture 01' })).toBeTruthy()
+    expect(bosses.getByText('Level 3')).toBeTruthy()
     expect(bosses.queryByRole('button', { name: 'Fight Lecture 02' })).toBeNull()
     expect(bosses.getByText(/Lecture 02: locked until Sorting reaches Developing/)).toBeTruthy()
   })

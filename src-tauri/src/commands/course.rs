@@ -429,7 +429,29 @@ pub async fn course_queue(
     ))
 }
 
-/// XP, level, streak and quests, or `None` when the course's `.course.json` sets `gamification` to false.
+async fn study_settings(workspace: &str) -> String {
+    tokio::fs::read_to_string(Path::new(workspace).join(course::STUDY_FILE))
+        .await
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub async fn get_gamification(workspace: String) -> Result<bool, String> {
+    Ok(course::gamification_enabled(
+        "",
+        &study_settings(&workspace).await,
+    ))
+}
+
+#[tauri::command]
+pub async fn set_gamification(workspace: String, enabled: bool) -> Result<(), String> {
+    let text = format!("{{\n  \"gamification\": {enabled}\n}}\n");
+    write_atomic(&Path::new(&workspace).join(course::STUDY_FILE), &text)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// XP, level, streak and quests, or `None` when switched off by the course or the workspace.
 #[tauri::command]
 pub async fn course_game(
     workspace: String,
@@ -440,7 +462,7 @@ pub async fn course_game(
     let marker = tokio::fs::read_to_string(dir.join(course::MARKER))
         .await
         .unwrap_or_default();
-    if !course::gamification_enabled(&marker) {
+    if !course::gamification_enabled(&marker, &study_settings(&workspace).await) {
         return Ok(None);
     }
     let approved = crate::ai::recall::approved(dir).await;
@@ -846,6 +868,16 @@ pub async fn attach_material(
 mod tests {
     use super::*;
     use crate::db::schema::run_migrations;
+
+    #[tokio::test]
+    async fn the_workspace_gamification_switch_round_trips() {
+        let tmp = tempfile::tempdir().unwrap();
+        let ws = tmp.path().to_string_lossy().into_owned();
+        assert!(get_gamification(ws.clone()).await.unwrap());
+        set_gamification(ws.clone(), false).await.unwrap();
+        assert!(!get_gamification(ws.clone()).await.unwrap());
+        assert!(course_game(ws.clone(), ws).await.unwrap().is_none());
+    }
 
     #[tokio::test]
     async fn anki_export_holds_approved_and_own_cards_but_no_draft() {

@@ -82,6 +82,14 @@ async function practiseOnce() {
   await closeDialog('Close practice')
 }
 
+async function openCourses() {
+  await browser.execute(() => {
+    const btn = document.querySelector('.sidebar-rail [aria-label="Courses"]')
+    if (!(btn instanceof HTMLElement)) throw new Error('no Courses rail button')
+    btn.click()
+  })
+}
+
 describe('mastery', () => {
   it('moves a concept from Learning to Developing as graded answers pile up', async () => {
     const courseDir = join(fixtureWorkspace, 'Mastery Course')
@@ -106,11 +114,7 @@ describe('mastery', () => {
         }),
       { timeout: 15000, timeoutMsg: 'the fixture workspace never finished opening' },
     )
-    await browser.execute(() => {
-      const btn = document.querySelector('.sidebar-rail [aria-label="Courses"]')
-      if (!(btn instanceof HTMLElement)) throw new Error('no Courses rail button')
-      btn.click()
-    })
+    await openCourses()
 
     await practiseOnce()
     expect(await masteryState()).toBe('Learning · 1 point on 1 day')
@@ -118,7 +122,30 @@ describe('mastery', () => {
     await practiseOnce()
     expect(await masteryState()).toBe('Developing · 2 points on 1 day')
 
+    await browser.execute(() => {
+      const btn = document.querySelector('.sidebar-rail [aria-label="Settings"]')
+      if (!(btn instanceof HTMLElement)) throw new Error('no Settings rail button')
+      btn.click()
+    })
+    await clickButton('Tools')
+    const toggle = await $('//label[contains(., "Levels, XP and boss fights")]//input')
+    await toggle.waitForExist({ timeout: 10000 })
+    await toggle.scrollIntoView()
+    await screenshot('mastery-game-setting')
+    await toggle.click()
+    await closeDialog('Close settings')
+    await openCourses()
+
     await clickCourseButton('Mastery Course', 'Mastery')
+    await $('[aria-label="Concept Halting"]').waitForExist({ timeout: 10000 })
+    expect(await $('[aria-label="Progress"]').isExisting()).toBe(false)
+    await closeDialog('Close mastery')
+    rmSync(join(fixtureWorkspace, '.study.json'))
+
+    await clickCourseButton('Mastery Course', 'Mastery')
+    await $('[aria-label="Boss fights"]').waitForExist({ timeout: 10000 })
+    await $('[aria-label="Boss fights"]').scrollIntoView()
+    await screenshot('mastery-lecture-level')
     await clickButton('Fight Lecture 03')
     await $('textarea[aria-label="Answer 1"]').waitForExist({ timeout: 10000 })
     await screenshot('mastery-boss-fight')

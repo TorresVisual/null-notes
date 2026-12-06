@@ -6678,7 +6678,7 @@ input[type='checkbox']:focus-visible {
 .draft-section-head .mastery-state { flex: none; }
 .mastery-summary { flex-wrap: wrap; padding: 0; }
 .mastery-kind { display: flex; flex-direction: column; gap: var(--space-xs); }
-.mastery-kind > .course-counts { padding: 0; }
+.mastery-kind > .course-counts, .draft-flag > .course-counts { padding: 0; }
 .concept-map { width: 100%; height: 240px; flex: none; }
 .concept-node { cursor: default; }
 .concept-node:hover circle { fill: var(--bg-hover); }

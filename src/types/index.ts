@@ -208,6 +208,7 @@ export interface XpGain {
 
 export interface Boss {
   lecture: string
+  level: number
   unlocked: boolean
   waiting: string[]
 }
