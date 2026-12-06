@@ -262,13 +262,6 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
           {status && <p className="template-empty-hint" role="status">{status}</p>}
           {courses?.length === 0 && <p className="template-empty-hint">No courses yet.</p>}
-          {courses && (
-            <div className="course-counts">
-              <button className="trash-action" onClick={() => void newCourse()}>
-                New course
-              </button>
-            </div>
-          )}
           {courses?.map((course) => (
             <section key={course.path} className="course-section">
               <div className="course-head">
@@ -278,47 +271,57 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   AI
                 </label>
               </div>
-              <div className="course-counts">
-                <span>Pending drafts: 0</span>
-                <span>Outdated: 0</span>
-                <button
-                  className="trash-action"
-                  onClick={() => void importAndPlan(course.path)}
-                  disabled={!course.ai || processing !== null}
-                  title={course.ai ? 'Import a lecture PDF, then draft, check and extract concepts' : 'Turn on AI for this course to process lectures'}
-                >
-                  Import and process
-                </button>
-                <button className="trash-action" onClick={() => setReviewing(course.path)}>
-                  Review concepts
-                </button>
-                <button className="trash-action" onClick={() => setReviewingItems(course.path)}>
-                  Review items
-                </button>
-                <button className="trash-action" onClick={() => setPractising(course.path)}>
-                  Practise
-                </button>
-                <button className="trash-action" onClick={() => void openExam(course)}>
-                  Mock exam
-                </button>
-                <button
-                  className="trash-action"
-                  onClick={() => void importPastExam(course.path)}
-                  disabled={!course.ai}
-                  title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
-                >
-                  Import past exam
-                </button>
-                <button className="trash-action" onClick={() => void buildGlossary(course.path)}>
-                  Glossary
-                </button>
-                <button className="trash-action" onClick={() => void exportAnki(course)} title="Save this course's approved flashcards as an Anki import file">
-                  Export to Anki
-                </button>
-                <button className="trash-action" onClick={() => setMastery(course.path)}>
-                  Mastery
-                </button>
+              <div className="course-actions">
+                <span className="course-action-label">Study</span>
+                <div className="course-action-group">
+                  <button className="dialog-action-primary" onClick={() => setPractising(course.path)}>
+                    Practise
+                  </button>
+                  <button className="dialog-action" onClick={() => void openExam(course)}>
+                    Mock exam
+                  </button>
+                  <button className="dialog-action" onClick={() => setMastery(course.path)}>
+                    Mastery
+                  </button>
+                </div>
+                <span className="course-action-label">Review</span>
+                <div className="course-action-group">
+                  <button className="dialog-action" onClick={() => setReviewing(course.path)}>
+                    Review concepts
+                  </button>
+                  <button className="dialog-action" onClick={() => setReviewingItems(course.path)}>
+                    Review items
+                  </button>
+                </div>
+                <span className="course-action-label">Material</span>
+                <div className="course-action-group">
+                  <button
+                    className="dialog-action"
+                    onClick={() => void importAndPlan(course.path)}
+                    disabled={!course.ai || processing !== null}
+                    title={course.ai ? 'Import a lecture PDF, then draft, check and extract concepts' : 'Turn on AI for this course to process lectures'}
+                  >
+                    Import and process
+                  </button>
+                  <button
+                    className="dialog-action"
+                    onClick={() => void importPastExam(course.path)}
+                    disabled={!course.ai}
+                    title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
+                  >
+                    Import past exam
+                  </button>
+                  <button className="dialog-action" onClick={() => void buildGlossary(course.path)}>
+                    Glossary
+                  </button>
+                  <button className="dialog-action" onClick={() => void exportAnki(course)} title="Save this course's approved flashcards as an Anki import file">
+                    Export to Anki
+                  </button>
+                </div>
               </div>
+              {course.lectures.length === 0 && (
+                <p className="template-empty-hint">No lectures yet. Import a lecture PDF to start.</p>
+              )}
               {course.lectures.map((lecture) => (
                 <div key={lecture.path} className="course-lecture-row">
                   <button className="course-lecture" onClick={() => openLecture(lecture.path)}>
@@ -367,21 +370,21 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                     ))}
                   </select>
                   {confirming?.path === lecture.path && (
-                    <p className="template-empty-hint" role="status">
+                    <p className="template-empty-hint course-confirm" role="status">
                       {confirming.imported && 'Importing the PDF (0), '}
                       {confirming.plan.steps.map((s) => `${STEP_NAMES[s.step]} (${s.runs})`).join(', ')}:{' '}
                       {confirming.plan.runs} model run{confirming.plan.runs === 1 ? '' : 's'}. Nothing is approved.{' '}
-                      <button className="trash-action" onClick={() => void processLecture(lecture.path, course.path)}>
+                      <button className="dialog-action-primary" onClick={() => void processLecture(lecture.path, course.path)}>
                         Start
                       </button>{' '}
-                      <button className="trash-action" onClick={() => setConfirming(null)}>
+                      <button className="dialog-action" onClick={() => setConfirming(null)}>
                         Not now
                       </button>
                     </p>
                   )}
                   {processing === lecture.path && (
                     <p className="template-empty-hint">
-                      <button className="trash-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
+                      <button className="dialog-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
                         Cancel
                       </button>
                     </p>
@@ -397,6 +400,11 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
               ))}
             </section>
           ))}
+          {courses && (
+            <button className="dialog-action course-new" onClick={() => void newCourse()}>
+              New course
+            </button>
+          )}
         </div>
         {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
         {practising && <RecallRunner coursePath={practising} onClose={() => setPractising(null)} />}

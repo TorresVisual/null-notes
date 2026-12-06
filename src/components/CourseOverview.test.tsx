@@ -64,15 +64,13 @@ describe('CourseOverview', () => {
     expect(await screen.findByText(/No courses yet/)).toBeInTheDocument()
   })
 
-  it('lists lectures in order with placeholder draft and outdated counts', async () => {
+  it('lists lectures in order', async () => {
     vi.mocked(api.course.list).mockResolvedValue([course])
     render(<CourseOverview onClose={vi.fn()} />)
 
     await screen.findByText('Logic')
     const rows = screen.getAllByRole('button', { name: /^\d+ ·/ })
     expect(rows.map((r) => r.textContent)).toEqual(['1 · Basics', '3 · Equivalence'])
-    expect(screen.getByText('Pending drafts: 0')).toBeInTheDocument()
-    expect(screen.getByText('Outdated: 0')).toBeInTheDocument()
   })
 
   it('opens a lecture as a tab and closes', async () => {

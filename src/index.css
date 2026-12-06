@@ -6639,8 +6639,9 @@ input[type='checkbox']:focus-visible {
 /* Course overview — reuses .settings-panel for chrome and
    .template-empty-hint for the empty state; sections and lecture rows below. */
 .course-overview {
-  width: min(560px, calc(100vw - 40px));
-  max-height: min(600px, calc(100vh - 60px));
+  width: min(600px, calc(100vw - 40px));
+  max-width: calc(100vw - 40px);
+  max-height: min(680px, calc(100vh - 60px));
 }
 
 /* Draft review — .settings-panel chrome, .trash-action buttons, .course-counts labels. */
@@ -6692,7 +6693,31 @@ input[type='checkbox']:focus-visible {
 
 .course-list { gap: var(--space-md); }
 
-.course-section { display: flex; flex-direction: column; }
+.course-section {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.course-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--space-sm) var(--space-md);
+}
+.course-action-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.course-action-group { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.course-new { align-self: flex-start; flex-shrink: 0; }
+.course-confirm { flex-basis: 100%; padding-bottom: var(--space-sm); }
+.course-lecture-row button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 .course-name {
   font-size: 13px;
@@ -6721,13 +6746,16 @@ input[type='checkbox']:focus-visible {
   cursor: pointer;
 }
 
+.course-lecture-row + .course-lecture-row { margin-top: calc(-1 * var(--space-md)); }
 .course-lecture-row {
+  column-gap: var(--space-sm);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
 }
+.course-actions + .course-lecture-row { border-top: 1px solid var(--border); }
 .course-lecture-row:last-child { border-bottom: none; }
 .course-lecture-row .course-lecture { flex: 1; border-bottom: none; }
 .course-materials {
