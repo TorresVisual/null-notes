@@ -16,6 +16,7 @@ vi.mock('../lib/tauri', () => ({
       cancelProcessLecture: vi.fn(),
       importPastExam: vi.fn(),
       listPastExams: vi.fn(),
+      generateGlossary: vi.fn(),
     },
   },
 }))
@@ -226,6 +227,24 @@ describe('CourseOverview', () => {
 
     await waitFor(() => expect(api.course.importPastExam).toHaveBeenCalledWith('/ws', '/ws/Logic', ['/tmp/Exam 2023.pdf']))
     expect(await screen.findByText(/4 exam question drafts written/)).toBeInTheDocument()
+  })
+
+  it('builds the glossary of a course and opens it', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.generateGlossary).mockResolvedValue({
+      id: '1',
+      title: 'Logic Glossary',
+      path: '/ws/Logic Glossary.md',
+      workspace: '/ws',
+      updatedAt: 0,
+    })
+    const onClose = vi.fn()
+    render(<CourseOverview onClose={onClose} />)
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Glossary' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(api.course.generateGlossary).toHaveBeenCalledWith('/ws', '/ws/Logic')
   })
 
   it('keeps Import past exam disabled until the course opts in to AI', async () => {

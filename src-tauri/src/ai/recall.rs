@@ -193,6 +193,12 @@ pub async fn write(
 
 /// Every approved concept of the course.
 pub(crate) async fn approved(course_dir: &Path) -> Vec<Concept> {
+    let found = approved_with_bodies(course_dir).await;
+    found.into_iter().map(|(c, _)| c).collect()
+}
+
+/// `approved`, each concept with its note body.
+pub(crate) async fn approved_with_bodies(course_dir: &Path) -> Vec<(Concept, String)> {
     let courses = HashSet::from([course_dir.to_string_lossy().into_owned()]);
     let mut found = Vec::new();
     if let Ok(mut entries) = tokio::fs::read_dir(course_dir.join(CONCEPTS_DIR)).await {
@@ -209,7 +215,7 @@ pub(crate) async fn approved(course_dir: &Path) -> Vec<Concept> {
             }
             if let Some(mut c) = concept_of(&path.to_string_lossy(), &courses, &props) {
                 c.requires = requires_of(split_frontmatter(&text).1);
-                found.push(c);
+                found.push((c, split_frontmatter(&text).1.to_string()));
             }
         }
     }

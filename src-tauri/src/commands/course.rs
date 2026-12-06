@@ -1273,3 +1273,24 @@ pub async fn generate_cheat_sheet(
         .await
         .map_err(|e| e.to_string())
 }
+
+/// The glossary of the course's approved concepts, written as a new plain note
+/// in the workspace.
+#[tauri::command]
+pub async fn generate_glossary(
+    workspace: String,
+    course_path: String,
+    db: State<'_, DbPool>,
+) -> Result<NoteMetadata, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let marker = tokio::fs::read_to_string(dir.join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let title = format!("{} Glossary", course::parse_marker(dir, &marker).name);
+    let concepts = crate::ai::recall::approved_with_bodies(dir).await;
+    let body = crate::study::glossary::build(&title, &concepts).map_err(|e| e.to_string())?;
+    super::notes::write_generated_note(&workspace, title, &body, &db)
+        .await
+        .map_err(|e| e.to_string())
+}

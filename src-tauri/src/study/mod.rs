@@ -2,6 +2,7 @@
 
 pub mod cheat_sheet;
 pub mod game;
+pub mod glossary;
 pub mod mastery;
 pub mod practice;
 pub mod queue;

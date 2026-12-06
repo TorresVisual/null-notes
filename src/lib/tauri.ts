@@ -106,6 +106,8 @@ export const api = {
       invoke<string[]>('list_exam_specs', { workspace, coursePath }),
     generateCheatSheet: (workspace: string, notePath: string) =>
       invoke<NoteMetadata>('generate_cheat_sheet', { workspace, notePath }),
+    generateGlossary: (workspace: string, coursePath: string) =>
+      invoke<NoteMetadata>('generate_glossary', { workspace, coursePath }),
     bossSitting: (workspace: string, coursePath: string, lecture: string) =>
       invoke<ExamSitting>('boss_sitting', { workspace, coursePath, lecture }),
     examSitting: (workspace: string, coursePath: string, name: string) =>

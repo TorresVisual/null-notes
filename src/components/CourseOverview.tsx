@@ -81,6 +81,17 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     }
   }
 
+  async function buildGlossary(coursePath: string) {
+    if (!workspace) return
+    setError(null)
+    try {
+      const note = await api.course.generateGlossary(workspace, coursePath)
+      openLecture(note.path)
+    } catch (err) {
+      setError(failure('build the glossary', err))
+    }
+  }
+
   async function openExam(course: CourseSummary) {
     if (!workspace) return
     setPastExams(await api.course.listPastExams(workspace, course.path).catch(() => []))
@@ -206,6 +217,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
                 >
                   Import past exam
+                </button>
+                <button className="trash-action" onClick={() => void buildGlossary(course.path)}>
+                  Glossary
                 </button>
                 <button className="trash-action" onClick={() => setMastery(course.path)}>
                   Mastery
