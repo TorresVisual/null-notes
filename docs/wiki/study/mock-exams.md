@@ -9,7 +9,7 @@ Course overview > Mock exam builds an exam from approved recall and exercise ite
 - [ai/exam.rs](../../../src-tauri/src/ai/exam.rs): the spec and builder ([item-formats](item-formats.md#exam-builder)), `sitting`, `spec_names`, `grade_answer`.
 - [commands/course.rs](../../../src-tauri/src/commands/course.rs): `save_exam_spec`, `list_exam_specs`, `exam_sitting`, `grade_exam_answer`.
 - [ExamRunner.tsx](../../../src/components/ExamRunner.tsx): the builder form, the timed sitting and the review.
-- [exam.e2e.ts](../../../e2e/specs/exam.e2e.ts): sit, submit, grade, read the attempt line.
+- [exam.e2e.ts](../../../e2e/specs/exam.e2e.ts): build, sit, submit, grade, open the report, read the attempt line.
 
 ## Invariants and gotchas
 

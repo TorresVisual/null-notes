@@ -56,21 +56,16 @@ async function waitFor(selector: string) {
 }
 
 describe('mock exam', () => {
-  it('sits a saved exam, hides the solution until submit and logs the own grade as an exam attempt', async () => {
+  it('builds an exam, sits it, hides the solution until submit and logs the own grade as an exam attempt and opens the report', async () => {
     const courseDir = join(fixtureWorkspace, 'Exam Course')
     rmSync(courseDir, { recursive: true, force: true })
     expect(nullnotes(['course', 'create', '', 'Exam Course']).status).toBe(0)
     expect(nullnotes(['lecture', 'create', 'Exam Course', 'Lecture 01']).status).toBe(0)
-    mkdirSync(join(courseDir, 'Study', 'Exams'), { recursive: true })
+    mkdirSync(join(courseDir, 'Study'), { recursive: true })
     writeFileSync(
       join(courseDir, 'Study', 'Halting recall 1.md'),
       '---\ntype: recall\nstatus: approved\ndifficulty: easy\nsource: "[[Lecture 01#s1]]"\n---\n## q1\n\nWhy is halting undecidable?\n\n> [!answer]\n> By diagonalisation.\n',
     )
-    writeFileSync(
-      join(courseDir, 'Study', 'Exams', 'mid.exam.json'),
-      '{\n  "lectures": ["Lecture 01"],\n  "minutes": 5,\n  "difficulty": null,\n  "sections": [\n    {"kind":"recall","count":1,"points":10}\n  ]\n}\n',
-    )
-
     await browser.waitUntil(
       async () =>
         browser.execute(() => {
@@ -86,7 +81,11 @@ describe('mock exam', () => {
     })
 
     await clickCourseButton('Exam Course', 'Mock exam')
-    await clickButton('Start mid')
+    await $('input[aria-label="Exam name"]').setValue('mid')
+    await $('section[aria-label="New exam"]').$('input[type="checkbox"]').click()
+    await $('label=Recall questions').$('input').setValue('1')
+    await $('label=Exercises').$('input').setValue('0')
+    await clickButton('Build and start')
     await waitFor('textarea[aria-label="Answer 1"]')
     await $('textarea[aria-label="Answer 1"]').setValue('Self-reference breaks it.')
     expect(await exists('[aria-label="Solution 1"]')).toBe(false)
@@ -95,9 +94,15 @@ describe('mock exam', () => {
     await waitFor('[aria-label="Solution 1"]')
     await clickButton('Got it')
     await browser.waitUntil(
-      () => browser.execute(() => document.querySelector('p[role="status"]')?.textContent?.startsWith('Graded 1 of 1') ?? false),
+      () => browser.execute(() => Array.from(document.querySelectorAll('p[role="status"]')).some((p) => p.textContent?.startsWith('Graded 1 of 1'))),
       { timeout: 10000, timeoutMsg: 'the grade never registered' },
     )
+
+    await clickButton('Report')
+    await waitFor('section[aria-label="Report"]')
+    const report = await $('section[aria-label="Report"]').getText()
+    expect(report).toContain('Weak concepts')
+    expect(report).toContain('Recurring mistakes')
 
     const attemptsDir = join(courseDir, '.study', 'attempts')
     const lines = readdirSync(attemptsDir)
