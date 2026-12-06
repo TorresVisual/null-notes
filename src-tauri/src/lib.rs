@@ -282,6 +282,7 @@ pub fn run() {
             commands::scheduler::set_scheduler,
             commands::notes::create_note,
             commands::course::create_course,
+            commands::course::set_course_ai,
             commands::course::create_lecture,
             commands::course::list_courses,
             commands::course::approve_draft,

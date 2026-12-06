@@ -99,9 +99,11 @@ pub fn build(spec: &Spec, pool: &[(PathBuf, Item)]) -> anyhow::Result<Exam> {
             .filter(|(path, item)| {
                 item.kind.name() == section.kind
                     && matches_difficulty(item, spec.difficulty.as_deref())
-                    && item
-                        .source_note()
-                        .is_some_and(|n| spec.lectures.contains(&n))
+                    && item.source_note().is_some_and(|n| {
+                        // Generated items cite the lecture's notes, a spec the lecture.
+                        let lecture = n.strip_suffix(" Notes").unwrap_or(&n);
+                        spec.lectures.iter().any(|l| *l == n || l == lecture)
+                    })
                     && !used.contains(&path.as_path())
             })
             .map(|(path, _)| path)
@@ -294,6 +296,15 @@ mod tests {
         save_spec(dir, "mid", &spec(2)).await.unwrap();
         let err = build_exam(dir, "mid").await.unwrap_err().to_string();
         assert!(err.contains("not enough approved recall"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn items_from_a_lectures_notes_belong_to_that_lecture() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        put(dir, "a.md", "approved", "recall", "easy", "L1 Notes").await;
+        save_spec(dir, "mid", &spec(1)).await.unwrap();
+        assert_eq!(build_exam(dir, "mid").await.unwrap().items.len(), 1);
     }
 
     #[tokio::test]

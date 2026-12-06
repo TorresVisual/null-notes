@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery, Recommendation,
-  Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget } from '../types'
+  Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget, StudyKind } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -44,6 +44,15 @@ export const api = {
     createLecture: (workspace: string, course: string, title: string, number?: number) =>
       invoke<NoteMetadata>('create_lecture', { workspace, course, title, number: number ?? null }),
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),
+    setAi: (workspace: string, coursePath: string, enabled: boolean) =>
+      invoke<void>('set_course_ai', { workspace, coursePath, enabled }),
+    generate: (workspace: string, notePath: string, kind: StudyKind) => {
+      type Report = { written: number; kept: number }
+      const args = { workspace, notePath }
+      if (kind === 'recall') return invoke<Report>('generate_recall', args)
+      if (kind === 'exercises') return invoke<Report>('generate_exercises', args)
+      return invoke<Report>('generate_flashcards', args)
+    },
     attachMaterial: (workspace: string, notePath: string, file: string) =>
       invoke<string>('attach_material', { workspace, notePath, file }),
     approveDraft: (workspace: string, path: string, slidesPath: string | null, overrides: string[]) =>

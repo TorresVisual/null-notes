@@ -37,6 +37,46 @@ pub(crate) async fn create_course_at(
     Ok(path)
 }
 
+/// Sets the course's AI opt-in (ADR 0003), leaving the rest of the marker as it
+/// is. A marker that is not a JSON object is refused rather than replaced.
+pub(crate) async fn set_course_ai_at(
+    workspace: &str,
+    course_dir: &str,
+    enabled: bool,
+    db: &DbPool,
+) -> Result<(), String> {
+    require_within_workspace(workspace, course_dir)?;
+    let marker_path = Path::new(course_dir).join(course::MARKER);
+    let current = tokio::fs::read_to_string(&marker_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let mut marker = serde_json::from_str::<serde_json::Value>(&current)
+        .ok()
+        .filter(serde_json::Value::is_object)
+        .ok_or(".course.json is not valid JSON: fix it before changing the AI setting")?;
+    marker["ai"] = json!(enabled);
+    let text = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())?
+        + "
+";
+    write_atomic(&marker_path, &text)
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(course_dir), &text);
+    db::courses::upsert_course(db, workspace, &course)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn set_course_ai(
+    workspace: String,
+    course_path: String,
+    enabled: bool,
+    db: State<'_, DbPool>,
+) -> Result<(), String> {
+    set_course_ai_at(&workspace, &course_path, enabled, &db).await
+}
+
 /// Gives a course with no explicit `language` the one its first material is
 /// written in. An explicit value, `en` included, is never touched.
 pub(crate) async fn set_language_if_unset(
@@ -921,6 +961,32 @@ type: flashcard
 
         let note = dir.join("Study/own.md").to_string_lossy().into_owned();
         assert!(export_anki(ws.clone(), ws, note).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn the_ai_switch_changes_only_ai_in_the_marker() {
+        let dir = tempfile::tempdir().unwrap();
+        let ws = dir.path().to_string_lossy().into_owned();
+        let pool = make_pool().await;
+        let marker = dir.path().join(course::MARKER);
+        std::fs::write(
+            &marker,
+            r#"{"name":"Logic","ai":false,"examDate":"2027-01-10"}"#,
+        )
+        .unwrap();
+
+        set_course_ai_at(&ws, &ws, true, &pool).await.unwrap();
+
+        let value: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&marker).unwrap()).unwrap();
+        assert_eq!(
+            value,
+            json!({"name": "Logic", "ai": true, "examDate": "2027-01-10"})
+        );
+
+        std::fs::write(&marker, "not json").unwrap();
+        assert!(set_course_ai_at(&ws, &ws, true, &pool).await.is_err());
+        assert_eq!(std::fs::read_to_string(&marker).unwrap(), "not json");
     }
 
     async fn make_pool() -> DbPool {

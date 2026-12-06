@@ -6702,6 +6702,7 @@ input[type='checkbox']:focus-visible {
 
 .course-counts {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-md);
   padding: 2px 0 var(--space-sm);
   font-family: var(--font-mono);
@@ -6739,6 +6740,27 @@ input[type='checkbox']:focus-visible {
   color: var(--text-tertiary);
 }
 .course-lecture:hover { color: var(--accent); }
+.course-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.course-ai {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.course-generate {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.course-generate option { background: var(--bg-raised); }
+.course-generate:disabled { opacity: 0.5; }
 
 .error-log-filter-input {
   width: 100%;

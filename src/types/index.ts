@@ -462,3 +462,5 @@ export interface PrinterInfo {
   name: string
   isDefault: boolean
 }
+
+export type StudyKind = 'recall' | 'exercises' | 'flashcards'

@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { CourseOverview } from './CourseOverview'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
-import { open, save } from '@tauri-apps/plugin-dialog'
+import { confirm, open, save } from '@tauri-apps/plugin-dialog'
+import { promptText } from '../store/promptDialog'
 
 vi.mock('../lib/tauri', () => ({
   api: {
@@ -18,6 +19,10 @@ vi.mock('../lib/tauri', () => ({
       listPastExams: vi.fn(),
       generateGlossary: vi.fn(),
       exportAnki: vi.fn(),
+      create: vi.fn(),
+      setAi: vi.fn(),
+      extractConcepts: vi.fn(),
+      generate: vi.fn(),
     },
   },
 }))
@@ -27,7 +32,9 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => {}) })
 const importLecture = vi.fn()
 vi.mock('../hooks/useImportLecture', () => ({ useImportLecture: () => importLecture }))
 
-vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), save: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), save: vi.fn(), confirm: vi.fn() }))
+vi.mock('../hooks/useWorkspace', () => ({ refreshTree: vi.fn() }))
+vi.mock('../store/promptDialog', () => ({ promptText: vi.fn() }))
 
 const course = {
   path: '/ws/Logic',
@@ -265,5 +272,59 @@ describe('CourseOverview', () => {
     render(<CourseOverview onClose={vi.fn()} />)
 
     expect(await screen.findByRole('button', { name: 'Import past exam' })).toBeDisabled()
+  })
+})
+
+describe('CourseOverview setup and generation', () => {
+  async function show(ai = true) {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai }])
+    render(<CourseOverview onClose={vi.fn()} />)
+    await screen.findByText('Logic')
+    return userEvent.setup()
+  }
+
+  it('creates a course at the workspace root', async () => {
+    vi.mocked(promptText).mockResolvedValueOnce('Algebra').mockResolvedValueOnce('auto')
+    vi.mocked(api.course.create).mockResolvedValue('/ws/Algebra')
+    const user = await show()
+    await user.click(screen.getByRole('button', { name: 'New course' }))
+    await waitFor(() => expect(api.course.create).toHaveBeenCalledWith('/ws', '/ws', 'Algebra', undefined))
+  })
+
+  it('turns AI on only after the user accepts what is sent', async () => {
+    vi.mocked(confirm).mockResolvedValueOnce(false).mockResolvedValueOnce(true)
+    const user = await show(false)
+    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    expect(vi.mocked(confirm).mock.calls[0]?.[0]).toMatch(/Anthropic/)
+    expect(api.course.setAi).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    await waitFor(() => expect(api.course.setAi).toHaveBeenCalledWith('/ws', '/ws/Logic', true))
+  })
+
+  it('turns AI off without asking', async () => {
+    const user = await show(true)
+    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    await waitFor(() => expect(api.course.setAi).toHaveBeenCalledWith('/ws', '/ws/Logic', false))
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('generates study items from the lecture notes', async () => {
+    vi.mocked(api.course.generate).mockResolvedValue({ written: 2, kept: 0 })
+    const user = await show()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Generate for Basics' }), 'exercises')
+    expect(api.course.generate).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics Notes.md', 'exercises')
+    expect(await screen.findByText(/2 exercise drafts written/)).toBeInTheDocument()
+  })
+
+  it('cannot generate while AI is off', async () => {
+    await show(false)
+    expect(screen.getByRole('combobox', { name: 'Generate for Basics' })).toBeDisabled()
+  })
+
+  it('extracts concepts from the lecture notes', async () => {
+    vi.mocked(api.course.extractConcepts).mockResolvedValue({ written: 1, kept: 0 })
+    const user = await show()
+    await user.click(screen.getByRole('button', { name: 'Extract concepts from Basics' }))
+    expect(api.course.extractConcepts).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics Notes.md')
   })
 })

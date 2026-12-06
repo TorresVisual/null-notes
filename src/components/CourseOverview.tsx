@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Paperclip, Play, Sparkles, X } from 'lucide-react'
 import { listen } from '@tauri-apps/api/event'
-import { open, save } from '@tauri-apps/plugin-dialog'
+import { confirm, open, save } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
-import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep } from '../types'
+import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep, StudyKind } from '../types'
+import { promptText } from '../store/promptDialog'
+import { refreshTree } from '../hooks/useWorkspace'
 import { ConceptReview } from './ConceptReview'
 import { MasteryView } from './MasteryView'
 import { ItemReview } from './ItemReview'
@@ -15,6 +17,24 @@ import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 const STEP_NAMES: Record<LectureStep, string> = { draft: 'Drafting notes', check: 'Checking against slides', concepts: 'Extracting concepts' }
+
+const STUDY_KINDS: Record<StudyKind, { menu: string; item: string }> = {
+  recall: { menu: 'Recall questions', item: 'recall question' },
+  exercises: { menu: 'Exercises', item: 'exercise' },
+  flashcards: { menu: 'Flashcards', item: 'flashcard' },
+}
+
+const AI_DISCLOSURE = `Turn on AI for this course?
+
+These are sent to Anthropic through your Claude CLI:
+- slide text and slide images of the lecture being processed, and the drafts made from them
+- study items and your answers, when you ask for a check
+- past exams you import
+
+Your other notes, other courses and file names are not sent.`
+
+// The notes drafted from a lecture's slides sit beside it.
+const notesOf = (lecturePath: string) => lecturePath.replace(/\.md$/, ' Notes.md')
 
 interface CourseOverviewProps {
   onClose: () => void
@@ -36,6 +56,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const importLecture = useImportLecture()
   const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
   const [processing, setProcessing] = useState<string | null>(null)
+  const [generating, setGenerating] = useState(false)
 
   useEffect(() => {
     if (!processing) return
@@ -51,6 +72,51 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     if (!workspace) return
     api.course.list(workspace).then(setCourses, (err) => setError(failure('load the courses', err)))
   }, [workspace])
+
+  async function newCourse() {
+    if (!workspace) return
+    const name = await promptText('Course name:')
+    if (!name) return
+    const language = await promptText('Language of the lectures (de, en or auto):', 'auto')
+    if (!language) return
+    setError(null)
+    try {
+      await api.course.create(workspace, workspace, name, language === 'auto' ? undefined : language)
+      await refreshTree()
+      setCourses(await api.course.list(workspace))
+    } catch (err) {
+      setError(failure('create the course', err))
+    }
+  }
+
+  async function setAi(coursePath: string, enabled: boolean) {
+    if (!workspace) return
+    setError(null)
+    try {
+      if (enabled && !(await confirm(AI_DISCLOSURE))) return
+      await api.course.setAi(workspace, coursePath, enabled)
+      setCourses(await api.course.list(workspace))
+    } catch (err) {
+      setError(failure('change the AI setting', err))
+    }
+  }
+
+  async function generate(lecture: { path: string; title: string }, kind: StudyKind) {
+    if (!workspace) return
+    setError(null)
+    setGenerating(true)
+    const { item } = STUDY_KINDS[kind]
+    setStatus(`Generating ${item}s from ${lecture.title}…`)
+    try {
+      const { written, kept } = await api.course.generate(workspace, notesOf(lecture.path), kind)
+      setStatus(`${written} ${item} draft${written === 1 ? '' : 's'} written${kept ? `, ${kept} kept as they were` : ''}. Review them under Review items.`)
+    } catch (err) {
+      setStatus(null)
+      setError(failure(`generate ${item}s`, err))
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   async function attach(lecturePath: string) {
     if (!workspace) return
@@ -117,7 +183,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     setError(null)
     setStatus(`Extracting concepts from ${lecture.title}…`)
     try {
-      const report = await api.course.extractConcepts(workspace, lecture.path)
+      const report = await api.course.extractConcepts(workspace, notesOf(lecture.path))
       setStatus(`${report.written} concept draft${report.written === 1 ? '' : 's'} written${report.kept ? `, ${report.kept} kept as they were` : ''}.`)
       setReviewing(coursePath)
     } catch (err) {
@@ -193,14 +259,23 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
         <div className="settings-panel-body course-list">
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
           {status && <p className="template-empty-hint" role="status">{status}</p>}
-          {courses?.length === 0 && (
-            <p className="template-empty-hint">
-              No courses yet. A folder with a .course.json file is a course.
-            </p>
+          {courses?.length === 0 && <p className="template-empty-hint">No courses yet.</p>}
+          {courses && (
+            <div className="course-counts">
+              <button className="trash-action" onClick={() => void newCourse()}>
+                New course
+              </button>
+            </div>
           )}
           {courses?.map((course) => (
             <section key={course.path} className="course-section">
-              <h3 className="course-name">{course.name}</h3>
+              <div className="course-head">
+                <h3 className="course-name">{course.name}</h3>
+                <label className="course-ai">
+                  <input type="checkbox" checked={course.ai} onChange={(e) => void setAi(course.path, e.target.checked)} />
+                  AI
+                </label>
+              </div>
               <div className="course-counts">
                 <span>Pending drafts: 0</span>
                 <span>Outdated: 0</span>
@@ -272,6 +347,23 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                   >
                     <Sparkles size={14} />
                   </button>
+                  <select
+                    className="course-generate"
+                    aria-label={`Generate for ${lecture.title}`}
+                    title={course.ai ? 'Draft study items from the approved lecture notes' : 'Turn on AI for this course to generate study items'}
+                    value=""
+                    disabled={!course.ai || generating}
+                    onChange={(e) => void generate(lecture, e.target.value as StudyKind)}
+                  >
+                    <option value="" disabled>
+                      Generate…
+                    </option>
+                    {Object.entries(STUDY_KINDS).map(([kind, { menu }]) => (
+                      <option key={kind} value={kind}>
+                        {menu}
+                      </option>
+                    ))}
+                  </select>
                   {confirming?.path === lecture.path && (
                     <p className="template-empty-hint" role="status">
                       {confirming.imported && 'Importing the PDF (0), '}
