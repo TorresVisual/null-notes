@@ -96,6 +96,10 @@ export const api = {
       invoke<Critique>('critique_answer', { workspace, coursePath, item, id, answer }),
     gradeAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number, hintsUsed: number) =>
       invoke<void>('grade_answer', { workspace, coursePath, item, id, answer, score, hintsUsed }),
+    importPastExam: (workspace: string, coursePath: string, files: string[]) =>
+      invoke<{ written: number; kept: number }>('import_past_exam', { workspace, coursePath, files }),
+    listPastExams: (workspace: string, coursePath: string) =>
+      invoke<string[]>('list_past_exams', { workspace, coursePath }),
     saveExamSpec: (workspace: string, coursePath: string, name: string, spec: ExamSpec) =>
       invoke<void>('save_exam_spec', { workspace, coursePath, name, spec }),
     listExamSpecs: (workspace: string, coursePath: string) =>

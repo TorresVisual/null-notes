@@ -30,6 +30,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [reviewingItems, setReviewingItems] = useState<string | null>(null)
   const [practising, setPractising] = useState<string | null>(null)
   const [examining, setExamining] = useState<CourseSummary | null>(null)
+  const [pastExams, setPastExams] = useState<string[]>([])
   const [mastery, setMastery] = useState<string | null>(null)
 
   const importLecture = useImportLecture()
@@ -63,6 +64,27 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     } catch (err) {
       setError(failure('attach the files', err))
     }
+  }
+
+  async function importPastExam(coursePath: string) {
+    if (!workspace) return
+    setError(null)
+    try {
+      const picked = await open({ multiple: true, filters: [{ name: 'Exam', extensions: ['pdf', 'png'] }] })
+      if (!picked) return
+      setStatus('Importing the exam and checking it against its pages…')
+      const report = await api.course.importPastExam(workspace, coursePath, Array.isArray(picked) ? picked : [picked])
+      setStatus(`${report.written} exam question draft${report.written === 1 ? '' : 's'} written${report.kept ? `, ${report.kept} kept as they were` : ''}. Review them under Review items.`)
+    } catch (err) {
+      setStatus(null)
+      setError(failure('import the exam', err))
+    }
+  }
+
+  async function openExam(course: CourseSummary) {
+    if (!workspace) return
+    setPastExams(await api.course.listPastExams(workspace, course.path).catch(() => []))
+    setExamining(course)
   }
 
   async function extractConcepts(lecture: { path: string; title: string }, coursePath: string) {
@@ -174,8 +196,16 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 <button className="trash-action" onClick={() => setPractising(course.path)}>
                   Practise
                 </button>
-                <button className="trash-action" onClick={() => setExamining(course)}>
+                <button className="trash-action" onClick={() => void openExam(course)}>
                   Mock exam
+                </button>
+                <button
+                  className="trash-action"
+                  onClick={() => void importPastExam(course.path)}
+                  disabled={!course.ai}
+                  title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
+                >
+                  Import past exam
                 </button>
                 <button className="trash-action" onClick={() => setMastery(course.path)}>
                   Mastery
@@ -248,7 +278,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
         {examining && (
           <ExamRunner
             coursePath={examining.path}
-            lectures={examining.lectures.map((l) => l.path.replace(/^.*[\\/]/, '').replace(/\.md$/, ''))}
+            lectures={[...examining.lectures.map((l) => l.path.replace(/^.*[\\/]/, '').replace(/\.md$/, '')), ...pastExams]}
             onClose={() => setExamining(null)}
           />
         )}

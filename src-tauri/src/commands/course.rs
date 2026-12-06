@@ -1108,6 +1108,36 @@ pub fn cancel_process_lecture(state: State<'_, ProcessState>, slides_path: Strin
     }
 }
 
+/// Drafts exercises from a past exam's PDF or PNG screenshots (named after the
+/// first file), repaired against the page images and flagged when unverified.
+/// Needs the course to have AI on.
+#[tauri::command]
+pub async fn import_past_exam(
+    workspace: String,
+    course_path: String,
+    files: Vec<String>,
+) -> Result<crate::ai::concepts::Report, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let marker = tokio::fs::read_to_string(Path::new(&course_path).join(course::MARKER))
+        .await
+        .map_err(|e| e.to_string())?;
+    let course = course::parse_marker(Path::new(&course_path), &marker);
+    let files: Vec<std::path::PathBuf> = files.into_iter().map(Into::into).collect();
+    crate::ai::past_exam::run_for_course(&course, &files)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Names of the past exams the course has imported items from.
+#[tauri::command]
+pub async fn list_past_exams(
+    workspace: String,
+    course_path: String,
+) -> Result<Vec<String>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    Ok(crate::ai::past_exam::names(Path::new(&course_path)).await)
+}
+
 /// Stores a mock-exam spec as workspace data under the course's `Study/Exams/`.
 #[tauri::command]
 pub async fn save_exam_spec(

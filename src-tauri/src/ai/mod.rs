@@ -19,6 +19,7 @@ pub mod items;
 pub mod judge;
 pub mod lecture;
 pub mod pack;
+pub mod past_exam;
 pub mod practice;
 pub mod process;
 pub mod recall;

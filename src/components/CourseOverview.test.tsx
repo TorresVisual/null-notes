@@ -14,6 +14,8 @@ vi.mock('../lib/tauri', () => ({
       planLecture: vi.fn(),
       processLecture: vi.fn(),
       cancelProcessLecture: vi.fn(),
+      importPastExam: vi.fn(),
+      listPastExams: vi.fn(),
     },
   },
 }))
@@ -212,5 +214,24 @@ describe('CourseOverview', () => {
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Import and process' }))
     await waitFor(() => expect(importLecture).toHaveBeenCalled())
     expect(api.course.planLecture).not.toHaveBeenCalled()
+  })
+
+  it('imports a past exam from picked files and points to the item review', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(open).mockResolvedValue(['/tmp/Exam 2023.pdf'])
+    vi.mocked(api.course.importPastExam).mockResolvedValue({ written: 4, kept: 0 })
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Import past exam' }))
+
+    await waitFor(() => expect(api.course.importPastExam).toHaveBeenCalledWith('/ws', '/ws/Logic', ['/tmp/Exam 2023.pdf']))
+    expect(await screen.findByText(/4 exam question drafts written/)).toBeInTheDocument()
+  })
+
+  it('keeps Import past exam disabled until the course opts in to AI', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    expect(await screen.findByRole('button', { name: 'Import past exam' })).toBeDisabled()
   })
 })
