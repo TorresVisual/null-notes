@@ -141,7 +141,47 @@ pub struct Sitting {
 
 pub async fn sitting(course_dir: &Path, name: &str) -> anyhow::Result<Sitting> {
     let spec = load_spec(course_dir, name).await?;
-    let exam = build(&spec, &practicable_paths(course_dir).await?)?;
+    sitting_of(course_dir, &spec).await
+}
+
+pub const BOSS_MINUTES: u32 = 15;
+
+/// Up to 4 recall questions and 1 exercise of the lecture, whatever the pool
+/// holds; never stored, so a boss fight leaves nothing but its attempts.
+pub fn boss_spec(lecture: &str, pool: &[(PathBuf, Item)]) -> Spec {
+    let of_lecture = |kind: &str| {
+        pool.iter()
+            .filter(|(_, i)| i.kind.name() == kind && i.source_note().as_deref() == Some(lecture))
+            .count()
+    };
+    let sections = [("recall", 4), ("exercise", 1)]
+        .into_iter()
+        .map(|(kind, want)| Section {
+            kind: kind.into(),
+            count: of_lecture(kind).min(want),
+            points: 5,
+        })
+        .filter(|s| s.count > 0)
+        .collect();
+    Spec {
+        lectures: vec![lecture.to_string()],
+        minutes: BOSS_MINUTES,
+        difficulty: None,
+        sections,
+    }
+}
+
+pub async fn boss_sitting(course_dir: &Path, lecture: &str) -> anyhow::Result<Sitting> {
+    let spec = boss_spec(lecture, &practicable_paths(course_dir).await?);
+    anyhow::ensure!(
+        !spec.sections.is_empty(),
+        "this lecture has no questions yet"
+    );
+    sitting_of(course_dir, &spec).await
+}
+
+async fn sitting_of(course_dir: &Path, spec: &Spec) -> anyhow::Result<Sitting> {
+    let exam = build(spec, &practicable_paths(course_dir).await?)?;
     let pool = practicable_paths(course_dir).await?;
     let concepts = recall::approved(course_dir).await;
     let mut questions = Vec::new();
@@ -309,5 +349,20 @@ mod tests {
         save_spec(tmp.path(), "final", &spec(1)).await.unwrap();
         save_spec(tmp.path(), "mid", &spec(1)).await.unwrap();
         assert_eq!(spec_names(tmp.path()).await.unwrap(), ["final", "mid"]);
+    }
+
+    #[tokio::test]
+    async fn a_boss_takes_what_the_lecture_has_and_stores_nothing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        for n in 0..6 {
+            put(dir, &format!("r{n}.md"), "approved", "recall", "easy", "L1").await;
+        }
+        put(dir, "x.md", "approved", "recall", "easy", "L2").await;
+        let boss = boss_sitting(dir, "L1").await.unwrap();
+        assert_eq!(boss.questions.len(), 4);
+        assert_eq!(boss.minutes, BOSS_MINUTES);
+        assert!(spec_names(dir).await.unwrap().is_empty());
+        assert!(boss_sitting(dir, "L3").await.is_err());
     }
 }

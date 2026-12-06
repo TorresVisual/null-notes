@@ -100,6 +100,8 @@ export const api = {
       invoke<void>('save_exam_spec', { workspace, coursePath, name, spec }),
     listExamSpecs: (workspace: string, coursePath: string) =>
       invoke<string[]>('list_exam_specs', { workspace, coursePath }),
+    bossSitting: (workspace: string, coursePath: string, lecture: string) =>
+      invoke<ExamSitting>('boss_sitting', { workspace, coursePath, lecture }),
     examSitting: (workspace: string, coursePath: string, name: string) =>
       invoke<ExamSitting>('exam_sitting', { workspace, coursePath, name }),
     gradeExamAnswer: (workspace: string, coursePath: string, item: string, id: string, answer: string, score: number) =>

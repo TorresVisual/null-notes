@@ -205,12 +205,19 @@ export interface XpGain {
   xp: number
 }
 
+export interface Boss {
+  lecture: string
+  unlocked: boolean
+  waiting: string[]
+}
+
 export interface Game {
   xp: number
   level: number
   streakDays: number
   gains: XpGain[]
   quests: { name: string; score: number; reasons: string[] }[]
+  bosses: Boss[]
 }
 
 export interface RepeatedMistake {

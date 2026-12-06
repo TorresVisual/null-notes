@@ -8,6 +8,8 @@
 //! - Streak: days with an evidence success. A missed day pauses it, never
 //!   resets it.
 //! - Quests: the top of the recommendation queue.
+//! - Boss fights: one per lecture, unlocked once every one of its concepts is
+//!   at least Developing. The fight is an exam, so its grades are evidence.
 
 use super::mastery::{weight, State, SUCCESS_SCORE};
 use super::queue::{recommend, Recommendation};
@@ -15,7 +17,7 @@ use super::view::build as build_view;
 use crate::study_attempts::{is_evidence, Attempt};
 use chrono::NaiveDate;
 use serde::Serialize;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const QUESTS_PER_DAY: usize = 3;
 
@@ -31,12 +33,22 @@ pub struct XpGain {
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct Boss {
+    pub lecture: String,
+    pub unlocked: bool,
+    /// Concepts still below Developing.
+    pub waiting: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Game {
     pub xp: u32,
     pub level: u32,
     pub streak_days: usize,
     pub gains: Vec<XpGain>,
     pub quests: Vec<Recommendation>,
+    pub bosses: Vec<Boss>,
 }
 
 fn successes(attempts: &[Attempt]) -> Vec<&Attempt> {
@@ -63,8 +75,34 @@ pub fn xp_gains(attempts: &[Attempt]) -> Vec<XpGain> {
         .collect()
 }
 
+/// `homes` pairs each approved concept with the lecture it belongs to.
+pub fn bosses(homes: &[(String, String)], attempts: &[Attempt]) -> Vec<Boss> {
+    let names: Vec<String> = homes.iter().map(|(_, c)| c.clone()).collect();
+    let states: BTreeMap<String, State> = build_view(&names, attempts)
+        .into_iter()
+        .map(|c| (c.name, c.state))
+        .collect();
+    let mut by_lecture: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for (lecture, concept) in homes {
+        let below = states.get(concept).is_none_or(|s| *s < State::Developing);
+        let waiting = by_lecture.entry(lecture).or_default();
+        if below {
+            waiting.push(concept.clone());
+        }
+    }
+    by_lecture
+        .into_iter()
+        .map(|(lecture, waiting)| Boss {
+            lecture: lecture.to_string(),
+            unlocked: waiting.is_empty(),
+            waiting,
+        })
+        .collect()
+}
+
 pub fn build(
     names: &[String],
+    homes: &[(String, String)],
     attempts: &[Attempt],
     today: NaiveDate,
     exam: Option<NaiveDate>,
@@ -86,6 +124,7 @@ pub fn build(
         streak_days: days.len(),
         gains,
         quests,
+        bosses: bosses(homes, attempts),
     }
 }
 
@@ -122,7 +161,7 @@ mod tests {
     }
 
     fn game(attempts: &[Attempt]) -> Game {
-        build(&[NAME.to_string()], attempts, today(), None)
+        build(&[NAME.to_string()], &[], attempts, today(), None)
     }
 
     #[test]
@@ -209,7 +248,59 @@ mod tests {
     #[test]
     fn quests_are_the_top_of_the_queue() {
         let names: Vec<String> = (0..5).map(|n| format!("C{n}")).collect();
-        let g = build(&names, &[], today(), None);
+        let g = build(&names, &[], &[], today(), None);
         assert_eq!(g.quests.len(), QUESTS_PER_DAY);
+    }
+
+    fn homes() -> Vec<(String, String)> {
+        vec![
+            ("Lecture 01".into(), "Halting".into()),
+            ("Lecture 01".into(), "Other".into()),
+        ]
+    }
+
+    fn two_exercises(concept: &str) -> Vec<Attempt> {
+        (0..2)
+            .map(|n| {
+                let mut a = at(
+                    &format!("{concept}{n}"),
+                    "exercise",
+                    &format!("{concept}.md#{n}"),
+                    n,
+                    1.0,
+                    "check",
+                );
+                a.concepts = vec![format!("Concepts/{concept}.md")];
+                a
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_boss_stays_locked_until_every_concept_is_developing() {
+        let mut attempts = two_exercises("Halting");
+        let boss = &bosses(&homes(), &attempts)[0];
+        assert!(!boss.unlocked);
+        assert_eq!(boss.waiting, vec!["Other".to_string()]);
+        attempts.extend(two_exercises("Other"));
+        assert!(bosses(&homes(), &attempts)[0].unlocked);
+    }
+
+    #[test]
+    fn flashcards_alone_do_not_unlock_a_boss_beyond_developing() {
+        let cards: Vec<Attempt> = (0..2)
+            .map(|n| {
+                at(
+                    &format!("c{n}"),
+                    "flashcard",
+                    &format!("F.md#{n}"),
+                    n,
+                    1.0,
+                    "self",
+                )
+            })
+            .collect();
+        let homes = vec![("Lecture 01".to_string(), NAME.to_string())];
+        assert!(bosses(&homes, &cards)[0].unlocked);
     }
 }

@@ -5,7 +5,7 @@ import { MasteryView } from './MasteryView'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
 
-vi.mock('../lib/tauri', () => ({ api: { course: { courseMastery: vi.fn(), courseGame: vi.fn() } } }))
+vi.mock('../lib/tauri', () => ({ api: { course: { courseMastery: vi.fn(), courseGame: vi.fn(), bossSitting: vi.fn() } } }))
 
 const concept = {
   name: 'Halting',
@@ -61,6 +61,7 @@ describe('MasteryView', () => {
       streakDays: 1,
       gains: [{ attempt: 'a1', t: '2026-12-01T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q1', xp: 3 }],
       quests: [{ name: 'Halting', score: 4, reasons: ['Learning: 1 evidence attempts'] }],
+      bosses: [],
     } as never)
     const { unmount } = render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
     const progress = await screen.findByRole('region', { name: 'Progress' })
@@ -73,5 +74,24 @@ describe('MasteryView', () => {
     render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
     await screen.findByRole('region', { name: 'Concept Halting' })
     expect(screen.queryByRole('region', { name: 'Progress' })).toBeNull()
+  })
+
+  it('offers an unlocked boss fight and shows a locked one with what it waits on', async () => {
+    vi.mocked(api.course.courseGame).mockResolvedValue({
+      xp: 0,
+      level: 1,
+      streakDays: 0,
+      gains: [],
+      quests: [],
+      bosses: [
+        { lecture: 'Lecture 01', unlocked: true, waiting: [] },
+        { lecture: 'Lecture 02', unlocked: false, waiting: ['Sorting'] },
+      ],
+    } as never)
+    render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    const bosses = within(await screen.findByRole('group', { name: 'Boss fights' }))
+    expect(bosses.getByRole('button', { name: 'Fight Lecture 01' })).toBeTruthy()
+    expect(bosses.queryByRole('button', { name: 'Fight Lecture 02' })).toBeNull()
+    expect(bosses.getByText(/Lecture 02: locked until Sorting reaches Developing/)).toBeTruthy()
   })
 })

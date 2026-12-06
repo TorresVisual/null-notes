@@ -4,6 +4,7 @@ import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
 import type { ConceptMastery, EvidenceRow, Game, MasteryState } from '../types'
+import { ExamRunner } from './ExamRunner'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 interface MasteryViewProps {
@@ -29,12 +30,13 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
   const [concepts, setConcepts] = useState<ConceptMastery[] | null>(null)
   const [game, setGame] = useState<Game | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fighting, setFighting] = useState<string | null>(null)
 
   useEffect(() => {
     if (!workspace) return
     api.course.courseMastery(workspace, coursePath).then(setConcepts, (err) => setError(failure('load the mastery', err)))
     api.course.courseGame(workspace, coursePath).then(setGame, () => setGame(null))
-  }, [workspace, coursePath])
+  }, [workspace, coursePath, fighting])
 
   function openItem(item: string) {
     openTab(`${coursePath}/${item.split('#')[0]}`)
@@ -44,6 +46,8 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
   const summary = STATES.map((state) => [state, concepts?.filter((c) => c.state === state).length ?? 0] as const).filter(
     ([, n]) => n > 0,
   )
+
+  if (fighting) return <ExamRunner coursePath={coursePath} lectures={[]} boss={fighting} onClose={() => setFighting(null)} />
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
@@ -79,6 +83,26 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
               <p className="template-empty-hint">
                 Levels come from mastered concepts only; XP is the first success on each item.
               </p>
+              {game.bosses.length > 0 && (
+                <div className="mastery-kind" role="group" aria-label="Boss fights">
+                  <span className="course-counts">Boss fights</span>
+                  <ul className="draft-flags">
+                    {game.bosses.map((b) => (
+                      <li key={b.lecture} className="draft-flag">
+                        {b.unlocked ? (
+                          <button className="trash-action" onClick={() => setFighting(b.lecture)}>
+                            Fight {b.lecture}
+                          </button>
+                        ) : (
+                          <span className="draft-flag-text">
+                            {b.lecture}: locked until {b.waiting.join(', ')} {b.waiting.length === 1 ? 'reaches' : 'reach'} Developing
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {game.quests.length > 0 && (
                 <div className="mastery-kind" role="group" aria-label="Today's quests">
                   <span className="course-counts">Today&apos;s quests</span>

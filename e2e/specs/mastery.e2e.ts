@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { browser, expect } from '@wdio/globals'
 import { fixtureWorkspace } from '../fixtureWorkspace.js'
+import { screenshot } from '../screenshot.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const cliExe = resolve(here, '../../src-tauri/cli/target/release/nullnotes.exe')
@@ -90,11 +91,11 @@ describe('mastery', () => {
     mkdirSync(join(courseDir, 'Study'), { recursive: true })
     writeFileSync(
       join(courseDir, 'Concepts', 'Halting.md'),
-      '---\nstatus: approved\nlecture: Lecture 03\nsources:\n  - "[[Lecture 03#s12]]"\n---\n',
+      '---\nstatus: approved\nlecture: "[[Lecture 03]]"\nsources:\n  - "[[Lecture 03#s12]]"\n---\n',
     )
     writeFileSync(
       join(courseDir, 'Study', 'Halting recall 1.md'),
-      '---\ntype: recall\nconcepts:\n  - "[[Halting]]"\nstatus: approved\n---\n## q1\n\nWhy is halting undecidable?\n\n> [!answer]\n> By diagonalisation.\n',
+      '---\ntype: recall\nconcepts:\n  - "[[Halting]]"\nsource: "[[Lecture 03#s12]]"\nstatus: approved\n---\n## q1\n\nWhy is halting undecidable?\n\n> [!answer]\n> By diagonalisation.\n',
     )
 
     await browser.waitUntil(
@@ -116,5 +117,10 @@ describe('mastery', () => {
 
     await practiseOnce()
     expect(await masteryState()).toBe('Developing · 2 points on 1 day')
+
+    await clickCourseButton('Mastery Course', 'Mastery')
+    await clickButton('Fight Lecture 03')
+    await $('textarea[aria-label="Answer 1"]').waitForExist({ timeout: 10000 })
+    await screenshot('mastery-boss-fight')
   })
 })

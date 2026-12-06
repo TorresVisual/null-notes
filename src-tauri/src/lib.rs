@@ -318,6 +318,7 @@ pub fn run() {
             commands::course::build_exam,
             commands::course::list_exam_specs,
             commands::course::exam_sitting,
+            commands::course::boss_sitting,
             commands::course::grade_exam_answer,
             commands::course::check_pseudocode,
             commands::course::image_to_svg,

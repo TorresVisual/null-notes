@@ -11,6 +11,8 @@ Course overview > Mock exam builds an exam from approved recall and exercise ite
 - [ExamRunner.tsx](../../../src/components/ExamRunner.tsx): the builder form, the timed sitting and the review.
 - [exam.e2e.ts](../../../e2e/specs/exam.e2e.ts): build, sit, submit, grade, open the report, read the attempt line.
 
+Boss fights (Mastery > Boss fights, see [mastery](mastery.md)) reuse the runner through its `boss` prop: `boss_sitting` builds the spec in memory, so no `.exam.json` is written.
+
 ## Invariants and gotchas
 
 - Nothing is logged while sitting. An answer reaches the log only with the student's grade; closing during the review loses ungraded answers.

@@ -35,7 +35,7 @@ A success is an evidence attempt scoring at least 0.7. Each success earns its ki
 - **Repeated mistakes**: per concept, an evidence item scored below 0.7 at least twice is listed with its kind and miss count, most missed first; the Mastery view shows them above the evidence.
 - **Practice**: Unfamiliar and Learning get easy items, Developing medium, Strong and Mastered hard; an item seen in the concept's last 5 attempts is not offered again.
 
-- **Engagement**: XP is the weight of an item's first success on evidence (repeats earn 0), each gain naming its attempt; the level is 1 + Mastered concepts, so XP never raises it; the streak counts days with a success and a missed day pauses it; quests are the top 3 of the queue. `"gamification": false` in `.course.json` turns it off (`course_game` returns nothing).
+- **Engagement**: XP is the weight of an item's first success on evidence (repeats earn 0), each gain naming its attempt; the level is 1 + Mastered concepts, so XP never raises it; the streak counts days with a success and a missed day pauses it; quests are the top 3 of the queue. A boss fight per lecture (group name = the concept's `lecture`) unlocks once every approved concept of it is at least Developing; `boss_sitting` refuses a locked one and otherwise sits a never-stored 15-minute exam of up to 4 recall questions and 1 exercise from that lecture ([mock exams](mock-exams.md)), so its grades are `exam` evidence. `"gamification": false` in `.course.json` turns it off (`course_game` returns nothing).
 
 ## Invariants and gotchas
 

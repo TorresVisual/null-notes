@@ -441,11 +441,8 @@ pub async fn course_game(
     if !course::gamification_enabled(&marker) {
         return Ok(None);
     }
-    let mut names: Vec<String> = crate::ai::recall::approved(dir)
-        .await
-        .into_iter()
-        .map(|c| c.name)
-        .collect();
+    let approved = crate::ai::recall::approved(dir).await;
+    let mut names: Vec<String> = approved.iter().map(|c| c.name.clone()).collect();
     names.sort();
     let attempts = crate::study_attempts::read_all(dir)
         .await
@@ -453,6 +450,7 @@ pub async fn course_game(
     let today = chrono::Local::now().date_naive();
     Ok(Some(crate::study::game::build(
         &names,
+        &homes(&approved),
         &attempts,
         today,
         course::exam_date(&marker),
@@ -1150,6 +1148,44 @@ pub async fn list_exam_specs(
 }
 
 /// The questions, time and points of a saved exam, for the timed runner.
+fn homes(approved: &[course::Concept]) -> Vec<(String, String)> {
+    approved
+        .iter()
+        .filter_map(|c| Some((c.lecture.clone()?, c.name.clone())))
+        .collect()
+}
+
+/// A boss fight: a short exam over one lecture, refused while any of its
+/// concepts is still below Developing. Grading it logs `exam` evidence like
+/// any other sitting.
+#[tauri::command]
+pub async fn boss_sitting(
+    workspace: String,
+    course_path: String,
+    lecture: String,
+) -> Result<crate::ai::exam::Sitting, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let dir = Path::new(&course_path);
+    let approved = crate::ai::recall::approved(dir).await;
+    let attempts = crate::study_attempts::read_all(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    let fights = crate::study::game::bosses(&homes(&approved), &attempts);
+    match fights.iter().find(|b| b.lecture == lecture) {
+        Some(b) if b.unlocked => {}
+        Some(b) => {
+            return Err(format!(
+                "locked until {} reach Developing",
+                b.waiting.join(", ")
+            ))
+        }
+        None => return Err("no concepts for this lecture".into()),
+    }
+    crate::ai::exam::boss_sitting(dir, &lecture)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn exam_sitting(
     workspace: String,

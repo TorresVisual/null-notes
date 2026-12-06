@@ -11,6 +11,7 @@ vi.mock('../lib/tauri', () => ({
       listExamSpecs: vi.fn(),
       saveExamSpec: vi.fn(),
       examSitting: vi.fn(),
+      bossSitting: vi.fn(),
       critiqueAnswer: vi.fn(),
       gradeExamAnswer: vi.fn(),
       courseQueue: vi.fn(),
@@ -113,5 +114,17 @@ describe('ExamRunner', () => {
     expect(within(report).queryByText(/Sorting/)).toBeNull()
     expect(within(report).getByText('Study/a.md#q1 · missed 2 times')).toBeTruthy()
     expect(within(report).queryByText(/z\.md/)).toBeNull()
+  })
+
+  it('starts a boss fight straight into the sitting, and its grades are logged like any exam', async () => {
+    const user = userEvent.setup()
+    vi.mocked(api.course.bossSitting).mockResolvedValue(sitting)
+    render(<ExamRunner coursePath="/ws/L" lectures={[]} boss="Lecture 01" onClose={vi.fn()} />)
+    await user.type(await screen.findByLabelText('Answer 1'), 'It loops.')
+    expect(api.course.bossSitting).toHaveBeenCalledWith('/ws', '/ws/L', 'Lecture 01')
+    expect(screen.getByRole('heading', { name: /Boss fight/ })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await user.click(within(screen.getByLabelText('Question 1')).getByRole('button', { name: 'Got it' }))
+    expect(api.course.gradeExamAnswer).toHaveBeenCalledWith('/ws', '/ws/L', 'a.md', 'q1', 'It loops.', 1)
   })
 })

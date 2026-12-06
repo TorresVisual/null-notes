@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 interface ExamRunnerProps {
   coursePath: string
   lectures: string[]
+  boss?: string
   onClose: () => void
 }
 
@@ -23,7 +24,7 @@ function clock(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
+export function ExamRunner({ coursePath, lectures, boss, onClose }: ExamRunnerProps) {
   const workspace = useWorkspaceStore((s) => s.path)
   const [names, setNames] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -43,9 +44,21 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
   const endsAt = useRef(0)
 
   useEffect(() => {
-    if (!workspace) return
+    if (!workspace || !boss) return
+    api.course.bossSitting(workspace, coursePath, boss).then(
+      (s) => {
+        endsAt.current = Date.now() + s.minutes * 60_000
+        setLeft(s.minutes * 60)
+        setSitting(s)
+      },
+      (err) => setError(failure('start the boss fight', err)),
+    )
+  }, [workspace, coursePath, boss])
+
+  useEffect(() => {
+    if (!workspace || boss) return
     api.course.listExamSpecs(workspace, coursePath).then(setNames, (err) => setError(failure('load the exams', err)))
-  }, [workspace, coursePath])
+  }, [workspace, coursePath, boss])
 
   useEffect(() => {
     if (!sitting || submitted) return
@@ -127,7 +140,7 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
       <DialogContent className="settings-panel draft-review" showCloseButton={false}>
         <div className="settings-panel-header">
           <DialogTitle asChild>
-            <h2>{sitting ? `Exam · ${submitted ? 'review' : clock(left)}` : 'Mock exam'}</h2>
+            <h2>{sitting ? `${boss ? `Boss fight: ${boss}` : 'Exam'} · ${submitted ? 'review' : clock(left)}` : boss ? `Boss fight: ${boss}` : 'Mock exam'}</h2>
           </DialogTitle>
           {(!sitting || submitted) && (
             <button className="settings-panel-close" onClick={onClose} aria-label="Close exam" title="Close exam">
@@ -137,7 +150,7 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
         </div>
         <div className="settings-panel-body draft-list">
           {error && <p className="template-empty-hint" role="alert">{error}</p>}
-          {!sitting && (
+          {!sitting && !boss && (
             <>
               {names.length === 0 && <p className="template-empty-hint">No exams yet. Build one below.</p>}
               {names.map((n) => (
