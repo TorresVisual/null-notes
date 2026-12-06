@@ -54,6 +54,28 @@ describe('ExamRunner', () => {
     expect(await screen.findByText('Graded 1 of 2 · 5 of 10 points')).toBeTruthy()
   })
 
+  it('gives each question a result and an explanation, and an AI critique moves nothing', async () => {
+    vi.mocked(api.course.critiqueAnswer).mockResolvedValue({ feedback: 'Mention the diagonal.', advice: 0.2, followUp: null })
+    const user = userEvent.setup()
+    render(<ExamRunner coursePath="/ws/L" lectures={[]} onClose={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Start mid' }))
+    await user.type(await screen.findByLabelText('Answer 1'), 'It loops.')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+
+    const q1 = screen.getByLabelText('Question 1')
+    expect(within(q1).getByRole('status', { name: 'Result 1' }).textContent).toBe('Not graded yet')
+    await user.click(within(q1).getByRole('button', { name: 'Check with AI' }))
+    expect((await screen.findByLabelText('Critique 1')).textContent).toBe('Mention the diagonal.')
+    expect(within(q1).getByText('AI advice, not graded')).toBeTruthy()
+    expect(api.course.gradeExamAnswer).not.toHaveBeenCalled()
+    expect(within(q1).getByRole('status', { name: 'Result 1' }).textContent).toBe('Not graded yet')
+    expect(screen.getByText('Graded 0 of 2 · 0 of 10 points')).toBeTruthy()
+
+    await user.click(within(q1).getByRole('button', { name: 'Partly' }))
+    expect(await within(q1).findByText('Partly · 2.5 of 5 points')).toBeTruthy()
+    expect(screen.getByLabelText('Solution 1').textContent).toBe('Diagonal.')
+  })
+
   it('submits by itself when the time is up', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })

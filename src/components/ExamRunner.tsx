@@ -94,7 +94,8 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
   }
 
   const total = sitting?.questions.length ?? 0
-  const earned = Object.values(graded).reduce((a, b) => a + b, 0) * ((sitting?.points ?? 0) / Math.max(total, 1))
+  const perQuestion = (sitting?.points ?? 0) / Math.max(total, 1)
+  const earned = Object.values(graded).reduce((a, b) => a + b, 0) * perQuestion
 
   return (
     <Dialog open onOpenChange={(open) => !open && (!sitting || submitted) && onClose()}>
@@ -170,8 +171,16 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
               />
               {submitted && workspace && (
                 <>
+                  <p className="course-counts" role="status" aria-label={`Result ${i + 1}`}>
+                    {graded[i] === undefined ? 'Not graded yet' : `${GRADES.find((g) => g.score === graded[i])?.label} · ${graded[i] * perQuestion} of ${perQuestion} points`}
+                  </p>
                   <pre className="draft-text draft-item-text" aria-label={`Solution ${i + 1}`}>{q.solution}</pre>
-                  {critiques[i] && <pre className="draft-text draft-item-text" aria-label={`Critique ${i + 1}`}>{critiques[i].feedback}</pre>}
+                  {critiques[i] && (
+                    <>
+                      <span className="course-counts">AI advice, not graded</span>
+                      <pre className="draft-text draft-item-text" aria-label={`Critique ${i + 1}`}>{critiques[i].feedback}</pre>
+                    </>
+                  )}
                   <div className="draft-section-head">
                     <button
                       className="trash-action"
