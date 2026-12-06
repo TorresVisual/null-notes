@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
-import type { Critique, ExamSitting } from '../types'
+import type { ConceptMastery, Critique, ExamSitting, Recommendation } from '../types'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
 interface ExamRunnerProps {
@@ -39,6 +39,7 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
   const [minutes, setMinutes] = useState(60)
   const [counts, setCounts] = useState({ recall: 5, exercise: 2 })
   const [points, setPoints] = useState(5)
+  const [report, setReport] = useState<{ queue: Recommendation[]; mastery: ConceptMastery[] } | null>(null)
   const endsAt = useRef(0)
 
   useEffect(() => {
@@ -93,9 +94,33 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
     })
   }
 
+  async function openReport() {
+    if (!workspace) return
+    await run('build the report', async () => {
+      const [queue, mastery] = await Promise.all([
+        api.course.courseQueue(workspace, coursePath),
+        api.course.courseMastery(workspace, coursePath),
+      ])
+      setReport({ queue, mastery })
+    })
+  }
+
   const total = sitting?.questions.length ?? 0
   const perQuestion = (sitting?.points ?? 0) / Math.max(total, 1)
   const earned = Object.values(graded).reduce((a, b) => a + b, 0) * perQuestion
+
+  const weakConcepts = [
+    ...new Set((sitting?.questions ?? []).flatMap((q, i) => (graded[i] !== undefined && graded[i] < 1 ? q.concepts : []))),
+  ]
+  const sat = new Set((sitting?.questions ?? []).map((q) => `Study/${q.item}#${q.id}`))
+  const mistakes = [
+    ...new Map(
+      (report?.mastery ?? [])
+        .flatMap((c) => c.repeated)
+        .filter((m) => sat.has(m.item))
+        .map((m) => [m.item, m]),
+    ).values(),
+  ]
 
   return (
     <Dialog open onOpenChange={(open) => !open && (!sitting || submitted) && onClose()}>
@@ -224,6 +249,33 @@ export function ExamRunner({ coursePath, lectures, onClose }: ExamRunnerProps) {
             <p className="template-empty-hint" role="status">
               Graded {Object.keys(graded).length} of {total} · {earned} of {sitting.points} points
             </p>
+          )}
+          {sitting && submitted && Object.keys(graded).length > 0 && (
+            <button className="trash-action" disabled={busy} onClick={() => void openReport()}>
+              Report
+            </button>
+          )}
+          {sitting && report && (
+            <section className="draft-section" aria-label="Report">
+              <span className="course-counts">Weak concepts</span>
+              {weakConcepts.length === 0 && <p className="template-empty-hint">None: every graded answer was a full mark.</p>}
+              {weakConcepts.map((c) => {
+                const rank = report.queue.findIndex((r) => r.name === c)
+                const entry = report.queue[rank]
+                return (
+                  <p key={c} className="course-counts">
+                    {c} · {entry ? `#${rank + 1} in the recommendation queue: ${entry.reasons.join('; ')}` : 'not in the recommendation queue'}
+                  </p>
+                )
+              })}
+              <span className="course-counts">Recurring mistakes</span>
+              {mistakes.length === 0 && <p className="template-empty-hint">None from this exam.</p>}
+              {mistakes.map((m) => (
+                <p key={m.item} className="course-counts">
+                  {m.item} · missed {m.misses} times
+                </p>
+              ))}
+            </section>
           )}
         </div>
       </DialogContent>

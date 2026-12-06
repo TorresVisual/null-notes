@@ -17,6 +17,7 @@ Course overview > Mock exam builds an exam from approved recall and exercise ite
 - The runner is closable only before the start and after the submit, so a sitting cannot be abandoned by a stray click.
 - Flashcard and coding items are not drawn into the runner: it asks written questions only.
 - In the review each question shows its result (the own grade and points, or "Not graded yet"), the model solution as the explanation, and an optional AI critique labelled "AI advice, not graded". No exam question type is deterministically gradable (flashcard and coding items are not drawn), so the own grade is the only result.
+- After grading, Report lists the concepts of questions not fully marked, each with its rank and reasons in the recommendation queue (`course_queue`), and the items from this exam missed more than once (`course_mastery`'s `repeated`).
 - The countdown is the wall clock from the start, so a background tab does not stretch the time.
 
 ## Why

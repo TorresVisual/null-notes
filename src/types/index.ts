@@ -191,6 +191,12 @@ export interface ConceptMastery {
   repeated: RepeatedMistake[]
 }
 
+export interface Recommendation {
+  name: string
+  score: number
+  reasons: string[]
+}
+
 export interface XpGain {
   attempt: string
   t: string

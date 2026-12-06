@@ -13,6 +13,8 @@ vi.mock('../lib/tauri', () => ({
       examSitting: vi.fn(),
       critiqueAnswer: vi.fn(),
       gradeExamAnswer: vi.fn(),
+      courseQueue: vi.fn(),
+      courseMastery: vi.fn(),
     },
   },
 }))
@@ -87,5 +89,29 @@ describe('ExamRunner', () => {
       await vi.advanceTimersByTimeAsync(61_000)
     })
     expect(screen.getByLabelText('Solution 1')).toBeTruthy()
+  })
+
+  it('reports weak concepts with their place in the recommendation queue, and recurring mistakes from this exam', async () => {
+    vi.mocked(api.course.courseQueue).mockResolvedValue([
+      { name: 'Sorting', score: 9, reasons: ['Unfamiliar'] },
+      { name: 'Halting', score: 4, reasons: ['the latest attempt failed'] },
+    ])
+    vi.mocked(api.course.courseMastery).mockResolvedValue([
+      { name: 'Halting', state: 'Learning', points: 0, successDays: 0, reasons: [], evidence: [], repeated: [{ item: 'Study/a.md#q1', kind: 'exam', misses: 2, last: '' }, { item: 'Study/z.md#q9', kind: 'exam', misses: 3, last: '' }] },
+    ])
+    const user = userEvent.setup()
+    render(<ExamRunner coursePath="/ws/L" lectures={[]} onClose={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Start mid' }))
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(screen.queryByRole('button', { name: 'Report' })).toBeNull()
+    await user.click(within(screen.getByLabelText('Question 1')).getByRole('button', { name: 'Missed it' }))
+    await user.click(within(screen.getByLabelText('Question 2')).getByRole('button', { name: 'Got it' }))
+    await user.click(screen.getByRole('button', { name: 'Report' }))
+
+    const report = await screen.findByLabelText('Report')
+    expect(within(report).getByText(/Halting · #2 in the recommendation queue: the latest attempt failed/)).toBeTruthy()
+    expect(within(report).queryByText(/Sorting/)).toBeNull()
+    expect(within(report).getByText('Study/a.md#q1 · missed 2 times')).toBeTruthy()
+    expect(within(report).queryByText(/z\.md/)).toBeNull()
   })
 })
