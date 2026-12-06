@@ -156,6 +156,7 @@ mod tests {
             course_path: "Logic".into(),
             name: name.into(),
             lecture: None,
+            requires: Vec::new(),
             sources: sources
                 .iter()
                 .map(|(note, a)| Source {

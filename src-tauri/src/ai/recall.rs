@@ -9,7 +9,7 @@ use super::concepts::Report;
 use super::lecture::anchor_of;
 use super::{draft, Ai, AiError, Provider};
 use crate::commands::notes::split_frontmatter;
-use crate::course::{concept_of, Concept, Course, CONCEPTS_DIR};
+use crate::course::{concept_of, requires_of, Concept, Course, CONCEPTS_DIR};
 use crate::properties::parse_properties;
 use crate::study_item::{source_hash, Content, Item, Kind, Question, STUDY_DIR};
 use serde_json::{json, Value};
@@ -207,7 +207,8 @@ pub(crate) async fn approved(course_dir: &Path) -> Vec<Concept> {
             if draft::status_of(&text).as_deref() != Some("approved") {
                 continue;
             }
-            if let Some(c) = concept_of(&path.to_string_lossy(), &courses, &props) {
+            if let Some(mut c) = concept_of(&path.to_string_lossy(), &courses, &props) {
+                c.requires = requires_of(split_frontmatter(&text).1);
                 found.push(c);
             }
         }

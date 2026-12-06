@@ -4,6 +4,7 @@ import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
 import type { ConceptMastery, EvidenceRow, Game, MasteryState } from '../types'
+import { ConceptMap } from './ConceptMap'
 import { ExamRunner } from './ExamRunner'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 
@@ -72,6 +73,7 @@ export function MasteryView({ coursePath, onClose }: MasteryViewProps) {
               ))}
             </p>
           )}
+          {concepts && concepts.length > 0 && <ConceptMap concepts={concepts} />}
           {game && (
             <section className="draft-section" aria-label="Progress">
               <div className="draft-section-head">

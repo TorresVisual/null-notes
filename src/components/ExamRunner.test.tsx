@@ -98,7 +98,7 @@ describe('ExamRunner', () => {
       { name: 'Halting', score: 4, reasons: ['the latest attempt failed'] },
     ])
     vi.mocked(api.course.courseMastery).mockResolvedValue([
-      { name: 'Halting', state: 'Learning', points: 0, successDays: 0, reasons: [], evidence: [], repeated: [{ item: 'Study/a.md#q1', kind: 'exam', misses: 2, last: '' }, { item: 'Study/z.md#q9', kind: 'exam', misses: 3, last: '' }] },
+      { name: 'Halting', state: 'Learning', points: 0, successDays: 0, reasons: [], evidence: [], repeated: [{ item: 'Study/a.md#q1', kind: 'exam', misses: 2, last: '' }, { item: 'Study/z.md#q9', kind: 'exam', misses: 3, last: '' }], requires: [] },
     ])
     const user = userEvent.setup()
     render(<ExamRunner coursePath="/ws/L" lectures={[]} onClose={vi.fn()} />)

@@ -189,6 +189,7 @@ export interface ConceptMastery {
   reasons: string[]
   evidence: EvidenceRow[]
   repeated: RepeatedMistake[]
+  requires: string[]
 }
 
 export interface Recommendation {

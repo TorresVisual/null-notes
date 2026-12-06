@@ -365,16 +365,17 @@ pub async fn course_mastery(
 ) -> Result<Vec<crate::study::view::ConceptMastery>, String> {
     require_within_workspace(&workspace, &course_path)?;
     let dir = Path::new(&course_path);
-    let mut names: Vec<String> = crate::ai::recall::approved(dir)
-        .await
-        .into_iter()
-        .map(|c| c.name)
-        .collect();
-    names.sort();
+    let mut approved = crate::ai::recall::approved(dir).await;
+    approved.sort_by(|a, b| a.name.cmp(&b.name));
+    let names: Vec<String> = approved.iter().map(|c| c.name.clone()).collect();
     let attempts = crate::study_attempts::read_all(dir)
         .await
         .map_err(|e| e.to_string())?;
-    Ok(crate::study::view::build(&names, &attempts))
+    let mut view = crate::study::view::build(&names, &attempts);
+    for (m, c) in view.iter_mut().zip(approved) {
+        m.requires = c.requires;
+    }
+    Ok(view)
 }
 
 /// Concepts whose spaced review is due, scheduled by the workspace's SM-2 or FSRS choice.

@@ -18,6 +18,7 @@ const concept = {
     { id: 'b', t: '2026-12-02T10:00:00Z', kind: 'exercise', item: 'Study/X.md#q2', score: 0.2, by: 'self', points: 0 },
   ],
   repeated: [{ item: 'Study/X.md#q2', kind: 'exercise', misses: 3, last: '2026-12-02T10:00:00Z' }],
+  requires: [],
 }
 
 beforeEach(() => {
@@ -37,6 +38,15 @@ describe('MasteryView', () => {
     expect(within(group).getByText(/100% by automatic check → \+3 points/)).toBeTruthy()
     expect(within(group).getByText(/20% by your own grade → no points/)).toBeTruthy()
     expect(screen.getByLabelText('Course overview').textContent).toContain('Developing: 1')
+  })
+
+  it('draws the concept map with each concept locked, in progress or mastered', async () => {
+    const other = { ...concept, name: 'Diagonalisation', state: 'Unfamiliar', evidence: [], repeated: [], requires: ['Halting'] }
+    vi.mocked(api.course.courseMastery).mockResolvedValue([{ ...concept, requires: [] }, { ...other, state: 'Mastered' }, { ...other, name: 'Rice', state: 'Unfamiliar', requires: ['Halting', 'Diagonalisation'] }] as never)
+    render(<MasteryView coursePath="/ws/Logic" onClose={() => {}} />)
+    const map = await screen.findByRole('img', { name: 'Concept map' })
+    const skill = (name: string) => within(map).getByText(name).closest('g')?.getAttribute('data-skill')
+    expect([skill('Halting'), skill('Diagonalisation'), skill('Rice')]).toEqual(['in-progress', 'mastered', 'in-progress'])
   })
 
   it('lists repeated mistakes under their concept', async () => {

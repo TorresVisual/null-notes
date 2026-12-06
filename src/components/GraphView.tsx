@@ -1,6 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force'
-import type { SimulationNodeDatum, SimulationLinkDatum } from 'd3-force'
 import { X } from 'lucide-react'
 import { LoadingStatus } from './LoadingStatus'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -8,67 +6,11 @@ import { useNotesStore } from '../store/notes'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
 import { buildGraph, scopeNotes } from '../lib/graph'
-import type { GraphNode, GraphEdge } from '../lib/graph'
+import { layoutGraph } from '../lib/graphLayout'
 import type { GraphLink, GraphTag } from '../types'
 
 interface GraphViewProps {
   onClose: () => void
-}
-
-interface SimNode extends GraphNode, SimulationNodeDatum {}
-
-interface PositionedNode extends GraphNode {
-  x: number
-  y: number
-}
-
-interface PositionedEdge {
-  source: PositionedNode
-  target: PositionedNode
-  kind: GraphEdge['kind']
-}
-
-// Runs the simulation to convergence synchronously (manual .tick(), no
-// .on('tick') animation loop) so the graph renders once, fully settled —
-// "stays responsive at a few hundred notes" means no per-frame React
-// re-renders during layout, not a live physics animation.
-function layoutGraph(nodes: GraphNode[], edges: GraphEdge[]) {
-  const simNodes: SimNode[] = nodes.map((n) => ({ ...n }))
-  const simLinks: SimulationLinkDatum<SimNode>[] = edges.map((e) => ({ ...e }))
-
-  const simulation = forceSimulation(simNodes)
-    .force(
-      'link',
-      forceLink<SimNode, SimulationLinkDatum<SimNode>>(simLinks)
-        .id((d) => d.id)
-        .distance(80)
-        .strength(0.3),
-    )
-    .force('charge', forceManyBody().strength(-160))
-    .force('center', forceCenter(0, 0))
-    .force('collide', forceCollide(28))
-    .stop()
-
-  for (let i = 0; i < 300; i++) simulation.tick()
-
-  const positioned: PositionedNode[] = simNodes.map((n) => ({ id: n.id, title: n.title, x: n.x ?? 0, y: n.y ?? 0 }))
-  const byId = new Map(positioned.map((n) => [n.id, n]))
-  const positionedEdges: PositionedEdge[] = edges.flatMap((e) => {
-    const source = byId.get(e.source)
-    const target = byId.get(e.target)
-    return source && target ? [{ source, target, kind: e.kind }] : []
-  })
-
-  const PADDING = 60
-  const xs = positioned.map((n) => n.x)
-  const ys = positioned.map((n) => n.y)
-  const minX = (xs.length ? Math.min(...xs) : 0) - PADDING
-  const minY = (ys.length ? Math.min(...ys) : 0) - PADDING
-  const maxX = (xs.length ? Math.max(...xs) : 0) + PADDING
-  const maxY = (ys.length ? Math.max(...ys) : 0) + PADDING
-  const viewBox = `${minX} ${minY} ${Math.max(maxX - minX, 1)} ${Math.max(maxY - minY, 1)}`
-
-  return { nodes: positioned, edges: positionedEdges, viewBox }
 }
 
 export function GraphView({ onClose }: GraphViewProps) {

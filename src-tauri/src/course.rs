@@ -134,6 +134,23 @@ pub struct Concept {
     pub name: String,
     pub lecture: Option<String>,
     pub sources: Vec<Source>,
+    /// Concepts named on the body's `Needs first:` line; filled by the reader of the body.
+    pub requires: Vec<String>,
+}
+
+/// The concepts a concept note's body lists after `Needs first:`.
+pub fn requires_of(body: &str) -> Vec<String> {
+    body.lines()
+        .find_map(|l| l.strip_prefix("Needs first:"))
+        .map(|rest| {
+            rest.split("[[")
+                .skip(1)
+                .filter_map(|s| s.split("]]").next())
+                .map(|n| n.trim().to_string())
+                .filter(|n| !n.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn parse_link(text: &str) -> Option<Source> {
@@ -185,6 +202,7 @@ pub fn concept_of(note: &str, courses: &HashSet<String>, props: &Properties) -> 
         name,
         lecture: links("lecture").into_iter().next().map(|s| s.note),
         sources: links("sources"),
+        requires: Vec::new(),
     })
 }
 
@@ -353,8 +371,18 @@ mod tests {
                 name: "Halting Problem".into(),
                 lecture: Some("03 Equivalence Checking".into()),
                 sources,
+                requires: Vec::new(),
             }
         );
+    }
+
+    #[test]
+    fn the_needs_first_line_names_the_prerequisites() {
+        assert_eq!(
+            requires_of("Def.\n\nNeeds first: [[Halting problem]], [[Diagonalisation]]\n"),
+            ["Halting problem", "Diagonalisation"]
+        );
+        assert!(requires_of("Def. mentions [[Other]] in passing.\n").is_empty());
     }
 
     #[test]

@@ -29,6 +29,8 @@ pub struct ConceptMastery {
     pub reasons: Vec<String>,
     pub evidence: Vec<EvidenceRow>,
     pub repeated: Vec<RepeatedMistake>,
+    /// Concepts to learn first; the caller fills it from the concept notes.
+    pub requires: Vec<String>,
 }
 
 /// An item the student has missed more than once; `kind` is its tag.
@@ -94,6 +96,7 @@ pub fn build(names: &[String], attempts: &[Attempt]) -> Vec<ConceptMastery> {
                 success_days: m.success_days,
                 reasons: m.reasons,
                 evidence,
+                requires: Vec::new(),
             }
         })
         .collect()

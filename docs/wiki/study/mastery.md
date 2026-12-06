@@ -14,6 +14,7 @@ Each approved concept in a course has a state: Unfamiliar, Learning, Developing,
 - [study/practice.rs](../../../src-tauri/src/study/practice.rs): `next`, the practice item picker.
 - [commands/course.rs](../../../src-tauri/src/commands/course.rs): `course_mastery`, `course_queue`, `course_reviews`.
 - [MasteryView.tsx](../../../src/components/MasteryView.tsx): the dialog.
+- [ConceptMap.tsx](../../../src/components/ConceptMap.tsx), [conceptMap.ts](../../../src/lib/conceptMap.ts): the concept map at the top of the dialog; layout is the shared [graphLayout.ts](../../../src/lib/graphLayout.ts) of the Connections graph.
 - [mastery.e2e.ts](../../../e2e/specs/mastery.e2e.ts): practice to mastery view.
 
 ## How it works
@@ -37,6 +38,8 @@ A success is an evidence attempt scoring at least 0.7. Each success earns its ki
 
 - **Engagement**: XP is the weight of an item's first success on evidence (repeats earn 0), each gain naming its attempt; the level is 1 + Mastered concepts, so XP never raises it; the streak counts days with a success and a missed day pauses it; quests are the top 3 of the queue. A boss fight per lecture (group name = the concept's `lecture`) unlocks once every approved concept of it is at least Developing; `boss_sitting` refuses a locked one and otherwise sits a never-stored 15-minute exam of up to 4 recall questions and 1 exercise from that lecture ([mock exams](mock-exams.md)), so its grades are `exam` evidence. `"gamification": false` in `.course.json` turns it off (`course_game` returns nothing).
 
+- **Concept map**: nodes are approved concepts, edges run from each `Needs first:` prerequisite (the body line the extractor writes) to the concept. A node is mastered at Mastered, locked while it is Unfamiliar and a prerequisite is below Developing, else in progress; names that match no approved concept draw no edge. It is the skill tree of the engagement layer.
+
 ## Invariants and gotchas
 
 - Flashcards alone cap at Developing; one day of successes never reaches Strong; a failed latest attempt drops Strong to Developing.
@@ -51,4 +54,4 @@ Points with written weights make a state explainable ("why Developing?") and tes
 
 ## Tests
 
-`cargo test --lib study::` (rules, queue, schedule, picker); `MasteryView.test.tsx`; `e2e/specs/mastery.e2e.ts` (a graded answer moves a concept from Learning to Developing).
+`cargo test --lib study::` (rules, queue, schedule, picker); `MasteryView.test.tsx`, `conceptMap.test.ts` (map states and edges); `e2e/specs/mastery.e2e.ts` (a graded answer moves a concept from Learning to Developing).
