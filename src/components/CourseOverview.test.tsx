@@ -20,6 +20,7 @@ vi.mock('../lib/tauri', () => ({
       generateGlossary: vi.fn(),
       exportAnki: vi.fn(),
       create: vi.fn(),
+      markWorkspace: vi.fn(),
       setAi: vi.fn(),
       extractConcepts: vi.fn(),
       generate: vi.fn(),
@@ -299,6 +300,22 @@ describe('CourseOverview setup and generation', () => {
     const user = await show()
     await user.click(screen.getByRole('button', { name: 'New course' }))
     await waitFor(() => expect(api.course.create).toHaveBeenCalledWith('/ws', '/ws', 'Algebra', undefined))
+  })
+
+  it('offers no New course when the workspace is itself the course', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, path: '/ws' }])
+    render(<CourseOverview onClose={vi.fn()} />)
+    await screen.findByRole('heading', { name: 'Logic' })
+    expect(screen.queryByRole('button', { name: 'New course' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make this workspace a course' })).not.toBeInTheDocument()
+  })
+
+  it('makes a workspace without courses a course itself', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([])
+    render(<CourseOverview onClose={vi.fn()} />)
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Make this workspace a course' }))
+    await waitFor(() => expect(api.course.markWorkspace).toHaveBeenCalledWith('/ws'))
+    expect(screen.queryByRole('button', { name: 'New course' })).not.toBeInTheDocument()
   })
 
   it('turns AI on only after the user accepts what is sent', async () => {

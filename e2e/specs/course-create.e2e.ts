@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { browser, expect } from '@wdio/globals'
 import { fixtureWorkspace } from '../fixtureWorkspace.js'
@@ -15,6 +15,8 @@ describe('creating a course in the app', () => {
         }),
       { timeout: 15000, timeoutMsg: 'the fixture workspace never finished opening' },
     )
+    mkdirSync(join(fixtureWorkspace, 'E2E Seed'), { recursive: true })
+    writeFileSync(join(fixtureWorkspace, 'E2E Seed', '.course.json'), '{}')
     await browser.execute(() => {
       const btn = document.querySelector('.sidebar-rail [aria-label="Courses"]')
       if (!(btn instanceof HTMLElement)) throw new Error('no Courses rail button')

@@ -41,6 +41,7 @@ export const api = {
   course: {
     create: (workspace: string, parent: string, name: string, language?: string) =>
       invoke<string>('create_course', { workspace, parent, name, language: language ?? null }),
+    markWorkspace: (workspace: string) => invoke<void>('mark_workspace_course', { workspace }),
     createLecture: (workspace: string, course: string, title: string, number?: number) =>
       invoke<NoteMetadata>('create_lecture', { workspace, course, title, number: number ?? null }),
     list: (workspace: string) => invoke<CourseOverview[]>('list_courses', { workspace }),

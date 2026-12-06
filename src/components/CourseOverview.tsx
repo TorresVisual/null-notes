@@ -123,6 +123,18 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     }
   }
 
+  async function markWorkspace() {
+    if (!workspace) return
+    setError(null)
+    try {
+      await api.course.markWorkspace(workspace)
+      await refreshTree()
+      setCourses(await api.course.list(workspace))
+    } catch (err) {
+      setError(failure('make this workspace a course', err))
+    }
+  }
+
   async function setAi(coursePath: string, enabled: boolean) {
     if (!workspace) return
     setError(null)
@@ -307,10 +319,10 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
               {c.name}
             </button>
           ))}
-          {courses && (
-            <button className="course-new" onClick={() => void newCourse()}>
+          {courses && !courses.some((c) => c.path === workspace) && (
+            <button className="course-new" onClick={() => void (courses.length ? newCourse() : markWorkspace())}>
               <Plus size={14} />
-              New course
+              {courses.length ? 'New course' : 'Make this workspace a course'}
             </button>
           )}
         </nav>

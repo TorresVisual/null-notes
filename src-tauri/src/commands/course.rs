@@ -37,6 +37,34 @@ pub(crate) async fn create_course_at(
     Ok(path)
 }
 
+/// Marks the open folder itself as a course, moving nothing.
+pub(crate) async fn mark_course_at(workspace: &str, db: &DbPool) -> Result<(), String> {
+    let dir = Path::new(workspace);
+    let marker_path = dir.join(course::MARKER);
+    if tokio::fs::try_exists(&marker_path)
+        .await
+        .map_err(|e| e.to_string())?
+    {
+        return Err("this workspace is already a course".into());
+    }
+    let name = dir.file_name().map(|n| n.to_string_lossy().into_owned());
+    let marker = json!({ "v": 1, "name": name.unwrap_or_default(), "ai": false });
+    let text = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())?
+        + "
+";
+    write_atomic(&marker_path, &text)
+        .await
+        .map_err(|e| e.to_string())?;
+    db::courses::upsert_course(db, workspace, &course::parse_marker(dir, &text))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn mark_workspace_course(workspace: String, db: State<'_, DbPool>) -> Result<(), String> {
+    mark_course_at(&workspace, &db).await
+}
+
 /// Sets the course's AI opt-in (ADR 0003), leaving the rest of the marker as it
 /// is. A marker that is not a JSON object is refused rather than replaced.
 pub(crate) async fn set_course_ai_at(
@@ -1136,6 +1164,36 @@ type: flashcard
             .unwrap();
         let text = std::fs::read_to_string(Path::new(&explicit).join(".course.json")).unwrap();
         assert!(text.contains("\"language\": \"en\""), "{text}");
+    }
+
+    #[tokio::test]
+    async fn marking_a_workspace_adds_only_the_marker_and_never_replaces_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("Logic");
+        std::fs::create_dir(&root).unwrap();
+        std::fs::write(root.join("Intro.md"), "text").unwrap();
+        let ws = root.to_string_lossy().into_owned();
+        let pool = make_pool().await;
+
+        mark_course_at(&ws, &pool).await.unwrap();
+        let marker = || std::fs::read_to_string(root.join(".course.json")).unwrap();
+        assert_eq!(
+            marker(),
+            "{
+  \"ai\": false,
+  \"name\": \"Logic\",
+  \"v\": 1
+}
+"
+        );
+        assert_eq!(
+            std::fs::read_to_string(root.join("Intro.md")).unwrap(),
+            "text"
+        );
+
+        std::fs::write(root.join(".course.json"), "{\"ai\": true}").unwrap();
+        assert!(mark_course_at(&ws, &pool).await.is_err());
+        assert_eq!(marker(), "{\"ai\": true}");
     }
 
     #[tokio::test]
