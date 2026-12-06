@@ -55,9 +55,7 @@ pub(crate) async fn set_course_ai_at(
         .filter(serde_json::Value::is_object)
         .ok_or(".course.json is not valid JSON: fix it before changing the AI setting")?;
     marker["ai"] = json!(enabled);
-    let text = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())?
-        + "
-";
+    let text = serde_json::to_string_pretty(&marker).map_err(|e| e.to_string())? + "\n";
     write_atomic(&marker_path, &text)
         .await
         .map_err(|e| e.to_string())?;

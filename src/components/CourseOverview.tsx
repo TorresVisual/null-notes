@@ -28,10 +28,12 @@ const AI_DISCLOSURE = `Turn on AI for this course?
 
 These are sent to Anthropic through your Claude CLI:
 - slide text and slide images of the lecture being processed, and the drafts made from them
+- when you generate study items or concepts: the whole of that lecture's notes, including what you added, and its concept names
+- pictures and pseudocode you ask to have redrawn or traced
 - study items and your answers, when you ask for a check
 - past exams you import
 
-Your other notes, other courses and file names are not sent.`
+Your other notes and other courses are not sent.`
 
 // The notes drafted from a lecture's slides sit beside it.
 const notesOf = (lecturePath: string) => lecturePath.replace(/\.md$/, ' Notes.md')

@@ -333,11 +333,13 @@ pub(crate) fn resolve(workspace: &str, path: &str) -> PathBuf {
 /// exactly the silent-forever-retry failure this guards against: the caller
 /// only gets a `CommitOutcome`, never a chance to drop the one bad entry.
 /// A path that used to be tracked but is now deleted is kept — `git add`
-/// correctly stages that as a removal.
+/// correctly stages that as a removal. An ignored, untracked path is dropped
+/// for the same reason: naming it makes `git add` fail the whole batch.
 fn addable_paths(workspace: &str, paths: &[String]) -> anyhow::Result<Vec<String>> {
     let mut addable = Vec::new();
     for p in paths {
-        if resolve(workspace, p).exists() || has_tracked_files(workspace, p)? {
+        let exists = resolve(workspace, p).exists();
+        if has_tracked_files(workspace, p)? || (exists && !is_ignored(workspace, p)?) {
             addable.push(p.clone());
         }
     }
@@ -358,6 +360,16 @@ fn has_tracked_files(workspace: &str, path: &str) -> anyhow::Result<bool> {
         .arg(path)
         .output()?;
     Ok(!output.stdout.is_empty())
+}
+
+fn is_ignored(workspace: &str, path: &str) -> anyhow::Result<bool> {
+    let status = no_window_command("git")
+        .arg("-C")
+        .arg(workspace)
+        .args(["check-ignore", "-q", "--"])
+        .arg(path)
+        .status()?;
+    Ok(status.success())
 }
 
 fn has_pending_changes(workspace: &str, paths: &[String]) -> anyhow::Result<bool> {
@@ -2106,6 +2118,40 @@ mod tests {
             RepoMode::CodeRepo,
             &["note.md".to_string()],
             true,
+        )
+        .unwrap();
+
+        assert_eq!(outcome, CommitOutcome::Committed);
+    }
+
+    #[test]
+    fn an_ignored_path_in_the_batch_does_not_block_the_notes() {
+        let tmp = tempdir().unwrap();
+        git_init(tmp.path());
+        commit_file(
+            tmp.path(),
+            ".gitignore",
+            "*.jsonl
+",
+        );
+        std::fs::write(
+            tmp.path().join("note.md"),
+            "# Note
+",
+        )
+        .unwrap();
+        std::fs::write(
+            tmp.path().join("dev.jsonl"),
+            "{}
+",
+        )
+        .unwrap();
+
+        let outcome = checked_auto_commit(
+            &tmp.path().to_string_lossy(),
+            RepoMode::CodeRepo,
+            &["dev.jsonl".to_string(), "note.md".to_string()],
+            false,
         )
         .unwrap();
 

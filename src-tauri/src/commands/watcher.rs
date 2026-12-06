@@ -52,10 +52,11 @@ fn is_study_path(path: &Path) -> bool {
             return false;
         }
         dirs.truncate(dirs.len() - 2);
-    } else if !(name == crate::course::MARKER
-        || name == crate::course::STUDY_FILE
-        || name.ends_with(".exam.json"))
-    {
+    } else if name.ends_with(".exam.json") {
+        if !(dirs.len() >= 2 && dirs.ends_with(&["Study".into(), "Exams".into()])) {
+            return false;
+        }
+    } else if name != crate::course::MARKER && name != crate::course::STUDY_FILE {
         return false;
     }
     !dirs.iter().any(|d| d.starts_with('.'))
@@ -194,6 +195,7 @@ mod tests {
             "/ws/.trash/Logic/.course.json",
             "/ws/Logic/.study/attempts/dev.tmp",
             "/ws/Logic/data.jsonl",
+            "/ws/fixtures/x.exam.json",
         ] {
             assert!(!is_study_path(Path::new(path)), "{path}");
         }

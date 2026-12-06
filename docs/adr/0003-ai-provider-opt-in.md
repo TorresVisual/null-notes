@@ -26,10 +26,13 @@ Per call, to Anthropic through the user's Claude CLI:
 | Call | Sent |
 |---|---|
 | Lecture notes, concepts, diagrams | slide page images and slide text of the one lecture |
+| Study items | the whole of one approved lecture note and its approved concept names |
+| Past-exam import | the text and page images of the exam |
+| Trace draft | the pseudocode of one block |
 | Fidelity check | the generated draft and the same slide content |
 | Evaluation | the study item and the user's answer |
 
-Never sent: other notes, other courses, file paths, the workspace or course name. The app holds no API key and has no backend.
+Never sent: other notes, other courses, file paths, the workspace or course name. Concept names are sent, and each is also its file's name. The app holds no API key and has no backend.
 
 ### How the CLI is invoked
 

@@ -357,7 +357,7 @@ mod tests {
             assert_eq!(m.state == State::Unfamiliar, m.evidence.is_empty());
             let recomputed: u32 = a
                 .iter()
-                .filter(|x| m.scored.contains(&x.id))
+                .filter(|x| m.scored.contains(&x.id) && x.result.score >= SUCCESS_SCORE)
                 .map(|x| weight(&x.kind))
                 .sum();
             assert_eq!(recomputed, m.points);
