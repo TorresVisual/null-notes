@@ -113,6 +113,7 @@ describe('CourseOverview', () => {
       steps: ['draft', 'check'],
       flags: [],
       concepts: null,
+      notesPath: null,
       costUsd: 0.1,
     })
     render(<CourseOverview onClose={vi.fn()} />)
@@ -140,8 +141,32 @@ describe('CourseOverview', () => {
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
     expect(api.course.cancelProcessLecture).toHaveBeenCalledWith('/ws/Logic/Basics.md')
 
-    finish({ stop: 'cancelled', steps: [], flags: [], concepts: null, costUsd: 0 })
+    finish({ stop: 'cancelled', steps: [], flags: [], concepts: null, notesPath: null, costUsd: 0 })
     expect(await screen.findByText(/kept as a draft/)).toBeInTheDocument()
+  })
+
+  it('cancel opens the partial draft for review, but only when one was written', async () => {
+    const openTab = vi.fn()
+    useWorkspaceStore.setState({ openTab })
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.planLecture).mockResolvedValue({ steps: [{ step: 'draft', runs: 2 }], runs: 2 })
+    vi.mocked(api.course.processLecture).mockResolvedValue({
+      stop: 'cancelled',
+      steps: [],
+      flags: [],
+      concepts: null,
+      notesPath: '/ws/Logic/Basics Notes.md',
+      costUsd: 0.05,
+    })
+    const onClose = vi.fn()
+    render(<CourseOverview onClose={onClose} />)
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    await user.click(await screen.findByRole('button', { name: 'Start' }))
+
+    await waitFor(() => expect(openTab).toHaveBeenCalledWith('/ws/Logic/Basics Notes.md'))
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('keeps Import and process disabled until the course opts in to AI', async () => {
@@ -161,6 +186,7 @@ describe('CourseOverview', () => {
       steps: ['draft'],
       flags: [],
       concepts: null,
+      notesPath: null,
       costUsd: 0,
     })
     render(<CourseOverview onClose={vi.fn()} />)

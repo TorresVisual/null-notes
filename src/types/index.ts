@@ -270,6 +270,7 @@ export interface LectureOutcome {
   steps: LectureStep[]
   flags: unknown[]
   concepts: { written: number; kept: number } | null
+  notesPath: string | null
   costUsd: number
 }
 

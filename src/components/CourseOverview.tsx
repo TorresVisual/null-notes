@@ -112,6 +112,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
           : `Done${flags}. Review the draft before the next step.`,
       )
       if (outcome.concepts) setReviewing(coursePath)
+      else if (outcome.stop === 'cancelled' && outcome.notesPath) openLecture(outcome.notesPath)
     } catch (err) {
       setStatus(null)
       setError(failure('process the lecture', err))

@@ -58,6 +58,8 @@ pub struct Outcome {
     pub steps: Vec<Step>,
     pub flags: Vec<Flag>,
     pub concepts: Option<concepts::Report>,
+    /// The notes note, set when a draft of it was written this run.
+    pub notes_path: Option<String>,
     pub cost_usd: f64,
 }
 
@@ -118,6 +120,7 @@ pub async fn run<P: Provider>(
         steps: Vec::new(),
         flags: Vec::new(),
         concepts: None,
+        notes_path: None,
         cost_usd: 0.0,
     };
     let event = |step, done, total| {
@@ -149,6 +152,9 @@ pub async fn run<P: Provider>(
                     |p| event(step, p.done, p.total),
                 )
                 .await?;
+                if report.outcome.is_some() {
+                    out.notes_path = Some(notes_path.to_string_lossy().into_owned());
+                }
                 if report.cancelled {
                     out.stop = Stop::Cancelled;
                     break;
@@ -350,9 +356,27 @@ mod tests {
         .await
         .unwrap();
         assert_eq!((out.stop, out.steps), (Stop::Cancelled, vec![]));
+        assert_eq!(out.notes_path, Some(notes.to_string_lossy().into_owned()));
         let text = tokio::fs::read_to_string(&notes).await.unwrap();
         assert_eq!(draft::status_of(&text).as_deref(), Some("draft"));
         assert!(text.contains("<!--s1-->") && !text.contains("<!--s4-->"));
+    }
+
+    #[tokio::test]
+    async fn cancelling_before_any_section_reports_no_notes() {
+        let (_tmp, slides, notes) = lecture_dir().await;
+        let out = run(
+            &fake(),
+            &course(true),
+            &slides,
+            &notes,
+            std::future::ready(()),
+            |_| {},
+        )
+        .await
+        .unwrap();
+        assert_eq!(out.stop, Stop::Cancelled);
+        assert!(out.notes_path.is_none() && !notes.exists());
     }
 
     #[tokio::test]
