@@ -217,7 +217,7 @@ pub(crate) async fn approved(course_dir: &Path) -> Vec<Concept> {
 }
 
 /// The names of the approved concepts of `lecture`.
-pub(super) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
+pub(crate) async fn approved_concepts(course_dir: &Path, lecture: &str) -> Vec<String> {
     let mut names: Vec<String> = approved(course_dir)
         .await
         .into_iter()

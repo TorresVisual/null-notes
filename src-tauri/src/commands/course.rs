@@ -1246,3 +1246,30 @@ pub async fn grade_exam_answer(
         .await
         .map_err(|e| e.to_string())
 }
+
+/// A one-page cheat sheet for the approved lecture note at `note_path`, written
+/// as a new plain note in the workspace.
+#[tauri::command]
+pub async fn generate_cheat_sheet(
+    workspace: String,
+    note_path: String,
+    db: State<'_, DbPool>,
+) -> Result<NoteMetadata, String> {
+    require_within_workspace(&workspace, &note_path)?;
+    let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
+    let text = tokio::fs::read_to_string(&note_path)
+        .await
+        .map_err(|e| e.to_string())?;
+    let name = Path::new(&note_path)
+        .file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    let concepts = crate::ai::recall::approved_concepts(Path::new(&dir), &name).await;
+    let title = format!("{name} Cheat Sheet");
+    let body =
+        crate::study::cheat_sheet::build(&title, &text, &concepts).map_err(|e| e.to_string())?;
+    super::notes::write_generated_note(&workspace, title, &body, &db)
+        .await
+        .map_err(|e| e.to_string())
+}

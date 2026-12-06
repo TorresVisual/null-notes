@@ -2792,7 +2792,7 @@ fn render_grouped_entries(
 /// the same shape `Callout.tsx`'s serializer writes — from an
 /// `ExtractedCallout`, so #35's formula-sheet entries can drop straight in
 /// as a formatted block, the same way a formula entry is `$\n{latex}\n$`.
-fn render_callout_block(callout: &ExtractedCallout) -> String {
+pub(crate) fn render_callout_block(callout: &ExtractedCallout) -> String {
     let marker = match &callout.number {
         Some(n) if !n.is_empty() => format!("{} {}", callout.kind, n),
         _ => callout.kind.clone(),
@@ -2813,7 +2813,7 @@ fn render_callout_block(callout: &ExtractedCallout) -> String {
     out.trim_end().to_string()
 }
 
-fn render_formula_sheet(
+pub(crate) fn render_formula_sheet(
     title: &str,
     formulas: &[(String, Option<String>, String)],
     callouts: &[(String, Option<String>, String)],
@@ -2879,7 +2879,7 @@ async fn generate_formula_sheet_at(
     write_generated_note(workspace, title, &body, db).await
 }
 
-async fn write_generated_note(
+pub(super) async fn write_generated_note(
     workspace: &str,
     title: String,
     body: &str,
