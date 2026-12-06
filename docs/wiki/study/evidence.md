@@ -34,6 +34,7 @@ One line per attempt in `<course>/.study/attempts/<device-id>.jsonl`:
 
 - The log is append-only. Nothing edits or deletes a line; a correction is a new line (`supersedes` names the old one).
 - One file per device, named by the app-data `device-id`, so two machines never write the same file and a sync merge cannot lose a line.
+- No note save announces these files, so the watcher reports them (`study-changed`, [watcher.rs](../../../src-tauri/src/commands/watcher.rs) `is_study_path`) and they join the auto-commit's pending set, with `.course.json`, `.study.json` and `*.exam.json`.
 - `append` ends a torn last line (no trailing newline) in the same write, so a crash never fuses two attempts.
 - Anything unknown in `by` is not evidence. `is_evidence` is the one gate; mastery, the queue and scheduling all go through it.
 - Attempts survive item edits: an item changed later is flagged outdated, but its attempts stay and cite the `item_version` they were made against.

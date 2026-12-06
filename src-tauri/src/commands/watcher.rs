@@ -34,6 +34,33 @@ fn is_bookmarks_path(path: &Path) -> bool {
     path.file_name().and_then(|n| n.to_str()) == Some(super::bookmarks::BOOKMARKS_FILE)
 }
 
+// Study state is written by backend commands, so no note save queues it for the
+// auto-commit (ADR 0001).
+fn is_study_path(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
+    let mut dirs: Vec<_> = path
+        .parent()
+        .into_iter()
+        .flat_map(Path::components)
+        .map(|c| c.as_os_str().to_string_lossy())
+        .collect();
+    if name.ends_with(".jsonl") {
+        if !(dirs.len() >= 2 && dirs.ends_with(&[".study".into(), "attempts".into()])) {
+            return false;
+        }
+        dirs.truncate(dirs.len() - 2);
+    } else if !(name == crate::course::MARKER
+        || name == crate::course::STUDY_FILE
+        || name.ends_with(".exam.json"))
+    {
+        return false;
+    }
+    !dirs.iter().any(|d| d.starts_with('.'))
+}
+
 // inotify (Android, Linux) reports a file being opened or closed after a read.
 // Re-indexing reads the file, so counting those would loop forever.
 fn note_paths(event: &Event) -> Vec<PathBuf> {
@@ -43,7 +70,9 @@ fn note_paths(event: &Event) -> Vec<PathBuf> {
     event
         .paths
         .iter()
-        .filter(|p| is_note_path(p) || is_canvas_path(p) || is_bookmarks_path(p))
+        .filter(|p| {
+            is_note_path(p) || is_canvas_path(p) || is_bookmarks_path(p) || is_study_path(p)
+        })
         .cloned()
         .collect()
 }
@@ -87,6 +116,15 @@ pub fn watch_workspace(
                 batch.into_iter().partition(|p| is_bookmarks_path(p));
             if !bookmarks.is_empty() {
                 let _ = app.emit("bookmarks-changed", ());
+            }
+            let (study, rest): (Vec<PathBuf>, Vec<PathBuf>) =
+                rest.into_iter().partition(|p| is_study_path(p));
+            if !study.is_empty() {
+                let paths: Vec<String> = study
+                    .into_iter()
+                    .map(|p| p.to_string_lossy().into_owned())
+                    .collect();
+                let _ = app.emit("study-changed", paths);
             }
             // Canvases stay off `workspace-changed`: that path re-indexes from
             // disk, and a .canvas is JSON, not a note.
@@ -139,6 +177,26 @@ mod tests {
         let modified =
             Event::new(EventKind::Modify(notify::event::ModifyKind::Any)).add_path(note.clone());
         assert_eq!(note_paths(&modified), vec![note]);
+    }
+
+    #[test]
+    fn study_state_is_reported_for_the_auto_commit() {
+        for path in [
+            "/ws/Logic/.study/attempts/dev.jsonl",
+            "/ws/Logic/.course.json",
+            "/ws/.study.json",
+            "/ws/Logic/Study/Exams/mid.exam.json",
+        ] {
+            assert!(is_study_path(Path::new(path)), "{path}");
+        }
+        for path in [
+            "/ws/.workspace.json",
+            "/ws/.trash/Logic/.course.json",
+            "/ws/Logic/.study/attempts/dev.tmp",
+            "/ws/Logic/data.jsonl",
+        ] {
+            assert!(!is_study_path(Path::new(path)), "{path}");
+        }
     }
 
     #[test]

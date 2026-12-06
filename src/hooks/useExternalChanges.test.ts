@@ -35,6 +35,15 @@ describe('useExternalChanges', () => {
     expect(useWorkspaceStore.getState().gitPendingPaths).toEqual(['/ws/map.canvas', '/ws/tasks.base'])
   })
 
+  it('queues study state, which no note save announces', async () => {
+    renderHook(() => useExternalChanges())
+    await vi.waitFor(() => expect(listeners.has('study-changed')).toBe(true))
+
+    listeners.get('study-changed')?.({ payload: ['/ws/Logic/.study/attempts/dev.jsonl'] })
+
+    expect(useWorkspaceStore.getState().gitPendingPaths).toEqual(['/ws/Logic/.study/attempts/dev.jsonl'])
+  })
+
   it('queues a watcher-reported note change, such as a delete made outside the app', async () => {
     renderHook(() => useExternalChanges())
     await vi.waitFor(() => expect(listeners.has('workspace-changed')).toBe(true))

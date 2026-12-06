@@ -29,6 +29,11 @@ export function useExternalChanges() {
   }, [])
 
   useEffect(() => {
+    const unlisten = listen<string[]>('study-changed', (event) => queueForCommit(event.payload))
+    return () => void unlisten.then((off) => off())
+  }, [])
+
+  useEffect(() => {
     const unlisten = listen<string[]>('canvas-changed', (event) => {
       queueForCommit(event.payload)
       void refreshTree()
