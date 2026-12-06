@@ -323,6 +323,7 @@ pub fn run() {
             commands::course::boss_sitting,
             commands::course::generate_cheat_sheet,
             commands::course::generate_glossary,
+            commands::course::export_anki,
             commands::course::grade_exam_answer,
             commands::course::check_pseudocode,
             commands::course::image_to_svg,

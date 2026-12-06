@@ -3,6 +3,7 @@ use crate::commands::bases::create_note_with_properties_at;
 use crate::course;
 use crate::db::{self, DbPool};
 use crate::models::NoteMetadata;
+use crate::study_item::Content;
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::Path;
@@ -846,6 +847,50 @@ mod tests {
     use super::*;
     use crate::db::schema::run_migrations;
 
+    #[tokio::test]
+    async fn anki_export_holds_approved_and_own_cards_but_no_draft() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        std::fs::write(dir.join(course::MARKER), "{\"name\":\"Logic\"}").unwrap();
+        std::fs::create_dir(dir.join("Study")).unwrap();
+        for (file, status) in [
+            ("own", ""),
+            (
+                "approved",
+                "status: approved
+",
+            ),
+            (
+                "draft",
+                "status: draft
+",
+            ),
+        ] {
+            let text = format!(
+                "---
+type: flashcard
+{status}---
+{file} q :: a
+"
+            );
+            std::fs::write(dir.join("Study").join(format!("{file}.md")), text).unwrap();
+        }
+        let ws = dir.to_string_lossy().into_owned();
+        let dest = dir.join("cards.txt");
+
+        let report = export_anki(ws.clone(), ws.clone(), dest.to_string_lossy().into_owned())
+            .await
+            .unwrap();
+
+        let text = std::fs::read_to_string(&dest).unwrap();
+        assert_eq!(report.cards, 2);
+        assert!(text.contains("own q") && text.contains("approved q"));
+        assert!(!text.contains("draft q"));
+
+        let note = dir.join("Study/own.md").to_string_lossy().into_owned();
+        assert!(export_anki(ws.clone(), ws, note).await.is_err());
+    }
+
     async fn make_pool() -> DbPool {
         let pool = sqlx::sqlite::SqlitePoolOptions::new()
             .max_connections(1)
@@ -1272,6 +1317,50 @@ pub async fn generate_cheat_sheet(
     super::notes::write_generated_note(&workspace, title, &body, &db)
         .await
         .map_err(|e| e.to_string())
+}
+
+/// The course's own and approved flashcards, never a draft, as an Anki file.
+async fn anki_deck(dir: &Path) -> anyhow::Result<crate::study::anki::Deck> {
+    let marker = tokio::fs::read_to_string(dir.join(course::MARKER)).await?;
+    let cards: Vec<_> = crate::ai::items::practicable(dir)
+        .await?
+        .into_iter()
+        .filter_map(|item| match item.content {
+            Content::Cards(body) => Some((body, item.concepts)),
+            Content::Questions(_) => None,
+        })
+        .collect();
+    crate::study::anki::build(&course::parse_marker(dir, &marker).name, &cards)
+}
+
+#[derive(serde::Serialize)]
+pub struct AnkiReport {
+    cards: usize,
+    skipped: usize,
+}
+
+/// Writes the course's flashcards to `dest`, the file the user picked.
+#[tauri::command]
+pub async fn export_anki(
+    workspace: String,
+    course_path: String,
+    dest: String,
+) -> Result<AnkiReport, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    // Only a text file, so a card export can never replace a note.
+    if Path::new(&dest).extension().is_none_or(|e| e != "txt") {
+        return Err("the Anki file must end in .txt".into());
+    }
+    let deck = anki_deck(Path::new(&course_path))
+        .await
+        .map_err(|e| e.to_string())?;
+    super::notes::write_atomic(Path::new(&dest), &deck.text)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(AnkiReport {
+        cards: deck.cards,
+        skipped: deck.skipped,
+    })
 }
 
 /// The glossary of the course's approved concepts, written as a new plain note

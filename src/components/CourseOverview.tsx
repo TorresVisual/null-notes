@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Paperclip, Play, Sparkles, X } from 'lucide-react'
 import { listen } from '@tauri-apps/api/event'
-import { open } from '@tauri-apps/plugin-dialog'
+import { open, save } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
@@ -89,6 +89,20 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
       openLecture(note.path)
     } catch (err) {
       setError(failure('build the glossary', err))
+    }
+  }
+
+  async function exportAnki(course: CourseSummary) {
+    if (!workspace) return
+    setError(null)
+    setStatus(null)
+    try {
+      const dest = await save({ defaultPath: `${course.name} flashcards.txt`, filters: [{ name: 'Anki import', extensions: ['txt'] }] })
+      if (!dest) return
+      const { cards, skipped } = await api.course.exportAnki(workspace, course.path, dest)
+      setStatus(`${cards} card${cards === 1 ? '' : 's'} exported. In Anki: File, Import.${skipped ? ` ${skipped} image card${skipped === 1 ? '' : 's'} left out.` : ''}`)
+    } catch (err) {
+      setError(failure('export the flashcards', err))
     }
   }
 
@@ -220,6 +234,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                 </button>
                 <button className="trash-action" onClick={() => void buildGlossary(course.path)}>
                   Glossary
+                </button>
+                <button className="trash-action" onClick={() => void exportAnki(course)} title="Save this course's approved flashcards as an Anki import file">
+                  Export to Anki
                 </button>
                 <button className="trash-action" onClick={() => setMastery(course.path)}>
                   Mastery

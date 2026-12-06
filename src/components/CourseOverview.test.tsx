@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { CourseOverview } from './CourseOverview'
 import { useWorkspaceStore } from '../store/workspace'
 import { api } from '../lib/tauri'
-import { open } from '@tauri-apps/plugin-dialog'
+import { open, save } from '@tauri-apps/plugin-dialog'
 
 vi.mock('../lib/tauri', () => ({
   api: {
@@ -17,6 +17,7 @@ vi.mock('../lib/tauri', () => ({
       importPastExam: vi.fn(),
       listPastExams: vi.fn(),
       generateGlossary: vi.fn(),
+      exportAnki: vi.fn(),
     },
   },
 }))
@@ -26,7 +27,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => {}) })
 const importLecture = vi.fn()
 vi.mock('../hooks/useImportLecture', () => ({ useImportLecture: () => importLecture }))
 
-vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }))
+vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(), save: vi.fn() }))
 
 const course = {
   path: '/ws/Logic',
@@ -245,6 +246,18 @@ describe('CourseOverview', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(api.course.generateGlossary).toHaveBeenCalledWith('/ws', '/ws/Logic')
+  })
+
+  it('exports the flashcards to the file the user picks', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(save).mockResolvedValue('/tmp/cards.txt')
+    vi.mocked(api.course.exportAnki).mockResolvedValue({ cards: 3, skipped: 1 })
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Export to Anki' }))
+
+    expect(await screen.findByText(/3 cards exported.*1 image card left out/)).toBeInTheDocument()
+    expect(api.course.exportAnki).toHaveBeenCalledWith('/ws', '/ws/Logic', '/tmp/cards.txt')
   })
 
   it('keeps Import past exam disabled until the course opts in to AI', async () => {

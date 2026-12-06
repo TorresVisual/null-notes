@@ -108,6 +108,8 @@ export const api = {
       invoke<NoteMetadata>('generate_cheat_sheet', { workspace, notePath }),
     generateGlossary: (workspace: string, coursePath: string) =>
       invoke<NoteMetadata>('generate_glossary', { workspace, coursePath }),
+    exportAnki: (workspace: string, coursePath: string, dest: string) =>
+      invoke<{ cards: number; skipped: number }>('export_anki', { workspace, coursePath, dest }),
     bossSitting: (workspace: string, coursePath: string, lecture: string) =>
       invoke<ExamSitting>('boss_sitting', { workspace, coursePath, lecture }),
     examSitting: (workspace: string, coursePath: string, name: string) =>

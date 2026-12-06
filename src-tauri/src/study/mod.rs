@@ -1,5 +1,6 @@
 //! Study rules that are pure functions of the attempt log.
 
+pub mod anki;
 pub mod cheat_sheet;
 pub mod game;
 pub mod glossary;
