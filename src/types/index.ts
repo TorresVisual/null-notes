@@ -299,6 +299,15 @@ export interface CourseOverview {
   lectures: { path: string; title: string; number: number; materials: string[] }[]
 }
 
+export interface LectureStatus {
+  path: string
+  notes: 'none' | 'draft' | 'approved' | 'own'
+  concepts: number
+  conceptDrafts: number
+  items: number
+  itemDrafts: number
+}
+
 export interface TrashEntry {
   id: string
   workspace: string

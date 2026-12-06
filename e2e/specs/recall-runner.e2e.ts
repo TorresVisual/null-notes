@@ -62,9 +62,10 @@ describe('recall runner', () => {
     await browser.waitUntil(
       async () =>
         browser.execute(() => {
-          const section = Array.from(document.querySelectorAll('.course-section')).find(
-            (el) => el.querySelector('.course-name')?.textContent === 'Recall Course',
-          )
+          const pick = Array.from(document.querySelectorAll<HTMLElement>('.course-name')).find((el) => el.textContent === 'Recall Course')
+          pick?.click()
+          const title = document.querySelector('.course-title')?.textContent
+          const section = title === 'Recall Course' ? document.querySelector('.course-section') : null
           const btn = Array.from(section?.querySelectorAll('button') ?? []).find((b) => b.textContent?.trim() === 'Practise')
           btn?.click()
           return !!btn

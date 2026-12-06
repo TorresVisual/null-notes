@@ -822,6 +822,24 @@ pub async fn list_courses(
     Ok(courses)
 }
 
+#[tauri::command]
+pub async fn course_status(
+    workspace: String,
+    course_path: String,
+    db: State<'_, DbPool>,
+) -> Result<Vec<crate::study::status::LectureStatus>, String> {
+    require_within_workspace(&workspace, &course_path)?;
+    let lectures: Vec<String> = db::courses::overview(&db, &workspace)
+        .await
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .filter(|c| c.path == course_path)
+        .flat_map(|c| c.lectures)
+        .map(|l| l.path)
+        .collect();
+    Ok(crate::study::status::of_course(Path::new(&course_path), &lectures).await)
+}
+
 /// Supplementary files live in the lecture's `.pdf` sidecar, which rename,
 /// move and trash already carry along with the note.
 fn materials_dir(note_path: &str) -> std::path::PathBuf {

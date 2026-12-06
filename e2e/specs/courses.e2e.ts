@@ -47,7 +47,7 @@ describe('courses', () => {
       async () =>
         browser.execute(() =>
           Array.from(document.querySelectorAll('.course-lecture')).some((el) =>
-            el.textContent?.includes('1 · Intro to Logic'),
+            el.textContent?.includes('Intro to Logic'),
           ),
         ),
       { timeout: 10000, timeoutMsg: 'the course overview never listed the new lecture' },

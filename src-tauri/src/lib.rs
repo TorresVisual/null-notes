@@ -285,6 +285,7 @@ pub fn run() {
             commands::course::set_course_ai,
             commands::course::create_lecture,
             commands::course::list_courses,
+            commands::course::course_status,
             commands::course::approve_draft,
             commands::course::draft_versions,
             commands::course::draft_flags,

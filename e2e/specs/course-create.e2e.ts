@@ -22,7 +22,7 @@ describe('creating a course in the app', () => {
     })
     await browser.waitUntil(async () =>
       browser.execute(() => {
-        const btn = Array.from(document.querySelectorAll('.course-list button')).find((b) => b.textContent === 'New course')
+        const btn = Array.from(document.querySelectorAll('.course-overview button')).find((b) => b.textContent === 'New course')
         if (!(btn instanceof HTMLElement)) return false
         btn.click()
         return true

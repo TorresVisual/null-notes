@@ -8,4 +8,5 @@ pub mod mastery;
 pub mod practice;
 pub mod queue;
 pub mod schedule;
+pub mod status;
 pub mod view;

@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Paperclip, Play, Sparkles, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { listen } from '@tauri-apps/api/event'
 import { confirm, open, save } from '@tauri-apps/plugin-dialog'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { useWorkspaceStore } from '../store/workspace'
-import type { CourseOverview as CourseSummary, LecturePlan, LectureProgress, LectureStep, StudyKind } from '../types'
+import type {
+  ConceptMastery,
+  CourseOverview as CourseSummary,
+  LecturePlan,
+  LectureProgress,
+  LectureStatus,
+  LectureStep,
+  StudyKind,
+} from '../types'
+import type { NextStep } from '../lib/lectureStep'
 import { promptText } from '../store/promptDialog'
 import { refreshTree } from '../hooks/useWorkspace'
 import { ConceptReview } from './ConceptReview'
@@ -15,14 +24,10 @@ import { RecallRunner } from './RecallRunner'
 import { ExamRunner } from './ExamRunner'
 import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+import { LectureTable, STUDY_KINDS } from './LectureTable'
+import { MasteryMeter } from './MasteryMeter'
 
 const STEP_NAMES: Record<LectureStep, string> = { draft: 'Drafting notes', check: 'Checking against slides', concepts: 'Extracting concepts' }
-
-const STUDY_KINDS: Record<StudyKind, { menu: string; item: string }> = {
-  recall: { menu: 'Recall questions', item: 'recall question' },
-  exercises: { menu: 'Exercises', item: 'exercise' },
-  flashcards: { menu: 'Flashcards', item: 'flashcard' },
-}
 
 const AI_DISCLOSURE = `Turn on AI for this course?
 
@@ -59,6 +64,13 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
   const [processing, setProcessing] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [statuses, setStatuses] = useState<LectureStatus[]>([])
+  const [concepts, setConcepts] = useState<ConceptMastery[]>([])
+  const course = courses?.find((c) => c.path === selected) ?? courses?.[0]
+  const coursePath = course?.path
+  // Anything opened from here can change where a lecture stands.
+  const busy = Boolean(reviewing || reviewingItems || practising || examining || mastery || processing || generating)
 
   useEffect(() => {
     if (!processing) return
@@ -75,6 +87,25 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     api.course.list(workspace).then(setCourses, (err) => setError(failure('load the courses', err)))
   }, [workspace])
 
+  useEffect(() => {
+    setStatuses([])
+    setConcepts([])
+  }, [coursePath])
+
+  useEffect(() => {
+    if (!workspace || !coursePath || busy) return
+    let stale = false
+    api.course.status(workspace, coursePath).then(
+      (next) => !stale && setStatuses(next),
+      (err) => !stale && setError(failure('load the lecture status', err)),
+    )
+    api.course.courseMastery(workspace, coursePath).then(
+      (next) => !stale && setConcepts(next),
+      () => !stale && setConcepts([]),
+    )
+    return () => void (stale = true)
+  }, [workspace, coursePath, busy, courses])
+
   async function newCourse() {
     if (!workspace) return
     const name = await promptText('Course name:')
@@ -83,8 +114,9 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     if (!language) return
     setError(null)
     try {
-      await api.course.create(workspace, workspace, name, language === 'auto' ? undefined : language)
+      const created = await api.course.create(workspace, workspace, name, language === 'auto' ? undefined : language)
       await refreshTree()
+      setSelected(created)
       setCourses(await api.course.list(workspace))
     } catch (err) {
       setError(failure('create the course', err))
@@ -111,7 +143,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     setStatus(`Generating ${item}s from ${lecture.title}…`)
     try {
       const { written, kept } = await api.course.generate(workspace, notesOf(lecture.path), kind)
-      setStatus(`${written} ${item} draft${written === 1 ? '' : 's'} written${kept ? `, ${kept} kept as they were` : ''}. Review them under Review items.`)
+      setStatus(`${written} ${item} draft${written === 1 ? '' : 's'} written${kept ? `, ${kept} kept as they were` : ''}. Review them under Study items.`)
     } catch (err) {
       setStatus(null)
       setError(failure(`generate ${item}s`, err))
@@ -142,7 +174,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
       if (!picked) return
       setStatus('Importing the exam and checking it against its pages…')
       const report = await api.course.importPastExam(workspace, coursePath, Array.isArray(picked) ? picked : [picked])
-      setStatus(`${report.written} exam question draft${report.written === 1 ? '' : 's'} written${report.kept ? `, ${report.kept} kept as they were` : ''}. Review them under Review items.`)
+      setStatus(`${report.written} exam question draft${report.written === 1 ? '' : 's'} written${report.kept ? `, ${report.kept} kept as they were` : ''}. Review them under Study items.`)
     } catch (err) {
       setStatus(null)
       setError(failure('import the exam', err))
@@ -241,171 +273,155 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
     onClose()
   }
 
+  function takeStep(lecture: { path: string }, step: NextStep, coursePath: string) {
+    if (step === 'process') void planLecture(lecture)
+    else if (step === 'reviewNotes') openLecture(notesOf(lecture.path))
+    else if (step === 'reviewConcepts') setReviewing(coursePath)
+    else setReviewingItems(coursePath)
+  }
+
+  const closeButton = (
+    <button className="settings-panel-close" onClick={onClose} aria-label="Close courses" title="Close courses">
+      <X size={16} />
+    </button>
+  )
+
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="settings-panel course-overview" showCloseButton={false}>
-        <div className="settings-panel-header">
+        <nav className="course-nav" aria-label="Courses">
           <DialogTitle asChild>
             <h2>Courses</h2>
           </DialogTitle>
-          <button
-            className="settings-panel-close"
-            onClick={onClose}
-            aria-label="Close courses"
-            title="Close courses"
-          >
-            <X size={16} />
-          </button>
-        </div>
+          {courses?.map((c) => (
+            <button
+              key={c.path}
+              className="course-name"
+              aria-current={c.path === coursePath ? 'true' : undefined}
+              onClick={() => {
+                setSelected(c.path)
+                setStatus(null)
+                setError(null)
+              }}
+            >
+              {c.name}
+            </button>
+          ))}
+          {courses && (
+            <button className="course-new" onClick={() => void newCourse()}>
+              <Plus size={14} />
+              New course
+            </button>
+          )}
+        </nav>
 
-        <div className="settings-panel-body course-list">
-          {error && <p className="template-empty-hint" role="alert">{error}</p>}
-          {status && <p className="template-empty-hint" role="status">{status}</p>}
-          {courses?.length === 0 && <p className="template-empty-hint">No courses yet.</p>}
-          {courses?.map((course) => (
-            <section key={course.path} className="course-section">
-              <div className="course-head">
-                <h3 className="course-name">{course.name}</h3>
-                <label className="course-ai">
-                  <input type="checkbox" checked={course.ai} onChange={(e) => void setAi(course.path, e.target.checked)} />
-                  AI
-                </label>
-              </div>
-              <div className="course-actions">
-                <span className="course-action-label">Study</span>
-                <div className="course-action-group">
-                  <button className="dialog-action-primary" onClick={() => setPractising(course.path)}>
-                    Practise
-                  </button>
-                  <button className="dialog-action" onClick={() => void openExam(course)}>
-                    Mock exam
-                  </button>
-                  <button className="dialog-action" onClick={() => setMastery(course.path)}>
-                    Mastery
-                  </button>
-                </div>
-                <span className="course-action-label">Review</span>
-                <div className="course-action-group">
-                  <button className="dialog-action" onClick={() => setReviewing(course.path)}>
-                    Review concepts
-                  </button>
-                  <button className="dialog-action" onClick={() => setReviewingItems(course.path)}>
-                    Review items
-                  </button>
-                </div>
-                <span className="course-action-label">Material</span>
-                <div className="course-action-group">
+        {!course && (
+          <div className="course-section">
+            <header className="course-head">
+              <span className="course-title" />
+              {closeButton}
+            </header>
+            {error && <p className="course-message" role="alert">{error}</p>}
+            {courses?.length === 0 && <p className="course-message">No courses yet.</p>}
+          </div>
+        )}
+
+        {course && (
+          <section className="course-section">
+            <header className="course-head">
+              <h3 className="course-title">{course.name}</h3>
+              <button className="dialog-action" onClick={() => void openExam(course)}>
+                Mock exam
+              </button>
+              <button className="dialog-action-primary" onClick={() => setPractising(course.path)}>
+                Practise
+              </button>
+              {closeButton}
+            </header>
+            {concepts.length > 0 && <MasteryMeter concepts={concepts} />}
+            {error && <p className="course-message" role="alert">{error}</p>}
+            {status && <p className="course-message" role="status">{status}</p>}
+            <div className="course-body">
+              <div className="course-lectures">
+                <div className="course-lectures-head">
+                  <span>
+                    {course.lectures.length} lecture{course.lectures.length === 1 ? '' : 's'}
+                  </span>
                   <button
-                    className="dialog-action"
+                    className="course-link"
                     onClick={() => void importAndPlan(course.path)}
                     disabled={!course.ai || processing !== null}
                     title={course.ai ? 'Import a lecture PDF, then draft, check and extract concepts' : 'Turn on AI for this course to process lectures'}
                   >
-                    Import and process
-                  </button>
-                  <button
-                    className="dialog-action"
-                    onClick={() => void importPastExam(course.path)}
-                    disabled={!course.ai}
-                    title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
-                  >
-                    Import past exam
-                  </button>
-                  <button className="dialog-action" onClick={() => void buildGlossary(course.path)}>
-                    Glossary
-                  </button>
-                  <button className="dialog-action" onClick={() => void exportAnki(course)} title="Save this course's approved flashcards as an Anki import file">
-                    Export to Anki
+                    <Plus size={14} />
+                    Import lecture
                   </button>
                 </div>
+                {course.lectures.length === 0 ? (
+                  <p className="course-message">No lectures yet.</p>
+                ) : (
+                  <LectureTable
+                    lectures={course.lectures}
+                    statuses={statuses}
+                    ai={course.ai}
+                    processing={processing !== null}
+                    generating={generating}
+                    onOpen={(lecture) => openLecture(lecture.path)}
+                    onStep={(lecture, step) => takeStep(lecture, step, course.path)}
+                    onAttach={(lecture) => void attach(lecture.path)}
+                    onExtract={(lecture) => void extractConcepts(lecture, course.path)}
+                    onProcess={(lecture) => void planLecture(lecture)}
+                    onGenerate={(lecture, kind) => void generate(lecture, kind)}
+                    below={(lecture) =>
+                      confirming?.path === lecture.path ? (
+                        <p className="course-confirm" role="status">
+                          {confirming.imported && 'Importing the PDF (0), '}
+                          {confirming.plan.steps.map((s) => `${STEP_NAMES[s.step]} (${s.runs})`).join(', ')}:{' '}
+                          {confirming.plan.runs} model run{confirming.plan.runs === 1 ? '' : 's'}. Nothing is approved.{' '}
+                          <button className="dialog-action-primary" onClick={() => void processLecture(lecture.path, course.path)}>
+                            Start
+                          </button>{' '}
+                          <button className="dialog-action" onClick={() => setConfirming(null)}>
+                            Not now
+                          </button>
+                        </p>
+                      ) : processing === lecture.path ? (
+                        <p className="course-confirm">
+                          <button className="dialog-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
+                            Cancel
+                          </button>
+                        </p>
+                      ) : null
+                    }
+                  />
+                )}
               </div>
-              {course.lectures.length === 0 && (
-                <p className="template-empty-hint">No lectures yet. Import a lecture PDF to start.</p>
-              )}
-              {course.lectures.map((lecture) => (
-                <div key={lecture.path} className="course-lecture-row">
-                  <button className="course-lecture" onClick={() => openLecture(lecture.path)}>
-                    {lecture.number} · {lecture.title}
-                  </button>
-                  <button
-                    className="settings-panel-close"
-                    onClick={() => void attach(lecture.path)}
-                    aria-label={`Attach files to ${lecture.title}`}
-                    title="Attach files"
-                  >
-                    <Paperclip size={14} />
-                  </button>
-                  <button
-                    className="settings-panel-close"
-                    onClick={() => void planLecture(lecture)}
-                    disabled={!course.ai || processing !== null}
-                    aria-label={`Process ${lecture.title}`}
-                    title={course.ai ? 'Process lecture: draft, check, extract concepts' : 'Turn on AI for this course to process lectures'}
-                  >
-                    <Play size={14} />
-                  </button>
-                  <button
-                    className="settings-panel-close"
-                    onClick={() => void extractConcepts(lecture, course.path)}
-                    aria-label={`Extract concepts from ${lecture.title}`}
-                    title="Extract concepts (approved notes only)"
-                  >
-                    <Sparkles size={14} />
-                  </button>
-                  <select
-                    className="course-generate"
-                    aria-label={`Generate for ${lecture.title}`}
-                    title={course.ai ? 'Draft study items from the approved lecture notes' : 'Turn on AI for this course to generate study items'}
-                    value=""
-                    disabled={!course.ai || generating}
-                    onChange={(e) => void generate(lecture, e.target.value as StudyKind)}
-                  >
-                    <option value="" disabled>
-                      Generate…
-                    </option>
-                    {Object.entries(STUDY_KINDS).map(([kind, { menu }]) => (
-                      <option key={kind} value={kind}>
-                        {menu}
-                      </option>
-                    ))}
-                  </select>
-                  {confirming?.path === lecture.path && (
-                    <p className="template-empty-hint course-confirm" role="status">
-                      {confirming.imported && 'Importing the PDF (0), '}
-                      {confirming.plan.steps.map((s) => `${STEP_NAMES[s.step]} (${s.runs})`).join(', ')}:{' '}
-                      {confirming.plan.runs} model run{confirming.plan.runs === 1 ? '' : 's'}. Nothing is approved.{' '}
-                      <button className="dialog-action-primary" onClick={() => void processLecture(lecture.path, course.path)}>
-                        Start
-                      </button>{' '}
-                      <button className="dialog-action" onClick={() => setConfirming(null)}>
-                        Not now
-                      </button>
-                    </p>
-                  )}
-                  {processing === lecture.path && (
-                    <p className="template-empty-hint">
-                      <button className="dialog-action" onClick={() => void api.course.cancelProcessLecture(lecture.path)}>
-                        Cancel
-                      </button>
-                    </p>
-                  )}
-                  {lecture.materials.length > 0 && (
-                    <ul className="course-materials" aria-label={`Materials of ${lecture.title}`}>
-                      {lecture.materials.map((name) => (
-                        <li key={name}>{name}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </section>
-          ))}
-          {courses && (
-            <button className="dialog-action course-new" onClick={() => void newCourse()}>
-              New course
-            </button>
-          )}
-        </div>
+              <aside className="course-side">
+                <h4>Progress</h4>
+                <button onClick={() => setMastery(course.path)}>Mastery</button>
+                <h4>Review</h4>
+                <button onClick={() => setReviewing(course.path)}>Concepts</button>
+                <button onClick={() => setReviewingItems(course.path)}>Study items</button>
+                <h4>Course files</h4>
+                <button onClick={() => void buildGlossary(course.path)}>Glossary</button>
+                <button
+                  onClick={() => void importPastExam(course.path)}
+                  disabled={!course.ai}
+                  title={course.ai ? 'Import an old exam (PDF or PNG screenshots) as exam question drafts' : 'Turn on AI for this course to import exams'}
+                >
+                  Import past exam
+                </button>
+                <button onClick={() => void exportAnki(course)} title="Save this course's approved flashcards as an Anki import file">
+                  Export to Anki
+                </button>
+                <label className="course-ai">
+                  <input type="checkbox" checked={course.ai} onChange={(e) => void setAi(course.path, e.target.checked)} />
+                  AI for this course
+                </label>
+              </aside>
+            </div>
+          </section>
+        )}
         {reviewing && <ConceptReview coursePath={reviewing} onClose={() => setReviewing(null)} />}
         {practising && <RecallRunner coursePath={practising} onClose={() => setPractising(null)} />}
         {examining && (

@@ -23,6 +23,8 @@ vi.mock('../lib/tauri', () => ({
       setAi: vi.fn(),
       extractConcepts: vi.fn(),
       generate: vi.fn(),
+      status: vi.fn(async () => []),
+      courseMastery: vi.fn(async () => []),
     },
   },
 }))
@@ -52,6 +54,16 @@ beforeEach(() => {
   useWorkspaceStore.setState({ path: '/ws' })
 })
 
+async function choose(menu: string, item: string, user = userEvent.setup()) {
+  await user.click(await screen.findByRole('button', { name: `More actions for ${menu}` }))
+  await user.click(await screen.findByRole('menuitem', { name: item }))
+}
+
+const disabledItem = async (menu: string, item: string) => {
+  await userEvent.setup().click(await screen.findByRole('button', { name: `More actions for ${menu}` }))
+  expect(await screen.findByRole('menuitem', { name: item })).toHaveAttribute('aria-disabled', 'true')
+}
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
@@ -68,9 +80,9 @@ describe('CourseOverview', () => {
     vi.mocked(api.course.list).mockResolvedValue([course])
     render(<CourseOverview onClose={vi.fn()} />)
 
-    await screen.findByText('Logic')
-    const rows = screen.getAllByRole('button', { name: /^\d+ ·/ })
-    expect(rows.map((r) => r.textContent)).toEqual(['1 · Basics', '3 · Equivalence'])
+    await screen.findByRole('heading', { name: 'Logic' })
+    const rows = screen.getAllByRole<HTMLTableRowElement>('row').slice(1)
+    expect(rows.map((r) => r.cells[0]?.textContent)).toEqual(['1', '3'])
   })
 
   it('opens a lecture as a tab and closes', async () => {
@@ -80,7 +92,7 @@ describe('CourseOverview', () => {
     const onClose = vi.fn()
     render(<CourseOverview onClose={onClose} />)
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: '3 · Equivalence' }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Equivalence' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(openTab).toHaveBeenCalledWith('/ws/Logic/Equivalence.md')
@@ -93,7 +105,7 @@ describe('CourseOverview', () => {
 
     const list = await screen.findByRole('list', { name: 'Materials of Basics' })
     expect(list).toHaveTextContent('sheet.pdf')
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Attach files to Basics' }))
+    await choose('Basics', 'Attach files')
 
     await waitFor(() =>
       expect(api.course.attachMaterial).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics.md', '/tmp/notes.txt'),
@@ -105,7 +117,7 @@ describe('CourseOverview', () => {
     vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
     render(<CourseOverview onClose={vi.fn()} />)
 
-    expect(await screen.findByRole('button', { name: 'Process Basics' })).toBeDisabled()
+    await disabledItem('Basics', 'Process lecture')
   })
 
   it('shows the model runs before starting and runs nothing until confirmed', async () => {
@@ -128,7 +140,7 @@ describe('CourseOverview', () => {
     render(<CourseOverview onClose={vi.fn()} />)
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    await choose('Basics', 'Process lecture', user)
     expect(await screen.findByText(/4 model runs/)).toBeInTheDocument()
     expect(api.course.processLecture).not.toHaveBeenCalled()
 
@@ -145,7 +157,7 @@ describe('CourseOverview', () => {
     render(<CourseOverview onClose={vi.fn()} />)
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    await choose('Basics', 'Process lecture', user)
     await user.click(await screen.findByRole('button', { name: 'Start' }))
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
     expect(api.course.cancelProcessLecture).toHaveBeenCalledWith('/ws/Logic/Basics.md')
@@ -171,18 +183,18 @@ describe('CourseOverview', () => {
     render(<CourseOverview onClose={onClose} />)
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Process Basics' }))
+    await choose('Basics', 'Process lecture', user)
     await user.click(await screen.findByRole('button', { name: 'Start' }))
 
     await waitFor(() => expect(openTab).toHaveBeenCalledWith('/ws/Logic/Basics Notes.md'))
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('keeps Import and process disabled until the course opts in to AI', async () => {
+  it('keeps Import lecture disabled until the course opts in to AI', async () => {
     vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
     render(<CourseOverview onClose={vi.fn()} />)
 
-    expect(await screen.findByRole('button', { name: 'Import and process' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Import lecture' })).toBeDisabled()
   })
 
   it('imports a PDF, then shows the import step and model runs before processing', async () => {
@@ -201,7 +213,7 @@ describe('CourseOverview', () => {
     render(<CourseOverview onClose={vi.fn()} />)
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('button', { name: 'Import and process' }))
+    await user.click(await screen.findByRole('button', { name: 'Import lecture' }))
     expect(importLecture).toHaveBeenCalledWith('/ws/Logic')
     await waitFor(() => expect(api.course.planLecture).toHaveBeenCalledWith('/ws', '/ws/Logic/New.md'))
     expect(await screen.findByText(/Importing the PDF \(0\)/)).toBeInTheDocument()
@@ -218,7 +230,7 @@ describe('CourseOverview', () => {
     importLecture.mockResolvedValue(null)
     render(<CourseOverview onClose={vi.fn()} />)
 
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Import and process' }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Import lecture' }))
     await waitFor(() => expect(importLecture).toHaveBeenCalled())
     expect(api.course.planLecture).not.toHaveBeenCalled()
   })
@@ -277,7 +289,7 @@ describe('CourseOverview setup and generation', () => {
   async function show(ai = true) {
     vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai }])
     render(<CourseOverview onClose={vi.fn()} />)
-    await screen.findByText('Logic')
+    await screen.findByRole('heading', { name: 'Logic' })
     return userEvent.setup()
   }
 
@@ -292,16 +304,16 @@ describe('CourseOverview setup and generation', () => {
   it('turns AI on only after the user accepts what is sent', async () => {
     vi.mocked(confirm).mockResolvedValueOnce(false).mockResolvedValueOnce(true)
     const user = await show(false)
-    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    await user.click(screen.getByRole('checkbox', { name: 'AI for this course' }))
     expect(vi.mocked(confirm).mock.calls[0]?.[0]).toMatch(/Anthropic/)
     expect(api.course.setAi).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    await user.click(screen.getByRole('checkbox', { name: 'AI for this course' }))
     await waitFor(() => expect(api.course.setAi).toHaveBeenCalledWith('/ws', '/ws/Logic', true))
   })
 
   it('turns AI off without asking', async () => {
     const user = await show(true)
-    await user.click(screen.getByRole('checkbox', { name: 'AI' }))
+    await user.click(screen.getByRole('checkbox', { name: 'AI for this course' }))
     await waitFor(() => expect(api.course.setAi).toHaveBeenCalledWith('/ws', '/ws/Logic', false))
     expect(confirm).not.toHaveBeenCalled()
   })
@@ -309,20 +321,50 @@ describe('CourseOverview setup and generation', () => {
   it('generates study items from the lecture notes', async () => {
     vi.mocked(api.course.generate).mockResolvedValue({ written: 2, kept: 0 })
     const user = await show()
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Generate for Basics' }), 'exercises')
+    await choose('Basics', 'Generate exercises', user)
     expect(api.course.generate).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics Notes.md', 'exercises')
     expect(await screen.findByText(/2 exercise drafts written/)).toBeInTheDocument()
   })
 
   it('cannot generate while AI is off', async () => {
     await show(false)
-    expect(screen.getByRole('combobox', { name: 'Generate for Basics' })).toBeDisabled()
+    await disabledItem('Basics', 'Generate exercises')
   })
 
   it('extracts concepts from the lecture notes', async () => {
     vi.mocked(api.course.extractConcepts).mockResolvedValue({ written: 1, kept: 0 })
     const user = await show()
-    await user.click(screen.getByRole('button', { name: 'Extract concepts from Basics' }))
+    await choose('Basics', 'Extract concepts', user)
     expect(api.course.extractConcepts).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics Notes.md')
+  })
+})
+
+describe('CourseOverview lecture status', () => {
+  const base = { concepts: 0, conceptDrafts: 0, items: 0, itemDrafts: 0 }
+
+  it('shows where each lecture stands and takes its next step', async () => {
+    const openTab = vi.fn()
+    useWorkspaceStore.setState({ openTab })
+    vi.mocked(api.course.list).mockResolvedValue([course])
+    vi.mocked(api.course.status).mockResolvedValue([
+      { ...base, path: '/ws/Logic/Basics.md', notes: 'approved', concepts: 18, items: 42 },
+      { ...base, path: '/ws/Logic/Equivalence.md', notes: 'draft' },
+    ])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    expect(await screen.findByRole('row', { name: /Basics.*Approved.*18.*42/ })).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Review draft' }))
+    expect(openTab).toHaveBeenCalledWith('/ws/Logic/Equivalence Notes.md')
+  })
+
+  it('shows one course at a time', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([course, { ...course, path: '/ws/Algebra', name: 'Algebra', lectures: [] }])
+    render(<CourseOverview onClose={vi.fn()} />)
+
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Algebra' }))
+
+    expect(screen.getByRole('heading', { name: 'Algebra' })).toBeInTheDocument()
+    expect(screen.getByText('No lectures yet.')).toBeInTheDocument()
+    expect(api.course.status).toHaveBeenLastCalledWith('/ws', '/ws/Algebra')
   })
 })

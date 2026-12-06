@@ -158,7 +158,7 @@ pub fn requires_of(body: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn parse_link(text: &str) -> Option<Source> {
+pub(crate) fn parse_link(text: &str) -> Option<Source> {
     let inner = text.trim().strip_prefix("[[")?.strip_suffix("]]")?;
     let target = inner.split('|').next()?;
     let (note, anchor) = match target.split_once('#') {

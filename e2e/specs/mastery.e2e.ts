@@ -36,9 +36,10 @@ async function clickCourseButton(course: string, label: string) {
     async () =>
       browser.execute(
         (name, text) => {
-          const section = Array.from(document.querySelectorAll('.course-section')).find(
-            (el) => el.querySelector('.course-name')?.textContent === name,
-          )
+          const pick = Array.from(document.querySelectorAll<HTMLElement>('.course-name')).find((el) => el.textContent === name)
+          pick?.click()
+          const title = document.querySelector('.course-title')?.textContent
+          const section = title === name ? document.querySelector('.course-section') : null
           const btn = Array.from(section?.querySelectorAll('button') ?? []).find((b) => b.textContent?.trim() === text)
           btn?.click()
           return !!btn

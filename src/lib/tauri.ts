@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery, Recommendation,
+import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LectureStatus, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery, Recommendation,
   Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget, StudyKind } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
@@ -81,6 +81,8 @@ export const api = {
       invoke<void>('cancel_process_lecture', { slidesPath }),
     conceptDrafts: (workspace: string, coursePath: string) =>
       invoke<ConceptDraft[]>('concept_drafts', { workspace, coursePath }),
+    status: (workspace: string, coursePath: string) =>
+      invoke<LectureStatus[]>('course_status', { workspace, coursePath }),
     courseMastery: (workspace: string, coursePath: string) =>
       invoke<ConceptMastery[]>('course_mastery', { workspace, coursePath }),
     courseQueue: (workspace: string, coursePath: string) =>

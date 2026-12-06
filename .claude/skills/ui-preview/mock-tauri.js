@@ -65,6 +65,10 @@
         { id: 'd', t: '2026-12-03T11:00:00Z', kind: 'recall', item: 'Study/Halting Recall.md#q2', score: 0.3, by: 'self', points: 0 }] },
       { name: 'Reductions', state: 'Unfamiliar', points: 0, successDays: 0, reasons: ['no evidence yet'], evidence: [] },
     ],
+    course_status: () => [
+      { path: '/ws/Logic/Basics.md', notes: 'approved', concepts: 18, conceptDrafts: 0, items: 42, itemDrafts: 0 },
+      { path: '/ws/Logic/Eq.md', notes: 'draft', concepts: 0, conceptDrafts: 0, items: 0, itemDrafts: 0 },
+    ],
     list_courses: () => [{ path: '/ws/Logic', name: 'Logic and Computability', language: 'de', codeLanguage: 'pseudocode', ai: true, lectures: [{ path: '/ws/Logic/Basics.md', title: 'Propositional Logic', number: 1, materials: [] }, { path: '/ws/Logic/Eq.md', title: 'Equivalence Checking', number: 3, materials: [] }] }],
     backlinks_for_with_context: () => [],
     code_backlinks_for_with_context: () => [],
