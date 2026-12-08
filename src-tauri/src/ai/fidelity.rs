@@ -1,7 +1,8 @@
-//! Deterministic fidelity check: what a slide states exactly (numbers,
-//! formulas, code identifiers, bold terms) must still be in the note section
-//! that cites it. Pseudocode fences are checked for numbers only, so a
-//! reworded algorithm is not a finding. Semantic checks are a separate layer.
+//! Deterministic fidelity check: what a slide states exactly (numbers, code
+//! identifiers, bold terms) must still be in the note section that cites it.
+//! Pseudocode fences are checked for numbers only, so a reworded algorithm is
+//! not a finding. Formulas are left to the model check: a PDF's text layer
+//! writes `𝜑` where the note writes `\varphi`. Semantic checks are that layer.
 
 use super::lecture::{anchor_of, split_slides};
 use regex::Regex;
@@ -11,7 +12,6 @@ use std::collections::HashSet;
 pub enum Kind {
     NoSection,
     Number,
-    Formula,
     Identifier,
     Term,
 }
@@ -79,10 +79,6 @@ fn numbers(text: &str) -> HashSet<String> {
         .collect()
 }
 
-fn squash(text: &str) -> String {
-    text.chars().filter(|c| !c.is_whitespace()).collect()
-}
-
 /// A name that is code, not prose: `snake_case`, `camelCase` or `call(`.
 fn identifiers(code: &str) -> Vec<String> {
     let re = re(r"[A-Za-z_][A-Za-z0-9_]*(\()?");
@@ -100,7 +96,6 @@ fn identifiers(code: &str) -> Vec<String> {
 
 struct Facts {
     numbers: Vec<String>,
-    formulas: Vec<String>,
     identifiers: Vec<String>,
     terms: Vec<String>,
 }
@@ -110,6 +105,8 @@ fn facts(slide: &str) -> Facts {
     let mut code = String::new();
     let mut pseudo = String::new();
     let mut fence: Option<bool> = None;
+    // A figure's file name is full of numbers the slide never showed.
+    let slide = re(r"!\[[^\]\n]*\]\([^)\n]*\)").replace_all(slide, " ");
     for line in slide.lines() {
         match (line.trim_start().strip_prefix("```"), fence) {
             (Some(info), None) => fence = Some(matches!(info.trim(), "" | "pseudocode")),
@@ -123,10 +120,6 @@ fn facts(slide: &str) -> Facts {
         }
     }
     let formula = re(r"(?s)\$\$.+?\$\$|\$[^$\n]+\$");
-    let formulas: Vec<String> = formula
-        .find_iter(&prose)
-        .map(|m| m.as_str().to_string())
-        .collect();
     let prose = formula.replace_all(&prose, " ");
     let inline = re(r"`([^`\n]+)`");
     let mut code_text = code.clone();
@@ -142,7 +135,6 @@ fn facts(slide: &str) -> Facts {
             all.sort();
             all
         },
-        formulas,
         identifiers: identifiers(&code_text),
         terms: bold
             .captures_iter(&prose)
@@ -176,7 +168,6 @@ pub fn check(slides: &str, note: &str, flagged: &[String]) -> Vec<Finding> {
         }
         let f = facts(&slide.text);
         let have = numbers(&text);
-        let squashed = squash(&text);
         let lower = text.to_lowercase();
         let mut miss = |kind, missing: &String| {
             findings.push(Finding {
@@ -185,11 +176,13 @@ pub fn check(slides: &str, note: &str, flagged: &[String]) -> Vec<Finding> {
                 missing: missing.clone(),
             })
         };
-        for n in f.numbers.iter().filter(|n| !have.contains(*n)) {
+        let page = slide.anchor.trim_start_matches('s');
+        for n in f
+            .numbers
+            .iter()
+            .filter(|n| *n != page && !have.contains(*n))
+        {
             miss(Kind::Number, n);
-        }
-        for m in f.formulas.iter().filter(|m| !squashed.contains(&squash(m))) {
-            miss(Kind::Formula, m);
         }
         for i in f.identifiers.iter().filter(|i| !text.contains(i.as_str())) {
             miss(Kind::Identifier, i);
@@ -263,12 +256,19 @@ mod tests {
     }
 
     #[test]
-    fn a_formula_must_survive_up_to_whitespace() {
-        let slides = "<!--s1-->\n$a^2 + b^2 = c^2$ and $$E=mc^2$$\n";
-        let note = "<!--s1-->\nPythagoras: $a^2+b^2=c^2$.\n";
+    fn formulas_are_left_to_the_model_check() {
+        let slides = "<!--s1-->\n$𝜑_1$ and $$E=mc^2$$\n";
+        let note = "<!--s1-->\n$\\varphi_1$.\n";
+        assert!(check(slides, note, &[]).is_empty());
+    }
+
+    #[test]
+    fn image_paths_and_the_slide_number_are_not_facts() {
+        let slides = "<!--s24-->\n24\n![](lac-02.assets/image-1796749436341-a1.png)\nAbout 7\n";
+        let note = "<!--s24-->\nAbout.\n";
         assert_eq!(
             kinds(&check(slides, note, &[])),
-            [("s1", &Kind::Formula, "$$E=mc^2$$")]
+            [("s24", &Kind::Number, "7")]
         );
     }
 
@@ -306,11 +306,11 @@ mod tests {
 
     #[test]
     fn stacked_anchors_share_a_section_and_a_later_anchor_opens_a_new_one() {
-        let slides = "<!--s1-->\nAlpha 1\n\n<!--s2-->\nBeta 2\n\n<!--s3-->\nGamma 3\n";
-        let note = "<!--s1-->\n<!--s2-->\nAlpha 1 and Beta 2.\n\n<!--s3-->\nGamma.\n";
+        let slides = "<!--s1-->\nAlpha 11\n\n<!--s2-->\nBeta 22\n\n<!--s3-->\nGamma 33\n";
+        let note = "<!--s1-->\n<!--s2-->\nAlpha 11 and Beta 22.\n\n<!--s3-->\nGamma.\n";
         assert_eq!(
             kinds(&check(slides, note, &[])),
-            [("s3", &Kind::Number, "3")]
+            [("s3", &Kind::Number, "33")]
         );
     }
 }

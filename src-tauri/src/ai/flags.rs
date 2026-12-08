@@ -12,7 +12,8 @@ use std::path::Path;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct Flag {
-    /// Stable across runs, so an override names the same flag later.
+    /// Stable across runs, so an override names the same flag later. A model
+    /// finding is worded anew every run, so its key leaves the claim out.
     pub key: String,
     /// `check` (deterministic) or `judge` (model).
     pub layer: &'static str,
@@ -64,7 +65,11 @@ pub fn from_judge(findings: &[judge::Finding]) -> Vec<Flag> {
         .map(|f| {
             let kind = format!("{:?}", f.kind).to_lowercase();
             let severity = format!("{:?}", f.severity).to_lowercase();
-            flag("judge", &f.anchor, kind, Some(severity), &f.claim)
+            let key = format!("judge:{}:{kind}", f.anchor);
+            Flag {
+                key,
+                ..flag("judge", &f.anchor, kind, Some(severity), &f.claim)
+            }
         })
         .collect()
 }
@@ -104,6 +109,18 @@ pub async fn approve(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reworded_model_finding_keeps_its_override_key() {
+        let finding = |claim: &str| judge::Finding {
+            anchor: "s51".into(),
+            kind: judge::Kind::Invention,
+            severity: judge::Severity::Low,
+            claim: claim.into(),
+        };
+        let key = |claim| from_judge(&[finding(claim)])[0].key.clone();
+        assert_eq!(key("The slide never says that."), key("Not on the slide."));
+    }
 
     const SLIDES: &str =
         "---\nflagged_slides: [s2]\n---\n<!--s1-->\nThe bound is **Big-O** of 42.\n\n<!--s2-->\n\n";
