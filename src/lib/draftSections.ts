@@ -55,6 +55,34 @@ export function rejectSection(current: string, previous: string | null, id: stri
   return joinDraft(now.head, sections)
 }
 
+// A section's anchor and provenance lines, its words, and the blank lines after
+// them. Only the words are offered for editing.
+function parts(text: string): [string, string, string] {
+  const markers = /^(?:(?:<!--(?:s\d+|src:\w+)-->)?[ \t]*\r?\n)*/.exec(text)?.[0] ?? ''
+  const rest = text.slice(markers.length)
+  const body = rest.trimEnd()
+  return [markers, body, rest.slice(body.length)]
+}
+
+// By position: two sections may cite the same slide.
+export function sectionBody(current: string, index: number): string {
+  const section = splitDraft(current).sections[index]
+  return section ? parts(section.text)[1].replace(/\r\n/g, '\n') : ''
+}
+
+export function editSection(current: string, index: number, body: string): string {
+  const { head, sections } = splitDraft(current)
+  const eol = current.includes('\r\n') ? '\r\n' : '\n'
+  return joinDraft(
+    head,
+    sections.map((s, i) => {
+      if (i !== index) return s
+      const [markers, , tail] = parts(s.text)
+      return { ...s, text: markers + body.trimEnd().replace(/\r?\n/g, eol) + tail }
+    }),
+  )
+}
+
 // What one slide holds in the imported slides note, without its anchor line.
 export function anchorText(slides: string, id: string): string {
   const out: string[] = []

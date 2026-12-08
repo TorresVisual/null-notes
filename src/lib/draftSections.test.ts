@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anchorText, joinDraft, propertyOf, rejectSection, splitDraft } from './draftSections'
+import { anchorText, editSection, sectionBody, joinDraft, propertyOf, rejectSection, splitDraft } from './draftSections'
 
 const DRAFT =
   '---\nstatus: draft\nslides: L3\n---\n\n# Halting\n\n' +
@@ -43,6 +43,27 @@ describe('rejectSection', () => {
 
   it('leaves the text alone for an unknown section', () => {
     expect(rejectSection(DRAFT, null, 's9')).toBe(DRAFT)
+  })
+})
+
+describe('editing a section', () => {
+  const text = '---\nslides: L\n---\n<!--s1-->\n<!--src:ai-->\n## One\n\nOld.\n\n<!--s2-->\nTwo.\n'
+
+  it('offers the words without the markers above them', () => {
+    expect(sectionBody(text, 0)).toBe('## One\n\nOld.')
+  })
+
+  it('replaces only those words', () => {
+    expect(editSection(text, 0, '## One\n\nNew.\n')).toBe(text.replace('Old.', 'New.'))
+  })
+
+  it('edits one of two sections citing the same slide', () => {
+    expect(editSection('<!--s1-->\nA\n\n<!--s1-->\nB\n', 1, 'C')).toBe('<!--s1-->\nA\n\n<!--s1-->\nC\n')
+  })
+
+  it('keeps CRLF line endings', () => {
+    const crlf = text.replace(/\n/g, '\r\n')
+    expect(editSection(crlf, 0, '## One\n\nNew.')).toBe(crlf.replace('Old.', 'New.'))
   })
 })
 

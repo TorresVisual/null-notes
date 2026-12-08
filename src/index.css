@@ -6668,6 +6668,7 @@ input[type='checkbox']:focus-visible {
 .draft-column > .draft-reference, .draft-column > .draft-text { flex: 1; min-height: 0; overflow: auto; }
 .draft-column > .draft-flags { max-height: 35%; overflow-y: auto; }
 .draft-slide { width: 100%; height: 100%; object-fit: contain; }
+.draft-editor.draft-item-text { resize: none; font-size: 13px; }
 .draft-tabs { display: flex; gap: var(--space-sm); }
 .draft-tabs button {
   padding: 2px 8px;

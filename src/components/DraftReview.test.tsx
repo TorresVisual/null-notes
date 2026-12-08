@@ -137,6 +137,37 @@ describe('DraftReview', () => {
     expect(api.course.recordDraftVersion).not.toHaveBeenCalled()
   })
 
+  it('edits the words of a section and saves only that', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<DraftReview path="/ws/Halting.md" onClose={onClose} />)
+    await user.click(await screen.findByRole('button', { name: 'Edit' }))
+    const box = screen.getByRole('textbox', { name: 'Section text' })
+    expect(box).toHaveValue('Intro draft.')
+
+    await user.clear(box)
+    await user.type(box, 'Better words.{ArrowLeft}')
+    await user.keyboard('{Escape}')
+    expect(section('Section s1')).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(note.save).toHaveBeenCalledWith(DRAFT.replace('Intro draft.', 'Better words.'))
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('does not save over a section that changed while it was being edited', async () => {
+    const user = userEvent.setup()
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await user.click(await screen.findByRole('button', { name: 'Edit' }))
+    note.content = DRAFT.replace('Intro draft.', 'Changed on disk.')
+    await user.type(screen.getByRole('textbox'), ' More.')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(note.save).not.toHaveBeenCalled()
+    expect(screen.getByRole('textbox')).toHaveValue('Intro draft. More.')
+    expect(screen.getByRole('alert')).toHaveTextContent('changed while you were editing')
+  })
+
   describe('fidelity flags', () => {
     const check = { key: 'check:s2:number:42', layer: 'check', anchor: 's2', kind: 'number', severity: null, text: '42' } as const
     const judge = { key: 'judge:s1:invention:x', layer: 'judge', anchor: 's1', kind: 'invention', severity: 'high', text: 'claims x' } as const

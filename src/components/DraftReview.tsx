@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
-import { anchorText, propertyOf, rejectSection, splitDraft } from '../lib/draftSections'
+import { anchorText, editSection, propertyOf, rejectSection, sectionBody, splitDraft } from '../lib/draftSections'
 import type { DraftSection } from '../lib/draftSections'
 import type { DraftFlag } from '../types'
 import { resolveWikiLink } from '../lib/wikiLinkResolve'
@@ -36,6 +36,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [saved, setSaved] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
+  // The section text being typed. While set, nothing leaves the section or the
+  // dialog, so it cannot be lost.
+  const [typed, setTyped] = useState<string | null>(null)
+  const editing = typed !== null
+  const editedFrom = useRef('')
 
   const slidesPath = (() => {
     const name = propertyOf(note.content, 'slides')
@@ -190,12 +195,23 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     return <SlidePage key={slide} workspace={workspace} slidesPath={slidesPath} slide={slide} fallback={text} />
   }
 
+  function saveEdit() {
+    if (typed === null) return
+    if (sectionBody(note.content, current) !== editedFrom.current) {
+      setError('This section changed while you were editing. Copy your text, cancel and edit again.')
+      return
+    }
+    note.save(editSection(note.content, current, typed))
+    setTyped(null)
+  }
+
   function step(by: number) {
+    if (editing) return
     setIndex(Math.max(0, Math.min(current + by, sections.length - 1)))
   }
 
   return (
-    <Dialog open onOpenChange={(next) => !next && onClose()}>
+    <Dialog open onOpenChange={(next) => !next && !editing && onClose()}>
       <DialogContent
         className="settings-panel draft-review"
         showCloseButton={false}
@@ -208,7 +224,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           <DialogTitle asChild>
             <h2>Review draft</h2>
           </DialogTitle>
-          <button className="settings-panel-close" onClick={onClose} aria-label="Close review" title="Close review">
+          <button className="settings-panel-close" disabled={editing} onClick={onClose} aria-label="Close review" title="Close review">
             <X size={16} />
           </button>
         </div>
@@ -225,13 +241,13 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           </div>
           {section && (
             <div className="draft-pager">
-              <button className="trash-action" aria-label="Previous section" title="Previous section (←)" disabled={current === 0} onClick={() => step(-1)}>
+              <button className="trash-action" aria-label="Previous section" title="Previous section (←)" disabled={editing || current === 0} onClick={() => step(-1)}>
                 <ChevronLeft size={14} />
               </button>
               <span className="course-counts">
                 Section {current + 1} of {sections.length}
               </span>
-              <button className="trash-action" aria-label="Next section" title="Next section (→)" disabled={current === sections.length - 1} onClick={() => step(1)}>
+              <button className="trash-action" aria-label="Next section" title="Next section (→)" disabled={editing || current === sections.length - 1} onClick={() => step(1)}>
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -261,22 +277,44 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
             </div>
             <div className="draft-column">
               {flagList(flags.filter((f) => section.ids.includes(f.anchor)))}
-              <div className="draft-text note-editor">
-                <EmbedBody key={section.text} markdown={section.text} path={path} />
-              </div>
-              <div className="draft-actions">
-                {slidesPath && (
-                  <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
-                    Save as test case
+              {editing ? (
+                <textarea className="draft-text draft-item-text draft-editor" aria-label="Section text" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
+              ) : (
+                <div className="draft-text note-editor">
+                  <EmbedBody key={section.text} markdown={section.text} path={path} />
+                </div>
+              )}
+              {editing ? (
+                <div className="draft-actions">
+                  <button className="trash-action" onClick={() => setTyped(null)}>
+                    Cancel
                   </button>
-                )}
-                <button className="trash-action danger" onClick={() => void reject(section)}>
-                  Reject
-                </button>
-                <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
-                  {approved.includes(section.id) ? 'Approved' : 'Approve'}
-                </button>
-              </div>
+                  <button className="trash-action draft-approve" onClick={saveEdit}>
+                    Save
+                  </button>
+                </div>
+              ) : (
+                <div className="draft-actions">
+                  <button className="trash-action" onClick={() => {
+                    editedFrom.current = sectionBody(note.content, current)
+                    setError(null)
+                    setTyped(editedFrom.current)
+                  }}>
+                    Edit
+                  </button>
+                  {slidesPath && (
+                    <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
+                      Save as test case
+                    </button>
+                  )}
+                  <button className="trash-action danger" onClick={() => void reject(section)}>
+                    Reject
+                  </button>
+                  <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
+                    {approved.includes(section.id) ? 'Approved' : 'Approve'}
+                  </button>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -285,7 +323,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
             {approved.length} of {sections.length} sections approved
           </span>
           {open.length > 0 && (
-            <button className="trash-action" disabled={flagged < 0} onClick={() => setIndex(flagged)}>
+            <button className="trash-action" disabled={editing || flagged < 0} onClick={() => setIndex(flagged)}>
               {open.length} flag{open.length === 1 ? '' : 's'} to resolve
             </button>
           )}
@@ -294,7 +332,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
               {judging ? 'Checking…' : 'Run AI check'}
             </button>
           )}
-          <button className="trash-action" disabled={!allApproved} onClick={() => void approveNote()}>
+          <button className="trash-action" disabled={editing || !allApproved} onClick={() => void approveNote()}>
             Approve note
           </button>
         </div>
