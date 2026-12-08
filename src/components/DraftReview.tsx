@@ -8,6 +8,7 @@ import type { DraftFlag } from '../types'
 import { resolveWikiLink } from '../lib/wikiLinkResolve'
 import { useNote } from '../hooks/useNote'
 import { useNotesStore } from '../store/notes'
+import { useDraftOverrides } from '../store/draftOverrides'
 import { useWorkspaceStore } from '../store/workspace'
 import { EmbedBody } from '../editor/extensions/NoteEmbedView'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -21,6 +22,8 @@ interface DraftReviewProps {
 
 type View = 'slides' | 'versions'
 
+const NONE: string[] = []
+
 export function DraftReview({ path, onClose }: DraftReviewProps) {
   const workspace = useWorkspaceStore((s) => s.path)
   const notes = useNotesStore((s) => s.notes)
@@ -32,7 +35,8 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [error, setError] = useState<string | null>(null)
   const [checkFlags, setCheckFlags] = useState<DraftFlag[]>([])
   const [judgeFlags, setJudgeFlags] = useState<DraftFlag[]>([])
-  const [overridden, setOverridden] = useState<string[]>([])
+  const overridden = useDraftOverrides((s) => s.byPath[path] ?? NONE)
+  const setOverridden = useDraftOverrides((s) => s.set)
   const [judging, setJudging] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
@@ -90,7 +94,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const flagged = sections.findIndex((s) => open.some((f) => s.ids.includes(f.anchor)))
 
   function override(flag: DraftFlag) {
-    setOverridden((now) => (now.includes(flag.key) ? now.filter((k) => k !== flag.key) : [...now, flag.key]))
+    setOverridden(path, overridden.includes(flag.key) ? overridden.filter((k) => k !== flag.key) : [...overridden, flag.key])
   }
 
   async function runJudge() {
@@ -113,7 +117,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
         {list.map((flag) => {
           const done = overridden.includes(flag.key)
           return (
-            <li key={flag.key} className={done ? 'draft-flag is-overridden' : 'draft-flag'}>
+            <li key={`${flag.key}:${flag.text}`} className={done ? 'draft-flag is-overridden' : 'draft-flag'}>
               <span className="draft-flag-text">
                 {flag.layer === 'judge' ? 'AI' : 'Check'} · {flag.anchor} · {flag.kind}
                 {flag.severity ? ` (${flag.severity})` : ''}
@@ -175,6 +179,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     try {
       await note.flush()
       await api.course.approveDraft(workspace, path, slidesPath ?? null, overridden.filter((k) => flags.some((f) => f.key === k)))
+      setOverridden(path, [])
       onClose()
     } catch (err) {
       setError(failure('approve the note', err))
@@ -375,6 +380,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           {open.length > 0 && (
             <button className="trash-action" disabled={editing || flagged < 0} onClick={() => setIndex(flagged)}>
               {open.length} flag{open.length === 1 ? '' : 's'} to resolve
+            </button>
+          )}
+          {open.length > 0 && (
+            <button className="trash-action" onClick={() => setOverridden(path, [...new Set([...overridden, ...open.map((f) => f.key)])])}>
+              Override all
             </button>
           )}
           {slidesPath && (

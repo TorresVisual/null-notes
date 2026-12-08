@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { DraftReview } from './DraftReview'
 import { useWorkspaceStore } from '../store/workspace'
 import { useNotesStore } from '../store/notes'
+import { useDraftOverrides } from '../store/draftOverrides'
 import { api } from '../lib/tauri'
 
 vi.mock('../lib/tauri', () => ({
@@ -29,6 +30,7 @@ const EARLIER = DRAFT.replace('Proof draft.', 'Proof earlier.')
 const SLIDES = '<!--s1-->\nIntro slide\n\n<!--s2-->\nProof slide\n'
 
 beforeEach(() => {
+  useDraftOverrides.setState({ byPath: {} })
   useWorkspaceStore.setState({ path: '/ws' })
   useNotesStore.setState({ notes: [{ path: '/ws/L3.md', title: 'L3' }] } as never)
   note.content = DRAFT
@@ -219,6 +221,25 @@ describe('DraftReview', () => {
       await user.click(within(section('Section s2')).getByRole('button', { name: 'Override' }))
       expect(approveNote).toBeEnabled()
       await user.click(approveNote)
+      await waitFor(() =>
+        expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md', '/ws/L3.md', [check.key]),
+      )
+    })
+
+    it('overrides every open flag at once and remembers it after the review closes', async () => {
+      const second = { ...judge, text: 'claims y' }
+      vi.mocked(api.course.draftFlags).mockResolvedValue([check])
+      vi.mocked(api.course.judgeDraft).mockResolvedValue([judge, second])
+      const user = userEvent.setup()
+      const first = render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await user.click(await screen.findByRole('button', { name: 'Run AI check' }))
+      await user.click(await screen.findByRole('button', { name: 'Override all' }))
+      expect(screen.queryByRole('button', { name: /to resolve/ })).not.toBeInTheDocument()
+      first.unmount()
+
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await approveAllSections(user)
+      await user.click(screen.getByRole('button', { name: 'Approve note' }))
       await waitFor(() =>
         expect(api.course.approveDraft).toHaveBeenCalledWith('/ws', '/ws/Halting.md', '/ws/L3.md', [check.key]),
       )
