@@ -4,7 +4,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Layered, or it beats every Tailwind padding and margin utility. */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 
 :root {
   /* Backgrounds */
@@ -3644,17 +3647,8 @@ li .fold-toggle { left: -2.4em; }
 .conflict-bar button, .git-prompt button {
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 3px 10px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: 12px;
 }
 
-.conflict-bar button:hover, .git-prompt button:hover { background: var(--border-strong); }
-.conflict-bar button.is-primary, .git-prompt button.is-primary { border-color: var(--text-secondary); }
 
 /* Raw markdown textarea */
 .raw-editor {
@@ -5977,16 +5971,7 @@ input[type='checkbox']:focus-visible {
 
 .settings-reset {
   align-self: flex-start;
-  background: none;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 5px 10px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  font-size: 12px;
 }
-
-.settings-reset:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
 
 /* Shortcuts overlay — reuses .settings-panel for the card chrome */
 .shortcuts-list {
@@ -8287,7 +8272,26 @@ section.draft-columns { flex: 1; min-height: 0; grid-template-columns: 3fr 2fr; 
 
 .base-tab:hover, .base-button:hover, .base-menu summary:hover { background: var(--bg-hover); color: var(--text-primary); }
 .base-tab.active, .base-button.active { background: var(--accent-bg); color: var(--accent); }
-.base-button { border-color: var(--border-strong); }
+
+/* The one look for a text button. */
+.settings-reset, .base-button, .conflict-bar button, .git-prompt button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.settings-reset:hover:not(:disabled), .base-button:hover, .conflict-bar button:hover, .git-prompt button:hover { background: var(--border-strong); border-color: var(--text-disabled); }
+.settings-reset:disabled { opacity: var(--disabled-opacity); cursor: default; }
+.base-button.active, .conflict-bar button.is-primary, .git-prompt button.is-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 
 .base-select {
   padding: 3px 6px;
