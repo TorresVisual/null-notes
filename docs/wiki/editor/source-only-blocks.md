@@ -2,7 +2,7 @@
 
 ## Summary
 
-Some Markdown the rich editor cannot rewrite without losing something. Those blocks are shown, but locked: a hint says "This block can only be edited in the text editor". Switch to Source to change them.
+Some Markdown the rich editor cannot rewrite without losing something. Those blocks are shown, but locked, with no visible marker (`data-source-only` is on the element, unstyled). Switch to Source to change them.
 
 ## Where
 

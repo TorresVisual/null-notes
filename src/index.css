@@ -2253,16 +2253,6 @@ button, [role="button"], .tree-row, .tab, .search-result, .slash-menu-item,
 
 .note-editor .ProseMirror { outline: none; }
 .note-editor .ProseMirror p { white-space: pre-wrap; }
-/* A block the editor cannot write back: see editor/extensions/SourceOnly.ts */
-.note-editor .ProseMirror [data-source-only] { border-right: 1px dashed var(--text-secondary); padding-right: 8px; }
-.note-editor .ProseMirror [data-source-only]::after {
-  content: 'Edit in the text editor';
-  display: block;
-  font: var(--text-metadata);
-  text-align: right;
-  color: var(--text-secondary);
-  user-select: none;
-}
 
 .note-editor .ProseMirror p.is-empty::before {
   content: attr(data-placeholder);

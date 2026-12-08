@@ -9,7 +9,6 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { isEmptyParagraph } from '../blockMap'
 
 const KEY = new PluginKey<Set<PMNode>>('sourceOnly')
-const HINT = 'This block can only be edited in the text editor'
 
 /** Meta of a transaction that loads new text from disk, locked blocks and all. */
 export const SOURCE_ONLY_RELOAD = 'sourceOnlyReload'
@@ -132,7 +131,7 @@ export const SourceOnly = Extension.create({
             const ranges = lockedIn(state.doc, KEY.getState(state))
             return DecorationSet.create(
               state.doc,
-              ranges.map(({ from, to }) => Decoration.node(from, to, { 'data-source-only': '', title: HINT })),
+              ranges.map(({ from, to }) => Decoration.node(from, to, { 'data-source-only': '' })),
             )
           },
         },
