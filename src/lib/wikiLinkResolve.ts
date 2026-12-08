@@ -3,8 +3,8 @@ import type { NoteMetadata } from '../types'
 // Which note a `[[target]]` names. Mirrors src-tauri/src/link_resolve.rs — the
 // editor, graph, backlinks and rename must all agree, so change both together.
 // A target holding `/` is a path suffix (`Course/Sheet 01`); anything else is a
-// title. Several matches resolve to the shallowest path, then the
-// alphabetically first.
+// title, or the file name when no title matches. Several matches resolve to the
+// shallowest path, then the alphabetically first.
 
 function stemKey(path: string): string {
   const p = path.replace(/\\/g, '/').toLowerCase()
@@ -30,11 +30,8 @@ function compareDepth(a: NoteMetadata, b: NoteMetadata): number {
 
 export function resolveWikiLink(target: string, notes: NoteMetadata[]): NoteMetadata | undefined {
   const t = normalizeTarget(target)
-  let best: NoteMetadata | undefined
-  for (const note of notes) {
-    if (matchesTarget(t, note) && (!best || compareDepth(note, best) < 0)) best = note
-  }
-  return best
+  const best = (hit: (note: NoteMetadata) => boolean) => notes.filter(hit).sort(compareDepth)[0]
+  return best((n) => matchesTarget(t, n)) ?? best((n) => stemKey(n.path).endsWith(`/${t}`))
 }
 
 // What `[[` autocomplete should write for `note`: its bare title, unless another

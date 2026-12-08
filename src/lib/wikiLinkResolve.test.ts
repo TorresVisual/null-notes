@@ -26,6 +26,13 @@ describe('resolveWikiLink', () => {
     expect(resolveWikiLink('Deep/Summary', notes)).toBe(summary)
   })
 
+  it('falls back to the file name when no title matches', () => {
+    const slides = note('/ws/lac-02-slides.md', 'lac_02_slides')
+    const titled = note('/ws/Deep/x.md', 'lac-02-slides')
+    expect(resolveWikiLink('lac-02-slides', [slides])).toBe(slides)
+    expect(resolveWikiLink('lac-02-slides', [slides, titled])).toBe(titled)
+  })
+
   it('requires the suffix to align on a path segment', () => {
     expect(resolveWikiLink('ep/Summary', notes)).toBeUndefined()
   })

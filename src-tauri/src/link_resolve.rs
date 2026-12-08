@@ -2,8 +2,9 @@
 //! the editor, graph, backlinks and rename must all agree, so keep them in sync.
 //!
 //! A target holding `/` is a path suffix (`Course/Sheet 01` matches
-//! `…/Course/Sheet 01.md`); anything else is a title. Several matches resolve
-//! to the shallowest path, then the alphabetically first.
+//! `…/Course/Sheet 01.md`); anything else is a title, or the file name when no
+//! title matches. Several matches resolve to the shallowest path, then the
+//! alphabetically first.
 
 fn stem_key(path: &str) -> String {
     let p = path.replace('\\', "/").to_lowercase();
@@ -24,11 +25,16 @@ fn matches(target: &str, path: &str, title: &str) -> bool {
 
 /// `notes` is `(path, title)` for every note in the workspace.
 pub fn resolve(target: &str, notes: &[(String, String)]) -> Option<String> {
-    notes
-        .iter()
-        .filter(|(path, title)| matches(target, path, title))
-        .min_by(|a, b| (a.0.len(), &a.0).cmp(&(b.0.len(), &b.0)))
-        .map(|(path, _)| path.clone())
+    let by_file_name = format!("/{}", target.trim().to_lowercase());
+    let best = |hit: &dyn Fn(&str, &str) -> bool| {
+        notes
+            .iter()
+            .filter(|(path, title)| hit(path, title))
+            .min_by(|a, b| (a.0.len(), &a.0).cmp(&(b.0.len(), &b.0)))
+            .map(|(path, _)| path.clone())
+    };
+    best(&|path, title| matches(target, path, title))
+        .or_else(|| best(&|path, _| stem_key(path).ends_with(&by_file_name)))
 }
 
 #[cfg(test)]
@@ -66,6 +72,20 @@ mod tests {
     #[test]
     fn qualified_target_must_align_on_a_segment() {
         assert_eq!(resolve("ep/Summary", &notes()), None);
+    }
+
+    #[test]
+    fn file_name_matches_only_when_no_title_does() {
+        let slides = ("/ws/lac-02-slides.md".into(), "lac_02_slides".into());
+        let titled = ("/ws/Deep/x.md".to_string(), "lac-02-slides".into());
+        assert_eq!(
+            resolve("lac-02-slides", std::slice::from_ref(&slides)),
+            Some("/ws/lac-02-slides.md".into())
+        );
+        assert_eq!(
+            resolve("lac-02-slides", &[slides, titled]).as_deref(),
+            Some("/ws/Deep/x.md")
+        );
     }
 
     #[test]
