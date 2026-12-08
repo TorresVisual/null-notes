@@ -121,8 +121,15 @@ pub async fn gc_note_assets(note_path: String, content: String) -> Result<(), St
         while let Some(entry) = entries.next_entry().await.map_err(|e| e.to_string())? {
             let file_name = entry.file_name();
             let file_name = file_name.to_string_lossy();
-            // Read at reindex time, never linked from the note.
-            if suffix == "pdf" && file_name == super::pdf::PDF_SEARCH_TEXT_FILE {
+            // The imported slides and their search text are never linked from
+            // the note.
+            if suffix == "pdf"
+                && [
+                    super::pdf::PDF_SEARCH_TEXT_FILE,
+                    super::pdf::SOURCE_PDF_FILE,
+                ]
+                .contains(&file_name.as_ref())
+            {
                 continue;
             }
             if !content.contains(file_name.as_ref()) {
@@ -204,7 +211,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_gc_reaps_unreferenced_ink_and_pdf_files_but_keeps_search_text() {
+    async fn test_gc_reaps_unreferenced_ink_and_pdf_files_but_keeps_search_text_and_source() {
         let tmp = tempdir().unwrap();
         let note = tmp.path().join("Note.md").to_string_lossy().into_owned();
         let ink = tmp.path().join("Note.ink");
@@ -219,6 +226,7 @@ mod tests {
             pdf.join("page-0.png"),
             pdf.join("page-1.png"),
             pdf.join("text.txt"),
+            pdf.join("source.pdf"),
             diagrams.join("d.svg"),
         ] {
             std::fs::write(f, "x").unwrap();
@@ -232,6 +240,7 @@ mod tests {
         assert!(pdf.join("page-0.png").exists());
         assert!(!pdf.join("page-1.png").exists());
         assert!(pdf.join("text.txt").exists());
+        assert!(pdf.join("source.pdf").exists());
         assert!(diagrams.join("d.svg").exists());
     }
 
