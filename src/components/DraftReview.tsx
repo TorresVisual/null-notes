@@ -123,7 +123,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                 {flag.severity ? ` (${flag.severity})` : ''}
                 {flag.text ? `: ${flag.text}` : ''}
               </span>
-              <button className="trash-action" aria-pressed={done} onClick={() => override(flag)}>
+              <button className="dialog-action" aria-pressed={done} onClick={() => override(flag)}>
                 {done ? 'Overridden' : 'Override'}
               </button>
             </li>
@@ -274,13 +274,13 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
           </div>
           {section && (
             <div className="draft-pager">
-              <button className="trash-action" aria-label="Previous section" title="Previous section (←)" disabled={editing || current === 0} onClick={() => step(-1)}>
+              <button className="toolbar-button" aria-label="Previous section" title="Previous section (←)" disabled={editing || current === 0} onClick={() => step(-1)}>
                 <ChevronLeft size={14} />
               </button>
               <span className="course-counts">
                 Section {current + 1} of {sections.length}
               </span>
-              <button className="trash-action" aria-label="Next section" title="Next section (→)" disabled={editing || current === sections.length - 1} onClick={() => step(1)}>
+              <button className="toolbar-button" aria-label="Next section" title="Next section (→)" disabled={editing || current === sections.length - 1} onClick={() => step(1)}>
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -301,7 +301,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
             <div className="draft-column">
               <div className="draft-slides">
                 {section.ids.map((id) => (
-                  <button key={id} className="trash-action" aria-pressed={view === 'slides' && id === slide} disabled={view === 'versions'} onClick={() => setPicked(id)}>
+                  <button key={id} className="dialog-action" aria-pressed={view === 'slides' && id === slide} disabled={view === 'versions'} onClick={() => setPicked(id)}>
                     {id}
                   </button>
                 ))}
@@ -322,16 +322,16 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
               )}
               {editing ? (
                 <div className="draft-actions">
-                  <button className="trash-action" onClick={() => setTyped(null)}>
+                  <button className="dialog-action" onClick={() => setTyped(null)}>
                     Cancel
                   </button>
-                  <button className="trash-action draft-approve" onClick={saveEdit}>
+                  <button className="dialog-action-primary draft-approve" onClick={saveEdit}>
                     Save
                   </button>
                 </div>
               ) : (
                 <div className="draft-actions">
-                  <button className="trash-action" onClick={() => {
+                  <button className="dialog-action" onClick={() => {
                     editedFrom.current = sectionBody(note.content, current)
                     setError(null)
                     setTyped(editedFrom.current)
@@ -339,22 +339,22 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                     Edit
                   </button>
                   {lastCut && lastCut.after === section.text && (
-                    <button className="trash-action" onClick={undoCut}>
+                    <button className="dialog-action" onClick={undoCut}>
                       Undo cut
                     </button>
                   )}
                   {slidesPath && (
-                    <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
+                    <button className="dialog-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
                       Save as test case
                     </button>
                   )}
-                  <button className="trash-action danger" onClick={() => void reject(section)}>
+                  <button className="dialog-action danger draft-reject" onClick={() => void reject(section)}>
                     Reject
                   </button>
                   {!isCut(section.text) && (
                     <>
                       <button
-                        className="trash-action"
+                        className="dialog-action"
                         title="Leave this section out of the note"
                         onClick={() => {
                           cut(cutSection(note.content, current))
@@ -363,7 +363,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                       >
                         Not needed
                       </button>
-                      <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
+                      <button className="dialog-action-primary draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
                         {approved.includes(section.id) ? 'Approved' : 'Approve'}
                       </button>
                     </>
@@ -378,21 +378,21 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
             {sections.filter(isDone).length} of {sections.length} sections approved
           </span>
           {open.length > 0 && (
-            <button className="trash-action" disabled={editing || flagged < 0} onClick={() => setIndex(flagged)}>
+            <button className="dialog-action" disabled={editing || flagged < 0} onClick={() => setIndex(flagged)}>
               {open.length} flag{open.length === 1 ? '' : 's'} to resolve
             </button>
           )}
           {open.length > 0 && (
-            <button className="trash-action" onClick={() => setOverridden(path, [...new Set([...overridden, ...open.map((f) => f.key)])])}>
+            <button className="dialog-action" onClick={() => setOverridden(path, [...new Set([...overridden, ...open.map((f) => f.key)])])}>
               Override all
             </button>
           )}
           {slidesPath && (
-            <button className="trash-action" disabled={judging} onClick={() => void runJudge()}>
+            <button className="dialog-action" disabled={judging} onClick={() => void runJudge()}>
               {judging ? 'Checking…' : 'Run AI check'}
             </button>
           )}
-          <button className="trash-action" disabled={editing || !allApproved} onClick={() => void approveNote()}>
+          <button className="dialog-action-primary" disabled={editing || !allApproved} onClick={() => void approveNote()}>
             Approve note
           </button>
         </div>

@@ -6580,7 +6580,7 @@ input[type='checkbox']:focus-visible {
   overflow: hidden;
 }
 
-/* Draft review — .settings-panel chrome, .trash-action buttons, .course-counts labels. */
+/* Draft review — .settings-panel chrome, .dialog-action buttons, .course-counts labels. */
 .draft-review {
   width: calc(100vw - 40px);
   max-width: calc(100vw - 40px);
@@ -6593,6 +6593,7 @@ input[type='checkbox']:focus-visible {
 .draft-slides { flex-wrap: wrap; }
 .draft-actions { justify-content: flex-end; }
 .draft-actions .draft-approve { min-width: 120px; }
+.draft-actions .draft-reject { margin-left: auto; }
 .draft-unplaced { max-height: 20%; overflow-y: auto; }
 .draft-column { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; min-height: 0; }
 .draft-column > .draft-reference, .draft-column > .draft-text { flex: 1; min-height: 0; overflow: auto; }
@@ -6609,16 +6610,17 @@ input[type='checkbox']:focus-visible {
 .draft-block:hover .draft-cut, .draft-cut:focus-visible, [data-shell='mobile'] .draft-cut { opacity: 1; }
 .draft-tabs { display: flex; gap: var(--space-sm); }
 .draft-tabs button {
-  padding: 2px 8px;
+  padding: 4px 2px;
+  margin-right: var(--space-sm);
   background: none;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 0;
+  border-bottom: 1px solid transparent;
   color: var(--text-tertiary);
-  font-size: 11px;
-  font-family: var(--font-mono);
+  font-size: 13px;
   cursor: pointer;
 }
-.draft-tabs button[aria-selected='true'] { color: var(--text-primary); border-color: var(--text-secondary); }
+.draft-tabs button:hover { color: var(--text-primary); }
+.draft-tabs button[aria-selected='true'] { color: var(--text-primary); border-bottom-color: var(--accent); }
 .draft-list { gap: var(--space-md); }
 .draft-section { display: flex; flex-direction: column; gap: var(--space-sm); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
 .draft-section:last-child { border-bottom: none; }
@@ -8244,6 +8246,9 @@ section.draft-columns { flex: 1; min-height: 0; grid-template-columns: 3fr 2fr; 
 @media (hover: none) {
   .dialog-action, .dialog-action-primary { min-height: 44px; padding: 0 16px; }
 }
+
+.dialog-action.danger { color: var(--danger); }
+.dialog-action[aria-pressed='true'], .dialog-action-primary[aria-pressed='true'] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
 
 .base-select {
   padding: 3px 6px;
