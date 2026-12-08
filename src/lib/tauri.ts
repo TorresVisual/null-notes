@@ -411,6 +411,8 @@ export const api = {
     },
     readPage: (path: string) =>
       invoke<string>('read_pdf_page', { path }),
+    readSlide: (workspace: string, slidesPath: string, slide: number) =>
+      invoke<string>('read_slide_image', { workspace, slidesPath, slide }),
     findPage: (notePath: string, term: string) =>
       invoke<number | null>('find_pdf_page', { notePath, term }),
     hasTextLayer: (pdfPath: string) =>

@@ -21,6 +21,43 @@ pub async fn render_pages(
     }
 }
 
+/// PNG bytes of one page, counted from 1.
+pub fn render_slide(pdf_path: &Path, slide: usize) -> Result<Vec<u8>> {
+    #[cfg(feature = "pdf-native")]
+    {
+        let pdfium = bind_pdfium()?;
+        let doc = pdfium.load_pdf_from_file(pdf_path, None)?;
+        let index = slide
+            .checked_sub(1)
+            .and_then(|i| i.try_into().ok())
+            .ok_or_else(|| anyhow::anyhow!("there is no slide {slide}"))?;
+        let mut png = std::io::Cursor::new(Vec::new());
+        page_image(&doc.pages().get(index)?)?.write_to(&mut png, image::ImageFormat::Png)?;
+        Ok(png.into_inner())
+    }
+    #[cfg(not(feature = "pdf-native"))]
+    {
+        anyhow::bail!("PDF rendering requires the pdf-native feature: {pdf_path:?} #{slide}")
+    }
+}
+
+#[cfg(feature = "pdf-native")]
+fn page_image(page: &pdfium_render::prelude::PdfPage) -> Result<image::RgbaImage> {
+    let bitmap = page.render_with_config(
+        &pdfium_render::prelude::PdfRenderConfig::new()
+            .set_target_width(1700)
+            .set_maximum_height(2200),
+    )?;
+    // Building the PNG from raw RGBA bytes through our own `image` crate
+    // rather than `bitmap.as_image()` sidesteps pdfium-render's internal,
+    // separately-versioned `image` dependency, whose PNG encoder isn't
+    // compiled in by default (fails at runtime: "format Png is not
+    // supported" — a build-time-invisible mismatch, not a code bug here).
+    let (width, height) = (bitmap.width() as u32, bitmap.height() as u32);
+    image::RgbaImage::from_raw(width, height, bitmap.as_rgba_bytes())
+        .ok_or_else(|| anyhow::anyhow!("a rendered page had a mismatched pixel buffer size"))
+}
+
 // pdfium-render is a pure binding crate — the actual pdfium binary is a
 // separate download that has to sit somewhere findable at runtime. The
 // current working directory (what "./" resolves against) is reliable for
@@ -96,8 +133,6 @@ async fn render_pages_native(
     out_dir: &Path,
     progress: impl Fn(usize, usize),
 ) -> Result<Vec<PdfPage>> {
-    use pdfium_render::prelude::PdfRenderConfig;
-
     let pdfium = bind_pdfium()?;
 
     let doc = pdfium.load_pdf_from_file(pdf_path, None)?;
@@ -107,22 +142,8 @@ async fn render_pages_native(
     for (index, page) in doc.pages().iter().enumerate() {
         progress(index + 1, total);
 
-        let bitmap = page.render_with_config(
-            &PdfRenderConfig::new()
-                .set_target_width(1700)
-                .set_maximum_height(2200),
-        )?;
-
-        // Building the PNG from raw RGBA bytes through our own `image` crate
-        // rather than `bitmap.as_image()` sidesteps pdfium-render's internal,
-        // separately-versioned `image` dependency, whose PNG encoder isn't
-        // compiled in by default (fails at runtime: "format Png is not
-        // supported" — a build-time-invisible mismatch, not a code bug here).
-        let (width, height) = (bitmap.width() as u32, bitmap.height() as u32);
-        let rgba = bitmap.as_rgba_bytes();
-        let img = image::RgbaImage::from_raw(width, height, rgba).ok_or_else(|| {
-            anyhow::anyhow!("rendered page {index} had a mismatched pixel buffer size")
-        })?;
+        let img = page_image(&page)?;
+        let (width, height) = img.dimensions();
 
         let img_path = out_dir.join(format!("page-{index}.png"));
         img.save(&img_path)?;

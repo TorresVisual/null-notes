@@ -9,6 +9,7 @@ import { api } from '../lib/tauri'
 vi.mock('../lib/tauri', () => ({
   api: {
     notes: { open: vi.fn() },
+    pdf: { readSlide: vi.fn() },
     course: { draftVersions: vi.fn(), recordDraftVersion: vi.fn(), approveDraft: vi.fn(), draftFlags: vi.fn(), judgeDraft: vi.fn(), saveEvalCandidate: vi.fn() },
   },
 }))
@@ -34,6 +35,8 @@ beforeEach(() => {
   note.save.mockReset()
   note.flush.mockResolvedValue(undefined)
   vi.mocked(api.notes.open).mockResolvedValue(SLIDES)
+  // No stored PDF: the extracted slide text stands in.
+  vi.mocked(api.pdf.readSlide).mockRejectedValue('no source.pdf')
   vi.mocked(api.course.draftVersions).mockResolvedValue([EARLIER, DRAFT])
   vi.mocked(api.course.recordDraftVersion).mockResolvedValue(undefined)
   vi.mocked(api.course.approveDraft).mockResolvedValue(undefined)
@@ -46,11 +49,31 @@ afterEach(() => {
 })
 
 const section = (name: string) => screen.getByRole('region', { name })
+const next = () => userEvent.setup().click(screen.getByRole('button', { name: 'Next section' }))
 
 describe('DraftReview', () => {
+  it('shows the stored slide page of the section', async () => {
+    vi.mocked(api.pdf.readSlide).mockImplementation((_ws, _path, page) => Promise.resolve(`PAGE${page}`))
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    expect(await screen.findByRole('img', { name: 'Slide s1' })).toHaveAttribute('src', 'data:image/png;base64,PAGE1')
+    expect(api.pdf.readSlide).toHaveBeenCalledWith('/ws', '/ws/L3.md', 1)
+    await next()
+    expect(await screen.findByRole('img', { name: 'Slide s2' })).toHaveAttribute('src', 'data:image/png;base64,PAGE2')
+  })
+
+  it('shows one section at a time and moves on once it is approved', async () => {
+    render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+    await screen.findByText('Intro slide')
+    expect(screen.queryByRole('region', { name: 'Section s2' })).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Approve' }))
+    expect(section('Section s2')).toBeInTheDocument()
+  })
+
   it('shows each section beside the slides it cites', async () => {
     render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
     await screen.findByText('Intro slide')
+    await next()
+    await screen.findByText('Proof slide')
     const s2 = within(section('Section s2'))
     expect(s2.getByText('Proof slide')).toBeInTheDocument()
     expect(s2.getByText(/Proof draft\./)).toBeInTheDocument()
@@ -60,6 +83,7 @@ describe('DraftReview', () => {
     vi.mocked(api.course.saveEvalCandidate).mockResolvedValue('/data/eval-candidates/c1')
     render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
     await screen.findByText('Intro slide')
+    await next()
     await userEvent.click(within(section('Section s2')).getByRole('button', { name: 'Save as test case' }))
     expect(api.course.saveEvalCandidate).toHaveBeenCalledWith('/ws', '/ws/L3.md', expect.stringContaining('Proof draft.'))
     expect(await screen.findByText(/\/data\/eval-candidates\/c1/)).toBeInTheDocument()
@@ -68,6 +92,7 @@ describe('DraftReview', () => {
   it('compares with the previous version on its own tab', async () => {
     render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
     await userEvent.setup().click(await screen.findByRole('tab', { name: 'Previous version' }))
+    await next()
     expect(within(section('Section s2')).getByText(/Proof earlier\./)).toBeInTheDocument()
   })
 
@@ -78,9 +103,9 @@ describe('DraftReview', () => {
     const approveNote = await screen.findByRole('button', { name: 'Approve note' })
     expect(approveNote).toBeDisabled()
 
-    await user.click(within(section('Section s1')).getByRole('button', { name: 'Approve' }))
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
     expect(approveNote).toBeDisabled()
-    await user.click(within(section('Section s2')).getByRole('button', { name: 'Approve' }))
+    await user.click(screen.getByRole('button', { name: 'Approve' }))
     expect(approveNote).toBeEnabled()
     expect(api.course.approveDraft).not.toHaveBeenCalled()
 
@@ -93,6 +118,7 @@ describe('DraftReview', () => {
     note.content = DRAFT.replace('Intro draft.', 'Edited by hand.')
     render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
     await screen.findByRole('tab', { name: 'Previous version' })
+    await next()
     await userEvent.setup().click(within(section('Section s2')).getByRole('button', { name: 'Reject' }))
 
     await waitFor(() => expect(note.save).toHaveBeenCalled())
@@ -105,6 +131,7 @@ describe('DraftReview', () => {
   it('does not add a version when the rejected text is already the latest one', async () => {
     render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
     await screen.findByRole('tab', { name: 'Previous version' })
+    await next()
     await userEvent.setup().click(within(section('Section s2')).getByRole('button', { name: 'Reject' }))
     await waitFor(() => expect(note.save).toHaveBeenCalled())
     expect(api.course.recordDraftVersion).not.toHaveBeenCalled()
@@ -116,7 +143,8 @@ describe('DraftReview', () => {
 
     async function approveAllSections(user: ReturnType<typeof userEvent.setup>) {
       for (const name of ['Section s1', 'Section s2']) {
-        await user.click(within(section(name)).getByRole('button', { name: 'Approve' }))
+        expect(section(name)).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Approve' }))
       }
     }
 
@@ -124,11 +152,13 @@ describe('DraftReview', () => {
       vi.mocked(api.course.draftFlags).mockResolvedValue([check])
       const user = userEvent.setup()
       render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
-      await within(section('Section s2')).findByText(/Check · s2 · number: 42/)
+      await screen.findByRole('button', { name: '1 flag to resolve' })
       await approveAllSections(user)
       const approveNote = screen.getByRole('button', { name: 'Approve note' })
       expect(approveNote).toBeDisabled()
 
+      await user.click(screen.getByRole('button', { name: '1 flag to resolve' }))
+      expect(within(section('Section s2')).getByText(/Check · s2 · number: 42/)).toBeInTheDocument()
       await user.click(within(section('Section s2')).getByRole('button', { name: 'Override' }))
       expect(approveNote).toBeEnabled()
       await user.click(approveNote)

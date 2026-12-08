@@ -440,6 +440,7 @@ pub fn run() {
             commands::pdf::import_pdf_pages,
             commands::pdf::store_source_pdf,
             commands::pdf::read_pdf_page,
+            commands::pdf::read_slide_image,
             commands::pdf::find_pdf_page,
             commands::pdf::import_pdf_markdown,
             commands::pdf::pdf_has_text_layer,

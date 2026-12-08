@@ -6652,10 +6652,22 @@ input[type='checkbox']:focus-visible {
 
 /* Draft review — .settings-panel chrome, .trash-action buttons, .course-counts labels. */
 .draft-review {
-  width: min(960px, calc(100vw - 40px));
-  max-height: min(760px, calc(100vh - 60px));
+  width: calc(100vw - 40px);
   max-width: calc(100vw - 40px);
+  height: calc(100vh - 40px);
+  max-height: calc(100vh - 40px);
 }
+.draft-toolbar, .draft-pager, .draft-slides, .draft-actions { display: flex; align-items: center; gap: var(--space-sm); }
+.draft-toolbar { justify-content: space-between; }
+.draft-pager .course-counts { padding: 0; }
+.draft-slides { flex-wrap: wrap; }
+.draft-actions { justify-content: flex-end; }
+.draft-actions .draft-approve { min-width: 120px; }
+.draft-unplaced { max-height: 20%; overflow-y: auto; }
+.draft-column { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; min-height: 0; }
+.draft-column > .draft-reference, .draft-column > .draft-text { flex: 1; min-height: 0; overflow: auto; }
+.draft-column > .draft-flags { max-height: 35%; overflow-y: auto; }
+.draft-slide { width: 100%; height: 100%; object-fit: contain; }
 .draft-tabs { display: flex; gap: var(--space-sm); }
 .draft-tabs button {
   padding: 2px 8px;
@@ -6674,6 +6686,7 @@ input[type='checkbox']:focus-visible {
 .draft-section-head { display: flex; align-items: center; gap: var(--space-sm); }
 .draft-section-head .course-counts { flex: 1; padding: 0; }
 .draft-columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+section.draft-columns { flex: 1; min-height: 0; grid-template-columns: 3fr 2fr; grid-template-rows: minmax(0, 1fr); }
 .draft-reference, .draft-text { min-width: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-sunken); }
 .draft-text { background: var(--bg-raised); }
 .draft-item-text { margin: 0; padding: var(--space-sm); color: var(--text-primary); font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical; }
@@ -6692,8 +6705,9 @@ input[type='checkbox']:focus-visible {
 .concept-locked circle { stroke: var(--text-tertiary); stroke-dasharray: 3 2; }
 .concept-locked text { fill: var(--text-tertiary); }
 .concept-mastered circle, .concept-mastered:hover circle { fill: var(--accent); }
-.draft-footer { display: flex; align-items: center; justify-content: space-between; }
-.draft-footer .course-counts { padding: 0; }
+.draft-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); }
+.draft-footer .course-counts { padding: 0; margin-right: auto; }
+[data-shell='mobile'] section.draft-columns { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .trash-action:disabled { opacity: 0.5; cursor: default; }
 .trash-action[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
 

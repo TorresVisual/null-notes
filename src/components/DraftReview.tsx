@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
 import { anchorText, propertyOf, rejectSection, splitDraft } from '../lib/draftSections'
@@ -11,6 +11,7 @@ import { useNotesStore } from '../store/notes'
 import { useWorkspaceStore } from '../store/workspace'
 import { EmbedBody } from '../editor/extensions/NoteEmbedView'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+import { SlidePage } from './SlidePage'
 
 interface DraftReviewProps {
   path: string
@@ -33,6 +34,8 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [overridden, setOverridden] = useState<string[]>([])
   const [judging, setJudging] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
+  const [index, setIndex] = useState(0)
+  const [picked, setPicked] = useState<string | null>(null)
 
   const slidesPath = (() => {
     const name = propertyOf(note.content, 'slides')
@@ -70,6 +73,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const open = flags.filter((f) => !overridden.includes(f.key))
   const allApproved = sections.every((s) => approved.includes(s.id)) && open.length === 0
   const unplaced = flags.filter((f) => !sections.some((s) => s.ids.includes(f.anchor)))
+
+  const current = Math.max(0, Math.min(index, sections.length - 1))
+  const section = sections[current]
+  const slide = section && (picked && section.ids.includes(picked) ? picked : section.ids[0])
+  const flagged = sections.findIndex((s) => open.some((f) => s.ids.includes(f.anchor)))
 
   function override(flag: DraftFlag) {
     setOverridden((now) => (now.includes(flag.key) ? now.filter((k) => k !== flag.key) : [...now, flag.key]))
@@ -113,7 +121,15 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
 
   function approve(section: DraftSection) {
     const id = section.id
-    setApproved((now) => (now.includes(id) ? now.filter((a) => a !== id) : [...now, id]))
+    if (approved.includes(id)) {
+      setApproved((now) => now.filter((a) => a !== id))
+      return
+    }
+    setApproved((now) => [...now, id])
+    const waiting = (s: DraftSection) => s.id !== id && !approved.includes(s.id)
+    const after = sections.findIndex((s, i) => i > current && waiting(s))
+    const target = after >= 0 ? after : sections.findIndex(waiting)
+    if (target >= 0) setIndex(target)
   }
 
   async function reject(section: DraftSection) {
@@ -159,12 +175,35 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
       .join('\n\n')
   }
 
-  const emptyReference =
-    view === 'versions' ? 'This section is new in this version.' : slides === null ? 'The slides were not found.' : 'No text on these slides.'
+  function referencePane(section: DraftSection) {
+    const source = reference(section)
+    const empty =
+      view === 'versions' ? 'This section is new in this version.' : slides === null ? 'The slides were not found.' : 'No text on these slides.'
+    const text = source ? (
+      <div className="note-editor">
+        <EmbedBody key={source} markdown={source} path={path} />
+      </div>
+    ) : (
+      <p className="template-empty-hint">{empty}</p>
+    )
+    if (view === 'versions' || !workspace || !slidesPath || !slide) return text
+    return <SlidePage key={slide} workspace={workspace} slidesPath={slidesPath} slide={slide} fallback={text} />
+  }
+
+  function step(by: number) {
+    setIndex(Math.max(0, Math.min(current + by, sections.length - 1)))
+  }
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="settings-panel draft-review" showCloseButton={false}>
+      <DialogContent
+        className="settings-panel draft-review"
+        showCloseButton={false}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') step(-1)
+          if (e.key === 'ArrowRight') step(1)
+        }}
+      >
         <div className="settings-panel-header">
           <DialogTitle asChild>
             <h2>Review draft</h2>
@@ -173,65 +212,83 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
             <X size={16} />
           </button>
         </div>
-        <div className="draft-tabs" role="tablist">
-          <button role="tab" aria-selected={view === 'slides'} onClick={() => setView('slides')}>
-            Slides
-          </button>
-          {base !== null && (
-            <button role="tab" aria-selected={view === 'versions'} onClick={() => setView('versions')}>
-              Previous version
+        <div className="draft-toolbar">
+          <div className="draft-tabs" role="tablist">
+            <button role="tab" aria-selected={view === 'slides'} onClick={() => setView('slides')}>
+              Slides
             </button>
+            {base !== null && (
+              <button role="tab" aria-selected={view === 'versions'} onClick={() => setView('versions')}>
+                Previous version
+              </button>
+            )}
+          </div>
+          {section && (
+            <div className="draft-pager">
+              <button className="trash-action" aria-label="Previous section" title="Previous section (←)" disabled={current === 0} onClick={() => step(-1)}>
+                <ChevronLeft size={14} />
+              </button>
+              <span className="course-counts">
+                Section {current + 1} of {sections.length}
+              </span>
+              <button className="trash-action" aria-label="Next section" title="Next section (→)" disabled={current === sections.length - 1} onClick={() => step(1)}>
+                <ChevronRight size={14} />
+              </button>
+            </div>
           )}
         </div>
-        <div className="settings-panel-body draft-list">
-          {saved && <p className="template-empty-hint" role="status">Saved a candidate test case to {saved}</p>}
-          {error && <p className="template-empty-hint" role="alert">{error}</p>}
-          {sections.length === 0 && !note.isLoading && (
-            <p className="template-empty-hint">This draft has no slide-anchored sections to review.</p>
-          )}
-          {unplaced.length > 0 && (
-            <section className="draft-section" aria-label="Flags without a section">
-              {flagList(unplaced)}
-            </section>
-          )}
-          {sections.map((section) => {
-            const id = section.id
-            const done = approved.includes(id)
-            const source = reference(section)
-            return (
-              <section key={id} className="draft-section" aria-label={`Section ${section.ids.join(', ')}`}>
-                <div className="draft-section-head">
-                  <span className="course-counts">{section.ids.join(' · ')}</span>
-                  <button className="trash-action" onClick={() => approve(section)} aria-pressed={done}>
-                    {done ? 'Approved' : 'Approve'}
+        {saved && <p className="template-empty-hint" role="status">Saved a candidate test case to {saved}</p>}
+        {error && <p className="template-empty-hint" role="alert">{error}</p>}
+        {sections.length === 0 && !note.isLoading && (
+          <p className="template-empty-hint">This draft has no slide-anchored sections to review.</p>
+        )}
+        {unplaced.length > 0 && (
+          <section className="draft-unplaced" aria-label="Flags without a section">
+            {flagList(unplaced)}
+          </section>
+        )}
+        {section && (
+          <section className="draft-columns" aria-label={`Section ${section.ids.join(', ')}`}>
+            <div className="draft-column">
+              <div className="draft-slides">
+                {section.ids.map((id) => (
+                  <button key={id} className="trash-action" aria-pressed={view === 'slides' && id === slide} disabled={view === 'versions'} onClick={() => setPicked(id)}>
+                    {id}
                   </button>
-                  <button className="trash-action danger" onClick={() => void reject(section)}>
-                    Reject
+                ))}
+              </div>
+              <div className="draft-reference">{referencePane(section)}</div>
+            </div>
+            <div className="draft-column">
+              {flagList(flags.filter((f) => section.ids.includes(f.anchor)))}
+              <div className="draft-text note-editor">
+                <EmbedBody key={section.text} markdown={section.text} path={path} />
+              </div>
+              <div className="draft-actions">
+                {slidesPath && (
+                  <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
+                    Save as test case
                   </button>
-                  {slidesPath && (
-                    <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
-                      Save as test case
-                    </button>
-                  )}
-                </div>
-                {flagList(flags.filter((f) => section.ids.includes(f.anchor)))}
-                <div className="draft-columns">
-                  <div className="draft-reference">
-                    {source ? <EmbedBody key={source} markdown={source} path={path} /> : <p className="template-empty-hint">{emptyReference}</p>}
-                  </div>
-                  <div className="draft-text">
-                    <EmbedBody key={section.text} markdown={section.text} path={path} />
-                  </div>
-                </div>
-              </section>
-            )
-          })}
-        </div>
+                )}
+                <button className="trash-action danger" onClick={() => void reject(section)}>
+                  Reject
+                </button>
+                <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
+                  {approved.includes(section.id) ? 'Approved' : 'Approve'}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
         <div className="settings-panel-footer draft-footer">
           <span className="course-counts">
             {approved.length} of {sections.length} sections approved
-            {open.length > 0 && ` · ${open.length} flag${open.length === 1 ? '' : 's'} to resolve`}
           </span>
+          {open.length > 0 && (
+            <button className="trash-action" disabled={flagged < 0} onClick={() => setIndex(flagged)}>
+              {open.length} flag{open.length === 1 ? '' : 's'} to resolve
+            </button>
+          )}
           {slidesPath && (
             <button className="trash-action" disabled={judging} onClick={() => void runJudge()}>
               {judging ? 'Checking…' : 'Run AI check'}

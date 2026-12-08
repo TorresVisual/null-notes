@@ -158,6 +158,23 @@ pub async fn import_pdf_markdown(
     Ok(imported)
 }
 
+/// One slide (1-based, as in `<!--sN-->`) of a lecture's stored PDF, as a
+/// base64 PNG. Rendered on demand, so nothing extra lands in the workspace.
+#[tauri::command]
+pub async fn read_slide_image(
+    workspace: String,
+    slides_path: String,
+    slide: usize,
+) -> Result<String, String> {
+    super::notes::require_within_workspace(&workspace, &slides_path)?;
+    let pdf = Path::new(&pdf_dir_for(&slides_path)).join(SOURCE_PDF_FILE);
+    let png = tokio::task::spawn_blocking(move || crate::pdf::renderer::render_slide(&pdf, slide))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    Ok(base64::engine::general_purpose::STANDARD.encode(png))
+}
+
 #[tauri::command]
 pub async fn read_pdf_page(path: String) -> Result<String, String> {
     let bytes = tokio::fs::read(&path).await.map_err(|e| e.to_string())?;
