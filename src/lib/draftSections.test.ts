@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anchorText, editSection, sectionBody, joinDraft, propertyOf, rejectSection, splitDraft } from './draftSections'
+import { anchorText, blocksOf, cutBlock, cutSection, isCut, restoreSection, editSection, sectionBody, joinDraft, propertyOf, rejectSection, splitDraft } from './draftSections'
 
 const DRAFT =
   '---\nstatus: draft\nslides: L3\n---\n\n# Halting\n\n' +
@@ -64,6 +64,58 @@ describe('editing a section', () => {
   it('keeps CRLF line endings', () => {
     const crlf = text.replace(/\n/g, '\r\n')
     expect(editSection(crlf, 0, '## One\n\nNew.')).toBe(crlf.replace('Old.', 'New.'))
+  })
+})
+
+describe('cutting', () => {
+  const text = '<!--s1-->\n<!--src:ai-->\n## One\n\n- a\n- b\n\n```\nx\n\ny\n```\n\n<!--s2-->\nTwo.\n'
+
+  it('splits a section into headings, list items and whole fences', () => {
+    expect(blocksOf(sectionBody(text, 0)).map((b) => b.text)).toEqual(['## One', '- a', '- b', '```\nx\n\ny\n```'])
+  })
+
+  it('removes one block and nothing else', () => {
+    const cut = cutBlock(text, 0, 1)
+    expect(cut).toBe(text.replace('- a\n', ''))
+    expect(isCut(splitDraft(cut).sections[0]?.text ?? '')).toBe(false)
+  })
+
+  it('leaves only the anchors and the marker of a section that is not needed', () => {
+    const cut = cutSection(text, 0)
+    expect(cut).toBe('<!--s1-->\n<!--cut-->\n\n<!--s2-->\nTwo.\n')
+    expect(isCut(splitDraft(cut).sections[0]?.text ?? '')).toBe(true)
+    expect(splitDraft(cut).sections).toHaveLength(2)
+  })
+
+  it('counts a section as cut once its last block goes', () => {
+    expect(cutBlock('<!--s1-->\nOnly.\n', 0, 0)).toBe('<!--s1-->\n<!--cut-->\n')
+  })
+
+  it('keeps the next section apart when a cut section gets new words', () => {
+    expect(editSection(cutSection(text, 0), 0, 'New')).toBe('<!--s1-->\nNew\n\n<!--s2-->\nTwo.\n')
+  })
+
+  it('keeps display maths whole', () => {
+    expect(blocksOf('$$\na\n\n+ b\n$$').map((b) => b.text)).toEqual(['$$\na\n\n+ b\n$$'])
+  })
+
+  it('takes a provenance line away with the block under it', () => {
+    const marked = '<!--s1-->\n<!--src:ai-->\nA\n\n<!--src:ai-->\nB\n\nC\n'
+    expect(cutBlock(marked, 0, 1)).toBe('<!--s1-->\n<!--src:ai-->\nA\n\nC\n')
+    expect(cutBlock(marked, 0, 0)).toBe('<!--s1-->\n<!--src:ai-->\nB\n\nC\n')
+  })
+
+  it('keeps the callouts about the whole lecture and the definitions', () => {
+    const last = '<!--s1-->\nWords[^1].\n\n[^1]: Source\n\n<!--src:ai-->\n> [!question] Unclear in the slides\n> - x\n'
+    const cut = cutSection(last, 0)
+    expect(cut).not.toContain('Words')
+    expect(cut).toContain('<!--src:ai-->\n> [!question] Unclear in the slides\n> - x')
+    expect(cut).toContain('[^1]: Source')
+  })
+
+  it('puts a section back as it was', () => {
+    const before = splitDraft(text).sections[0]?.text ?? ''
+    expect(restoreSection(cutSection(text, 0), 0, before)).toBe(text)
   })
 })
 

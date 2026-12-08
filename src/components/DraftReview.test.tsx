@@ -168,6 +168,32 @@ describe('DraftReview', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('changed while you were editing')
   })
 
+  describe('cutting', () => {
+    beforeEach(() => note.save.mockImplementation((next: string) => void (note.content = next)))
+
+    it('cuts a section that is not needed, counts it done and can undo it', async () => {
+      const user = userEvent.setup()
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await user.click(await screen.findByRole('button', { name: 'Not needed' }))
+      expect(note.content).toContain('<!--s1-->\n<!--cut-->')
+      expect(note.content).not.toContain('Intro draft.')
+      expect(section('Section s2')).toBeInTheDocument()
+      expect(screen.getByText('1 of 2 sections approved')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Previous section' }))
+      await user.click(screen.getByRole('button', { name: 'Undo cut' }))
+      expect(note.content).toBe(DRAFT)
+    })
+
+    it('cuts a single block', async () => {
+      note.content = DRAFT.replace('Intro draft.', 'Keep me.\n\nDrop me.')
+      render(<DraftReview path="/ws/Halting.md" onClose={vi.fn()} />)
+      await userEvent.setup().click(await screen.findByRole('button', { name: 'Cut: Drop me.' }))
+      expect(note.content).toContain('Keep me.')
+      expect(note.content).not.toContain('Drop me.')
+    })
+  })
+
   describe('fidelity flags', () => {
     const check = { key: 'check:s2:number:42', layer: 'check', anchor: 's2', kind: 'number', severity: null, text: '42' } as const
     const judge = { key: 'judge:s1:invention:x', layer: 'judge', anchor: 's1', kind: 'invention', severity: 'high', text: 'claims x' } as const

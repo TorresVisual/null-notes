@@ -74,7 +74,9 @@ pub fn from_judge(findings: &[judge::Finding]) -> Vec<Flag> {
 pub async fn judge(course: &Course, slides: &str, draft: &str) -> Result<Vec<Flag>, AiError> {
     let ai = Ai::for_course(course, ClaudeCli::new(None))?;
     let flagged = flagged_slides(slides);
-    let found = judge::judge(&ai, slides, draft, &flagged, &HashMap::new()).await?;
+    let mut found = judge::judge(&ai, slides, draft, &flagged, &HashMap::new()).await?;
+    let cut = fidelity::cut_slides(draft);
+    found.retain(|f| f.kind != judge::Kind::Omission || !cut.contains(&f.anchor));
     Ok(from_judge(&found))
 }
 

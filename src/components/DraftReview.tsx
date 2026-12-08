@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { api } from '../lib/tauri'
 import { failure } from '../lib/failure'
-import { anchorText, editSection, propertyOf, rejectSection, sectionBody, splitDraft } from '../lib/draftSections'
+import { anchorText, blocksOf, cutBlock, cutSection, editSection, isCut, propertyOf, rejectSection, restoreSection, sectionBody, sourceMarker, splitDraft } from '../lib/draftSections'
 import type { DraftSection } from '../lib/draftSections'
 import type { DraftFlag } from '../types'
 import { resolveWikiLink } from '../lib/wikiLinkResolve'
@@ -12,6 +12,7 @@ import { useWorkspaceStore } from '../store/workspace'
 import { EmbedBody } from '../editor/extensions/NoteEmbedView'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { SlidePage } from './SlidePage'
+import { DraftBlocks } from './DraftBlocks'
 
 interface DraftReviewProps {
   path: string
@@ -41,6 +42,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   const [typed, setTyped] = useState<string | null>(null)
   const editing = typed !== null
   const editedFrom = useRef('')
+  const [cuts, setCuts] = useState<{ index: number; before: string; after: string }[]>([])
 
   const slidesPath = (() => {
     const name = propertyOf(note.content, 'slides')
@@ -74,9 +76,12 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
   }, [workspace, path, slidesPath, note.content, note.isLoading])
 
   const { sections } = splitDraft(note.content)
-  const flags = [...checkFlags, ...judgeFlags]
+  // The AI check ran before a cut may have been made.
+  const cutAnchors = sections.filter((s) => isCut(s.text)).flatMap((s) => s.ids)
+  const flags = [...checkFlags, ...judgeFlags.filter((f) => !(f.kind === 'omission' && cutAnchors.includes(f.anchor)))]
   const open = flags.filter((f) => !overridden.includes(f.key))
-  const allApproved = sections.every((s) => approved.includes(s.id)) && open.length === 0
+  const isDone = (s: DraftSection) => approved.includes(s.id) || isCut(s.text)
+  const allApproved = sections.every(isDone) && open.length === 0
   const unplaced = flags.filter((f) => !sections.some((s) => s.ids.includes(f.anchor)))
 
   const current = Math.max(0, Math.min(index, sections.length - 1))
@@ -131,7 +136,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
       return
     }
     setApproved((now) => [...now, id])
-    const waiting = (s: DraftSection) => s.id !== id && !approved.includes(s.id)
+    advance(id)
+  }
+
+  function advance(from: string) {
+    const waiting = (s: DraftSection) => s.id !== from && !isDone(s)
     const after = sections.findIndex((s, i) => i > current && waiting(s))
     const target = after >= 0 ? after : sections.findIndex(waiting)
     if (target >= 0) setIndex(target)
@@ -145,6 +154,8 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
         await api.course.recordDraftVersion(workspace, path, note.content)
       }
       note.save(rejectSection(note.content, base, section.ids[0] ?? section.id))
+      // A reject can drop a section, which moves the positions undo relies on.
+      setCuts([])
     } catch (err) {
       setError(failure('reject the section', err))
     }
@@ -193,6 +204,23 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
     )
     if (view === 'versions' || !workspace || !slidesPath || !slide) return text
     return <SlidePage key={slide} workspace={workspace} slidesPath={slidesPath} slide={slide} fallback={text} />
+  }
+
+  function cut(next: string) {
+    const before = section?.text
+    const after = splitDraft(next).sections[current]?.text
+    if (before === undefined || after === undefined) return
+    setCuts((now) => [...now, { index: current, before, after }])
+    note.save(next)
+  }
+
+  const lastCut = [...cuts].reverse().find((c) => c.index === current)
+
+  // Only onto the text the cut left, so a later edit is never overwritten.
+  function undoCut() {
+    if (!lastCut || section?.text !== lastCut.after) return
+    setCuts((now) => now.filter((c) => c !== lastCut))
+    note.save(restoreSection(note.content, current, lastCut.before))
   }
 
   function saveEdit() {
@@ -281,7 +309,10 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                 <textarea className="draft-text draft-item-text draft-editor" aria-label="Section text" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
               ) : (
                 <div className="draft-text note-editor">
-                  <EmbedBody key={section.text} markdown={section.text} path={path} />
+                  {isCut(section.text) && <p className="template-empty-hint">Cut as not needed.</p>}
+                  {blocksOf(sectionBody(note.content, current)).length > 0 && (
+                    <DraftBlocks body={sectionBody(note.content, current)} marker={sourceMarker(section.text)} path={path} onCut={(block) => cut(cutBlock(note.content, current, block))} />
+                  )}
                 </div>
               )}
               {editing ? (
@@ -302,6 +333,11 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                   }}>
                     Edit
                   </button>
+                  {lastCut && lastCut.after === section.text && (
+                    <button className="trash-action" onClick={undoCut}>
+                      Undo cut
+                    </button>
+                  )}
                   {slidesPath && (
                     <button className="trash-action" onClick={() => void saveCase(section)} title="Keep this section and its slides as a candidate test case for note generation">
                       Save as test case
@@ -310,9 +346,23 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
                   <button className="trash-action danger" onClick={() => void reject(section)}>
                     Reject
                   </button>
-                  <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
-                    {approved.includes(section.id) ? 'Approved' : 'Approve'}
-                  </button>
+                  {!isCut(section.text) && (
+                    <>
+                      <button
+                        className="trash-action"
+                        title="Leave this section out of the note"
+                        onClick={() => {
+                          cut(cutSection(note.content, current))
+                          advance(section.id)
+                        }}
+                      >
+                        Not needed
+                      </button>
+                      <button className="trash-action draft-approve" onClick={() => approve(section)} aria-pressed={approved.includes(section.id)}>
+                        {approved.includes(section.id) ? 'Approved' : 'Approve'}
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -320,7 +370,7 @@ export function DraftReview({ path, onClose }: DraftReviewProps) {
         )}
         <div className="settings-panel-footer draft-footer">
           <span className="course-counts">
-            {approved.length} of {sections.length} sections approved
+            {sections.filter(isDone).length} of {sections.length} sections approved
           </span>
           {open.length > 0 && (
             <button className="trash-action" disabled={editing || flagged < 0} onClick={() => setIndex(flagged)}>

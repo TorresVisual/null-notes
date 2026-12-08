@@ -49,6 +49,18 @@ pub(super) fn sections(note: &str) -> Vec<(Vec<String>, String)> {
     out
 }
 
+/// Slides the student left out in the draft review: every section citing them
+/// is cut, so what is missing there is missing on purpose.
+pub(super) fn cut_slides(note: &str) -> Vec<String> {
+    let (cut, kept): (Vec<_>, Vec<_>) = sections(note)
+        .into_iter()
+        .partition(|(_, text)| text.lines().any(|l| l.trim() == "<!--cut-->"));
+    cut.into_iter()
+        .flat_map(|(anchors, _)| anchors)
+        .filter(|a| !kept.iter().any(|(anchors, _)| anchors.contains(a)))
+        .collect()
+}
+
 #[allow(clippy::expect_used)]
 fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("static pattern")
@@ -143,9 +155,10 @@ fn facts(slide: &str) -> Facts {
 /// checked against the sections of `note` that cite it.
 pub fn check(slides: &str, note: &str, flagged: &[String]) -> Vec<Finding> {
     let sections = sections(note);
+    let cut = cut_slides(note);
     let mut findings = Vec::new();
     for slide in split_slides(slides) {
-        if flagged.contains(&slide.anchor) {
+        if flagged.contains(&slide.anchor) || cut.contains(&slide.anchor) {
             continue;
         }
         let text: String = sections
@@ -209,6 +222,16 @@ mod tests {
         assert_eq!(
             kinds(&check(slides, note, &[])),
             [("s2", &Kind::NoSection, "")]
+        );
+    }
+
+    #[test]
+    fn slides_the_student_cut_from_are_not_reported_as_missing() {
+        let slides = "<!--s1-->\nAbout 42\n\n<!--s2-->\nAbout 7\n";
+        let note = "<!--s1-->\n<!--cut-->\n\n<!--s2-->\n<!--cut-->\n\n<!--s2-->\nAbout.\n";
+        assert_eq!(
+            kinds(&check(slides, note, &[])),
+            [("s2", &Kind::Number, "7")]
         );
     }
 

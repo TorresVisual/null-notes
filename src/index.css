@@ -6669,6 +6669,14 @@ input[type='checkbox']:focus-visible {
 .draft-column > .draft-flags { max-height: 35%; overflow-y: auto; }
 .draft-slide { width: 100%; height: 100%; object-fit: contain; }
 .draft-editor.draft-item-text { resize: none; font-size: 13px; }
+.draft-block { display: flex; align-items: flex-start; gap: var(--space-xs); padding: 5px var(--space-xs) 5px 0; }
+.draft-actions { flex-wrap: wrap; }
+.draft-actions button { white-space: nowrap; }
+.draft-block > .note-embed-body { flex: 1; min-width: 0; padding-block: 0; }
+.draft-block:first-child { padding-top: var(--space-sm); }
+.draft-cut { flex: none; opacity: 0; }
+.draft-block:hover { background: var(--bg-hover); }
+.draft-block:hover .draft-cut, .draft-cut:focus-visible, [data-shell='mobile'] .draft-cut { opacity: 1; }
 .draft-tabs { display: flex; gap: var(--space-sm); }
 .draft-tabs button {
   padding: 2px 8px;
