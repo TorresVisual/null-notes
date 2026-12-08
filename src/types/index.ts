@@ -473,3 +473,16 @@ export interface PrinterInfo {
 }
 
 export type StudyKind = 'recall' | 'exercises' | 'flashcards'
+
+export type LessonStatus = 'known' | 'shaky' | 'new'
+
+export interface LessonEntry {
+  concept: string
+  status: LessonStatus
+  wrong: string
+}
+
+export interface LessonParsed {
+  entries: LessonEntry[]
+  rejected: string[]
+}

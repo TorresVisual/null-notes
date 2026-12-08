@@ -27,6 +27,7 @@ vi.mock('../lib/tauri', () => ({
       generate: vi.fn(),
       status: vi.fn(async () => []),
       courseMastery: vi.fn(async () => []),
+      lessonPrompt: vi.fn(),
     },
   },
 }))
@@ -425,5 +426,19 @@ describe('CourseOverview lecture status', () => {
     expect(screen.getByRole('heading', { name: 'Algebra' })).toBeInTheDocument()
     expect(screen.getByText('No lectures yet.')).toBeInTheDocument()
     expect(api.course.status).toHaveBeenLastCalledWith('/ws', '/ws/Algebra')
+  })
+})
+
+describe('CourseOverview lesson prompt', () => {
+  it('copies the prompt of a lecture, with AI off too', async () => {
+    vi.mocked(api.course.list).mockResolvedValue([{ ...course, ai: false }])
+    vi.mocked(api.course.lessonPrompt).mockResolvedValue('Go through this note')
+    const user = userEvent.setup()
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+    render(<CourseOverview onClose={vi.fn()} />)
+    await choose('Basics', 'Copy lesson prompt', user)
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('Go through this note'))
+    expect(api.course.lessonPrompt).toHaveBeenCalledWith('/ws', '/ws/Logic/Basics.md')
+    cleanup()
   })
 })

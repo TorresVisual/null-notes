@@ -19,6 +19,8 @@ import { MasteryView } from './MasteryView'
 import { ItemReview } from './ItemReview'
 import { RecallRunner } from './RecallRunner'
 import { ExamRunner } from './ExamRunner'
+import { LessonResult } from './LessonResult'
+import { writeToClipboard } from '../lib/clipboard'
 import { useImportLecture } from '../hooks/useImportLecture'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
 import { LectureTable, STUDY_KINDS } from './LectureTable'
@@ -56,6 +58,7 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
   const [examining, setExamining] = useState<CourseSummary | null>(null)
   const [pastExams, setPastExams] = useState<string[]>([])
   const [mastery, setMastery] = useState<string | null>(null)
+  const [pasting, setPasting] = useState<{ path: string; title: string } | null>(null)
 
   const importLecture = useImportLecture()
   const [confirming, setConfirming] = useState<{ path: string; plan: LecturePlan; imported: boolean } | null>(null)
@@ -156,6 +159,18 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
       setError(failure(`generate ${item}s`, err))
     } finally {
       setGenerating(false)
+    }
+  }
+
+  async function copyLesson(lecture: { path: string; title: string }) {
+    if (!workspace) return
+    setError(null)
+    setStatus(null)
+    try {
+      await writeToClipboard(await api.course.lessonPrompt(workspace, lecture.path))
+      setStatus(`Lesson prompt for ${lecture.title} copied. Paste it into your chat, then bring the result back with Paste lesson result.`)
+    } catch (err) {
+      setError(failure('copy the lesson prompt', err))
     }
   }
 
@@ -367,6 +382,8 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
                     onOpen={(lecture) => openLecture(lecture.path)}
                     onStep={(lecture, step) => takeStep(lecture, step, course.path)}
                     onAttach={(lecture) => void attach(lecture.path)}
+                    onCopyLesson={(lecture) => void copyLesson(lecture)}
+                    onPasteLesson={setPasting}
                     onExtract={(lecture) => void extractConcepts(lecture, course.path)}
                     onProcess={(lecture) => void planLecture(lecture)}
                     onGenerate={(lecture, kind) => void generate(lecture, kind)}
@@ -421,6 +438,16 @@ export function CourseOverview({ onClose }: CourseOverviewProps) {
             coursePath={examining.path}
             lectures={[...examining.lectures.map((l) => l.path.replace(/^.*[\\/]/, '').replace(/\.md$/, '')), ...pastExams]}
             onClose={() => setExamining(null)}
+          />
+        )}
+        {pasting && (
+          <LessonResult
+            lecture={pasting}
+            onClose={() => setPasting(null)}
+            onRecorded={() => {
+              setStatus(`Lesson on ${pasting.title} recorded.`)
+              setPasting(null)
+            }}
           />
         )}
         {mastery && <MasteryView coursePath={mastery} onClose={() => setMastery(null)} />}

@@ -4,6 +4,7 @@ pub mod anki;
 pub mod cheat_sheet;
 pub mod game;
 pub mod glossary;
+pub mod lesson;
 pub mod mastery;
 pub mod practice;
 pub mod queue;

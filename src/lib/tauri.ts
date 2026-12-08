@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { BaseRow, PropertiesResult, PropertyEdit, NoteMetadata, WorkspaceState, WorkspaceTree, SearchPage, SearchSort, AppSettings, GraphLink, GraphTag, RepoMode, CommitOutcome, PushOutcome, PullOutcome, RebaseOutcome, RepoInitOutcome, TemplateMetadata, CrossRefTarget, OpenTask, DueCard, Grade, NoteHistoryEntry, GithubRepo, GithubDeviceCode, GithubPollOutcome, BacklinkEntry, PrinterInfo, McGradeResult, CardSummary, ErrorLogEntry, TrashEntry, CourseOverview, LectureStatus, LecturePlan, LectureOutcome, ConceptDraft, ConceptMastery, Recommendation,
-  Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget, StudyKind } from '../types'
+  Game, ItemDraft, PracticeQuestion, ExamSpec, ExamSitting, Critique, DraftFlag, MergeOutcome, MergeSnapshot, CodeLinkStatus, CodeLinkTarget, StudyKind, LessonEntry, LessonParsed } from '../types'
 import type { PdfPage, PdfMarkdownImport } from '../pdf/types'
 import { useWorkspaceStore } from '../store/workspace'
 import { sidecarDir } from './pathPrefix'
@@ -54,6 +54,12 @@ export const api = {
       if (kind === 'exercises') return invoke<Report>('generate_exercises', args)
       return invoke<Report>('generate_flashcards', args)
     },
+    lessonPrompt: (workspace: string, notePath: string) =>
+      invoke<string>('lesson_prompt', { workspace, notePath }),
+    readLessonResult: (workspace: string, notePath: string, text: string) =>
+      invoke<LessonParsed>('read_lesson_result', { workspace, notePath, text }),
+    recordLesson: (workspace: string, notePath: string, entries: LessonEntry[]) =>
+      invoke<void>('record_lesson', { workspace, notePath, entries }),
     attachMaterial: (workspace: string, notePath: string, file: string) =>
       invoke<string>('attach_material', { workspace, notePath, file }),
     approveDraft: (workspace: string, path: string, slidesPath: string | null, overrides: string[]) =>

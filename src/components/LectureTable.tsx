@@ -35,6 +35,8 @@ interface LectureTableProps {
   onOpen: (lecture: Lecture) => void
   onStep: (lecture: Lecture, step: NextStep) => void
   onAttach: (lecture: Lecture) => void
+  onCopyLesson: (lecture: Lecture) => void
+  onPasteLesson: (lecture: Lecture) => void
   onExtract: (lecture: Lecture) => void
   onProcess: (lecture: Lecture) => void
   onGenerate: (lecture: Lecture, kind: StudyKind) => void
@@ -101,6 +103,8 @@ export function LectureTable(props: LectureTableProps) {
                   <MoreMenu label={`More actions for ${lecture.title}`}>
                     <DropdownMenuItem onSelect={() => props.onAttach(lecture)}>Attach files</DropdownMenuItem>
                     <DropdownMenuItem onSelect={() => props.onExtract(lecture)}>Extract concepts</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => props.onCopyLesson(lecture)}>Copy lesson prompt</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => props.onPasteLesson(lecture)}>Paste lesson result</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem disabled={!ai || processing} onSelect={() => props.onProcess(lecture)}>
                       Process lecture

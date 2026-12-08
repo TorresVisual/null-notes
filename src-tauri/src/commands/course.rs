@@ -646,6 +646,47 @@ pub(crate) async fn device_id<R: tauri::Runtime>(
     Ok(id)
 }
 
+fn lesson_course(workspace: &str, note_path: &str) -> Result<String, String> {
+    require_within_workspace(workspace, note_path)?;
+    course_dir_of(note_path).ok_or_else(|| "this note is not in a course".into())
+}
+
+/// The prompt that teaches a lecture in an outside chat.
+#[tauri::command]
+pub async fn lesson_prompt(workspace: String, note_path: String) -> Result<String, String> {
+    let dir = lesson_course(&workspace, &note_path)?;
+    crate::study::lesson::prompt(Path::new(&dir), Path::new(&note_path))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn read_lesson_result(
+    workspace: String,
+    note_path: String,
+    text: String,
+) -> Result<crate::study::lesson::Parsed, String> {
+    let dir = lesson_course(&workspace, &note_path)?;
+    crate::study::lesson::read_result(Path::new(&dir), Path::new(&note_path), &text)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Logs the lesson statuses the student confirmed.
+#[tauri::command]
+pub async fn record_lesson(
+    app: tauri::AppHandle,
+    workspace: String,
+    note_path: String,
+    entries: Vec<crate::study::lesson::Entry>,
+) -> Result<(), String> {
+    let dir = lesson_course(&workspace, &note_path)?;
+    let device = device_id(&app).await?;
+    crate::study::lesson::record(Path::new(&dir), &device, Path::new(&note_path), &entries)
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub async fn practice_questions(
     workspace: String,
