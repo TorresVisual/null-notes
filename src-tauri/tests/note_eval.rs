@@ -43,7 +43,6 @@ async fn note_eval() {
             "slides",
             &note,
             std::future::pending(),
-            |_| {},
         )
         .await
         .unwrap();
