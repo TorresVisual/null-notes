@@ -2183,6 +2183,17 @@ fn list_marker(text: &str) -> Option<Marker> {
     let rest = &chars[leading..];
     let first = *rest.first()?;
 
+    // A private-use glyph (Wingdings/Symbol bullets in PowerPoint exports) is
+    // never text, so it needs no separating space to be a marker.
+    if ('\u{E000}'..='\u{F8FF}').contains(&first) {
+        let spaced = rest.get(1).is_some_and(|c| c.is_whitespace());
+        return Some(Marker {
+            ordered: false,
+            number: None,
+            len: leading + 1 + usize::from(spaced),
+        });
+    }
+
     if matches!(
         first,
         '•' | '●' | '▪' | '◦' | '‣' | '·' | '−' | '–' | '-' | '*' | '\u{FFFD}'

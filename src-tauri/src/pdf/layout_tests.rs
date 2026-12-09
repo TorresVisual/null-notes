@@ -1119,6 +1119,29 @@ fn bulleted_lines_become_list_items_with_the_marker_removed() {
     assert!(!markdown.contains('•'), "marker survived: {markdown}");
 }
 
+// PowerPoint exports set bullets in Wingdings/Symbol, which pdfium reports as
+// private-use codepoints. The glyph is never text, so it is a marker whether
+// or not a space follows it.
+#[test]
+fn private_use_bullets_become_list_items() {
+    let mut chars = page(&["Prove the following statements about the set."]);
+    chars.extend(set("\u{F0A7} first claim", 72.0, 660.0, Style::default()));
+    chars.extend(set("\u{F06E}second claim", 72.0, 648.0, Style::default()));
+    chars.extend(set("\u{F0D8} third claim", 72.0, 636.0, Style::default()));
+
+    let markdown = chars_to_markdown(&chars);
+
+    assert!(markdown.contains("- first claim"), "got: {markdown}");
+    assert!(markdown.contains("- second claim"), "got: {markdown}");
+    assert!(markdown.contains("- third claim"), "got: {markdown}");
+    assert!(
+        !markdown
+            .chars()
+            .any(|c| ('\u{E000}'..='\u{F8FF}').contains(&c)),
+        "marker survived: {markdown}"
+    );
+}
+
 // Analysis_2_Blatt12.pdf's "Richtig oder Falsch" section: pdfium can only
 // decode this bullet symbol as the control codepoint U+0088, which
 // extract::resolve_fallback_char already (deliberately) collapses to
