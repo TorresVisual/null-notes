@@ -5,7 +5,7 @@ use crate::db::{self, DbPool};
 use crate::models::NoteMetadata;
 use crate::study_item::Content;
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, State};
@@ -322,6 +322,30 @@ pub async fn draft_trace(
         .map_err(|e| e.to_string())
 }
 
+/// Notes whose study items are being generated. Two runs on one note both read
+/// `Study/` before either wrote, so each skipped nothing of the other's.
+#[derive(Default)]
+pub struct GenerateState(Mutex<HashSet<String>>);
+
+pub struct Generating<'a>(&'a GenerateState, String);
+
+impl GenerateState {
+    fn begin(&self, note_path: &str) -> Result<Generating<'_>, String> {
+        let mut running = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        if !running.insert(note_path.to_string()) {
+            return Err("study items are already being generated from this note".into());
+        }
+        Ok(Generating(self, note_path.to_string()))
+    }
+}
+
+impl Drop for Generating<'_> {
+    fn drop(&mut self) {
+        let mut running = self.0 .0.lock().unwrap_or_else(|e| e.into_inner());
+        running.remove(&self.1);
+    }
+}
+
 /// Drafts the concepts of the approved lecture note at `note_path` into its
 /// course's `Concepts/` folder. Needs the course to have AI on.
 #[tauri::command]
@@ -344,10 +368,12 @@ pub async fn extract_concepts(
 /// its course's `Study/` folder. Needs the course to have AI on.
 #[tauri::command]
 pub async fn generate_recall(
+    state: State<'_, GenerateState>,
     workspace: String,
     note_path: String,
 ) -> Result<crate::ai::concepts::Report, String> {
     require_within_workspace(&workspace, &note_path)?;
+    let _running = state.begin(&note_path)?;
     let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
     let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
         .await
@@ -362,10 +388,12 @@ pub async fn generate_recall(
 /// note at `note_path` into its course's `Study/` folder. Needs the course to have AI on.
 #[tauri::command]
 pub async fn generate_exercises(
+    state: State<'_, GenerateState>,
     workspace: String,
     note_path: String,
 ) -> Result<crate::ai::concepts::Report, String> {
     require_within_workspace(&workspace, &note_path)?;
+    let _running = state.begin(&note_path)?;
     let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
     let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
         .await
@@ -380,10 +408,12 @@ pub async fn generate_exercises(
 /// note at `note_path` into its course's `Study/` folder. Needs the course to have AI on.
 #[tauri::command]
 pub async fn generate_flashcards(
+    state: State<'_, GenerateState>,
     workspace: String,
     note_path: String,
 ) -> Result<crate::ai::concepts::Report, String> {
     require_within_workspace(&workspace, &note_path)?;
+    let _running = state.begin(&note_path)?;
     let dir = course_dir_of(&note_path).ok_or("this note is not in a course")?;
     let marker = tokio::fs::read_to_string(Path::new(&dir).join(course::MARKER))
         .await
@@ -993,6 +1023,16 @@ pub async fn attach_material(
 mod tests {
     use super::*;
     use crate::db::schema::run_migrations;
+
+    #[test]
+    fn a_note_generates_one_run_at_a_time_and_frees_it_afterwards() {
+        let state = GenerateState::default();
+        let first = state.begin("a.md").unwrap();
+        assert!(state.begin("a.md").is_err());
+        assert!(state.begin("b.md").is_ok());
+        drop(first);
+        assert!(state.begin("a.md").is_ok());
+    }
 
     #[tokio::test]
     async fn the_workspace_gamification_switch_round_trips() {

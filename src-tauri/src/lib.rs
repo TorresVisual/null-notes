@@ -220,6 +220,7 @@ pub fn run() {
             app.manage(commands::terminal::PtyState::default());
             app.manage(commands::code_run::RunState::default());
             app.manage(commands::course::ProcessState::default());
+            app.manage(commands::course::GenerateState::default());
             #[cfg(windows)]
             app.manage(cli_server::state::CliState::default());
             if !headless {
