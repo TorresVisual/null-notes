@@ -35,6 +35,16 @@ export const noteFileName = (path: string) => folderName(path).replace(/\.md$/i,
 
 export const lectureNotesPath = (lecturePath: string) => lecturePath.replace(/\.md$/i, ' Notes.md')
 
+// The sidebar label of a lecture's Notes: the slides' title without the lecture
+// number (the order already says it) or a "CS50"-style course prefix.
+export function lectureTopic(slidesName: string): string {
+  const topic = slidesName
+    .replace(/^\s*\d+[a-z]?\s*-\s*/i, '')
+    .replace(/^[A-Z]{2,}-?\d+\s*(-\s*)?/, '')
+    .trim()
+  return topic || slidesName
+}
+
 // A lecture's slides are source material for its generated notes; once the notes
 // exist the slides row only clutters the list (they stay reachable from the overview).
 export function hideSlideNotes(entries: TreeEntry[], lecturePaths: string[]): TreeEntry[] {

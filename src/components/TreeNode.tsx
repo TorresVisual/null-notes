@@ -12,7 +12,7 @@ import { useCreateCanvas } from '../hooks/useCreateCanvas'
 import { useCreateLecture } from '../hooks/useCreateLecture'
 import { useImportLecture } from '../hooks/useImportLecture'
 import { folderName, isUnderPath } from '../lib/pathPrefix'
-import { lectureNotesPath, type TreeEntry } from '../lib/folderTree'
+import { lectureNotesPath, lectureTopic, noteFileName, type TreeEntry } from '../lib/folderTree'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
 import { NoteContextMenuItems } from './NoteContextMenuItems'
 import { BookmarkMenuItem } from './BookmarkMenuItem'
@@ -78,13 +78,14 @@ export function TreeNode({ entry, visiblePaths = [] }: TreeNodeProps) {
   const importLecture = useImportLecture()
   const courses = useNotesStore((s) => s.courses)
   const isCourse = entry.type === 'folder' && courses.some((c) => c.path === entry.path)
-  const lectureNumber =
-    entry.type === 'note'
-      ? courses
-          .flatMap((c) => c.lectures)
-          .find((l) => l.path === entry.path || lectureNotesPath(l.path) === entry.path)?.number
-      : undefined
-  const noteLabel = lectureNumber === undefined ? entry.name : `${lectureNumber} · ${entry.name}`
+  const lectures = entry.type === 'note' ? courses.flatMap((c) => c.lectures) : []
+  const slides = lectures.find((l) => l.path === entry.path)
+  const notesOf = lectures.find((l) => lectureNotesPath(l.path) === entry.path)
+  const noteLabel = slides
+    ? `${slides.number} · ${entry.name}`
+    : notesOf
+      ? lectureTopic(noteFileName(notesOf.path))
+      : entry.name
 
   if (entry.type === 'canvas') {
     const isActive = activeTab === entry.path
