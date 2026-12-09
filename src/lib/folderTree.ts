@@ -78,14 +78,26 @@ function ensureFolder(root: MutableFolder, segments: string[], separator: string
   return current
 }
 
-function toTreeEntries(folder: MutableFolder): TreeEntry[] {
+// Lectures (and their Notes) go first, in lecture order; everything else by name.
+function byLectureThenName(numbers: ReadonlyMap<string, number>) {
+  return (a: NoteTreeNode, b: NoteTreeNode) => {
+    const na = numbers.get(a.path)
+    const nb = numbers.get(b.path)
+    if (na !== undefined && nb !== undefined) return na - nb || naturalCompare(a.name, b.name)
+    if (na !== undefined) return -1
+    if (nb !== undefined) return 1
+    return naturalCompare(a.name, b.name)
+  }
+}
+
+function toTreeEntries(folder: MutableFolder, numbers: ReadonlyMap<string, number>): TreeEntry[] {
   const folderEntries: FolderTreeNode[] = [...folder.folders.values()]
     .sort((a, b) => naturalCompare(a.name, b.name))
-    .map((f) => ({ type: 'folder', name: f.name, path: f.path, children: toTreeEntries(f) }))
+    .map((f) => ({ type: 'folder', name: f.name, path: f.path, children: toTreeEntries(f, numbers) }))
 
   const noteEntries: NoteTreeNode[] = [...folder.notes]
     .map((n) => ({ type: 'note' as const, name: noteFileName(n.path), path: n.path, note: n }))
-    .sort((a, b) => naturalCompare(a.name, b.name))
+    .sort(byLectureThenName(numbers))
 
   const canvasEntries: CanvasTreeNode[] = folder.canvases
     .map((path) => ({ type: 'canvas' as const, name: folderName(path).replace(/\.(canvas|base)$/, ''), path }))
@@ -99,6 +111,7 @@ export function buildFolderTree(
   folders: string[],
   notes: NoteMetadata[],
   canvases: string[] = [],
+  lectureNumbers: ReadonlyMap<string, number> = new Map(),
 ): TreeEntry[] {
   // Reconstructed folder paths must use the same separator as the root
   // (backslash on Windows) so they round-trip byte-for-byte through
@@ -129,5 +142,5 @@ export function buildFolderTree(
     ensureFolder(rootFolder, segments, separator).canvases.push(canvasPath)
   }
 
-  return toTreeEntries(rootFolder)
+  return toTreeEntries(rootFolder, lectureNumbers)
 }

@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { hideSlideNotes, lectureTopic, type TreeEntry } from './folderTree'
+import { buildFolderTree, hideSlideNotes, lectureTopic, type TreeEntry } from './folderTree'
+
+describe('lecture order', () => {
+  it('sorts lectures by number, ahead of other notes, whatever their file names', () => {
+    const meta = (path: string) => ({ path }) as never
+    const tree = buildFolderTree(
+      'C:/w',
+      [],
+      ['C:/w/Glossary.md', 'C:/w/Zebra.md', 'C:/w/Alpha.md', 'C:/w/Zebra Notes.md'].map(meta),
+      [],
+      new Map([
+        ['C:/w/Zebra.md', 1],
+        ['C:/w/Zebra Notes.md', 1],
+        ['C:/w/Alpha.md', 2],
+      ]),
+    )
+    expect(tree.map((e) => e.path)).toEqual(['C:/w/Zebra.md', 'C:/w/Zebra Notes.md', 'C:/w/Alpha.md', 'C:/w/Glossary.md'])
+  })
+})
 
 describe('lectureTopic', () => {
   it('drops the lecture number and an acronym-number course prefix', () => {
