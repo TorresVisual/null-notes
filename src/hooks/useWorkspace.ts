@@ -16,7 +16,11 @@ export async function refreshTree(): Promise<void> {
   useNotesStore.getState().setNotes(tree.notes)
   useNotesStore.getState().setFolders(tree.folders)
   useNotesStore.getState().setCanvases(tree.canvases)
-  // The Null IDE host does not handle list_courses; a tree without course marks beats no tree.
+  await refreshCourses(path)
+}
+
+// The Null IDE host does not handle list_courses; a tree without course marks beats no tree.
+async function refreshCourses(path: string): Promise<void> {
   try {
     useNotesStore.getState().setCourses(await api.course.list(path))
   } catch {
@@ -124,6 +128,7 @@ export function useWorkspace() {
       restoreLayout(layoutFromSession(session, (p) => known.has(p)))
       useWorkspaceStore.getState().setCanvasViewports(session.canvasViewports ?? {})
       await refreshTags()
+      await refreshCourses(selected)
       if (remember) {
         setRecentWorkspaces(await api.workspace.remember(selected))
       }
