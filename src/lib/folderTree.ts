@@ -33,6 +33,18 @@ interface MutableFolder {
 
 export const noteFileName = (path: string) => folderName(path).replace(/\.md$/i, '')
 
+export const lectureNotesPath = (lecturePath: string) => lecturePath.replace(/\.md$/i, ' Notes.md')
+
+// A lecture's slides are source material for its generated notes; once the notes
+// exist the slides row only clutters the list (they stay reachable from the overview).
+export function hideSlideNotes(entries: TreeEntry[], lecturePaths: string[]): TreeEntry[] {
+  const notePaths = new Set(entries.map((e) => e.path))
+  const slides = new Set(lecturePaths.filter((p) => notePaths.has(lectureNotesPath(p))))
+  return entries
+    .filter((e) => !slides.has(e.path))
+    .map((e) => (e.type === 'folder' ? { ...e, children: hideSlideNotes(e.children, lecturePaths) } : e))
+}
+
 const naturalCompare = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 
 function relativeSegments(root: string, path: string): string[] {

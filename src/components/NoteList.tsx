@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNotesStore } from '../store/notes'
 import { useWorkspaceStore } from '../store/workspace'
 import { FolderTree } from './FolderTree'
-import { buildFolderTree, noteFileName } from '../lib/folderTree'
+import { buildFolderTree, hideSlideNotes, noteFileName } from '../lib/folderTree'
 import { api } from '../lib/tauri'
 import { isMobile } from '../lib/platform'
 import type { NoteMetadata } from '../types'
@@ -39,7 +39,13 @@ export function NoteList() {
     }
   }, [tagFilter, workspacePath, setFolderError])
 
-  const tree = workspacePath ? buildFolderTree(workspacePath, folders, notes, canvases) : []
+  const courses = useNotesStore((s) => s.courses)
+  const tree = workspacePath
+    ? hideSlideNotes(
+        buildFolderTree(workspacePath, folders, notes, canvases),
+        courses.flatMap((c) => c.lectures.map((l) => l.path)),
+      )
+    : []
 
   return (
     <>
