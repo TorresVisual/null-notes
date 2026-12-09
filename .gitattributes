@@ -1,1 +1,2 @@
 src-tauri/dictionaries/* -text
+*.mjs text eol=lf
