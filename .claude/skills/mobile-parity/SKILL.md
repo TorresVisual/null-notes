@@ -20,8 +20,6 @@ Read only what applies; each of these already encodes decisions you must not con
 - The shell itself: `src/components/MobileShell.tsx`, `MobileTabBar.tsx`, `MobileNotes.tsx`, `MoreSheet.tsx`, and the `.mobile-*` block in `src/index.css` (~L417–650). Tabs are Home / Notes / Search / More; secondary actions live in the More sheet.
 - `isMobile()` in `src/lib/platform.ts` is the branch point. Find the screen's component (grep a visible string from the screenshot) and check how it already branches.
 
-Use `graphify query` first (this repo has a graph) to locate the component and its existing mobile branches.
-
 ## 2. Read the screenshot as jobs, not pixels
 
 List, in a few lines:
