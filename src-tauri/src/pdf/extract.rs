@@ -448,6 +448,7 @@ fn extract_pages_native(pdf_path: &Path) -> Result<Vec<ExtractedPage>> {
             rules.clear();
         }
         parens::restore(&mut chars, &outlines);
+        parens::settle_variants(&mut chars);
 
         pages.push(ExtractedPage {
             index,

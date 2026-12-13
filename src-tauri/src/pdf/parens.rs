@@ -3,6 +3,7 @@
 //! character. pdfium-free, like `rules.rs`.
 
 use super::layout::CharBox;
+use super::maths::Family;
 
 pub type Outline = Vec<(f32, f32)>;
 
@@ -41,6 +42,45 @@ pub fn restore(chars: &mut Vec<CharBox>, outlines: &[Outline]) {
         };
         chars.insert(if ch == '(' { index } else { index + 1 }, paren);
     }
+}
+
+/// A size-variant delimiter from a maths font arrives as an extensible-family
+/// `(` or `)` followed by a variation selector, set on its own raised line.
+/// Drops the selector and puts the parenthesis on the baseline of the text
+/// beside it, so the row it belongs to stays whole.
+pub fn settle_variants(chars: &mut Vec<CharBox>) {
+    let is_selector = |c: &CharBox| ('\u{fe00}'..='\u{fe0f}').contains(&c.ch);
+    let variants: Vec<usize> = (0..chars.len())
+        .filter(|&i| {
+            let c = &chars[i];
+            c.family == Family::Extensible
+                && matches!(c.ch, '(' | ')')
+                && chars.get(i + 1).is_some_and(is_selector)
+        })
+        .collect();
+    for &i in &variants {
+        let paren = chars[i];
+        let touching = |c: &CharBox| (c.x - (paren.x + paren.width)).max(paren.x - (c.x + c.width));
+        let beside = chars
+            .iter()
+            .filter(|c| c.family != Family::Extensible && !c.ch.is_whitespace())
+            .filter(|c| touching(c) < 1.5 && (c.y - paren.y).abs() < 3.0 * paren.font_size)
+            .min_by(|a, b| (a.y - paren.y).abs().total_cmp(&(b.y - paren.y).abs()))
+            .copied();
+        if let Some(beside) = beside {
+            chars[i] = CharBox {
+                ch: paren.ch,
+                x: paren.x,
+                width: paren.width,
+                ..beside
+            };
+        }
+    }
+    let mut index = 0;
+    chars.retain(|c| {
+        index += 1;
+        !(is_selector(c) && variants.contains(&(index - 2)))
+    });
 }
 
 /// The parenthesis an outline draws, with its left, right, bottom and top: a
@@ -135,6 +175,38 @@ mod tests {
         restore(&mut chars, &[close(), open()]);
 
         assert_eq!(text(&chars), "=(ep)");
+    }
+
+    #[test]
+    fn a_size_variant_delimiter_settles_onto_the_baseline_of_the_text_beside_it() {
+        let variant = |ch: char, x: f32, y: f32, selector: char| {
+            let base = CharBox {
+                ch,
+                x,
+                y,
+                family: Family::Extensible,
+                ..glyph(ch, x)
+            };
+            [
+                base,
+                CharBox {
+                    ch: selector,
+                    ..base
+                },
+            ]
+        };
+        let mut chars = vec![glyph('y', 227.0)];
+        chars.extend(variant('(', 233.5, 125.0, '\u{fe02}'));
+        chars.push(glyph('R', 246.0));
+        chars.push(glyph('x', 431.0));
+        chars.extend(variant(')', 441.6, 125.0, '\u{fe02}'));
+
+        settle_variants(&mut chars);
+
+        assert_eq!(text(&chars), "y(Rx)");
+        assert!(chars
+            .iter()
+            .all(|c| c.y == 111.77 && c.family == Family::Text));
     }
 
     #[test]
