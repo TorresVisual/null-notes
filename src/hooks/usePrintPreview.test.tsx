@@ -111,6 +111,17 @@ describe('usePrintPreview', () => {
     expect(clonedContent.hasAttribute('class')).toBe(false)
   })
 
+  it('leaves the properties block out of the paginated clone', async () => {
+    const contentEl = makeContentEl()
+    contentEl.insertAdjacentHTML('afterbegin', '<div class="properties-block">status: draft</div>')
+    render(<Harness contentEl={contentEl} noteTitle="Lecture 7" onResult={() => {}} />)
+
+    await waitFor(() => expect(previewMock).toHaveBeenCalledTimes(1))
+    const [clonedContent] = previewMock.mock.calls[0] as [HTMLElement, string[], HTMLDivElement]
+    expect(clonedContent.querySelector('.properties-block')).toBeNull()
+    expect(contentEl.querySelector('.properties-block')).not.toBeNull()
+  })
+
   it('re-renders with page-number CSS when showPageNumber is toggled on', async () => {
     let latest: ReturnType<typeof usePrintPreview> | undefined
     render(<Harness contentEl={makeContentEl()} noteTitle="Lecture 7" onResult={(r) => { latest = r }} />)
