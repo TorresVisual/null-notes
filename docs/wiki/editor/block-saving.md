@@ -22,7 +22,7 @@ The save itself, atomic write and the watcher live in [save path](../storage/ind
 ## Invariants and gotchas
 
 - Never write `getMarkdown()` as the note: it rewrites every block.
-- A note whose blocks cannot all be matched to the source is not written; the user is told once (`UNSAVEABLE`).
+- A note whose blocks cannot all be matched to the source is read-only in the rich editor: `lockBlocks(editor, null)` refuses every change but a reload, and a bar says to use the Source view.
 - A command that rewrites blocks calls `refuseRewrite` first ([source-only blocks](source-only-blocks.md)).
 - Empty paragraphs read identically, so identity checks treat them separately (`isEmptyParagraph`).
 - Building the saver reads the whole note, so it is created at first use.

@@ -4,7 +4,8 @@ import { useMobileEditStore } from '../store/mobileEdit'
 import { isMobile } from '../lib/platform'
 import { discardIfUntouched } from '../hooks/useQuickNote'
 
-export function useMobileEditMode(editor: Editor | null, notePath: string) {
+/** `locked`: the note cannot be edited here at all, on any platform. */
+export function useMobileEditMode(editor: Editor | null, notePath: string, locked: boolean) {
   const editingPath = useMobileEditStore((s) => s.editingPath)
   const readOnly = isMobile() && editingPath !== notePath
 
@@ -16,9 +17,9 @@ export function useMobileEditMode(editor: Editor | null, notePath: string) {
   // mode (the + button) never goes through the pencil.
   useEffect(() => {
     if (!editor) return
-    editor.setEditable(!readOnly, false)
-    if (!readOnly && isMobile()) editor.view.focus()
-  }, [editor, readOnly])
+    editor.setEditable(!readOnly && !locked, false)
+    if (!readOnly && !locked && isMobile()) editor.view.focus()
+  }, [editor, readOnly, locked])
 
   const startEditing = useCallback(() => {
     useMobileEditStore.getState().startEditing(notePath)

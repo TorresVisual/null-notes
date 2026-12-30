@@ -8,7 +8,7 @@ import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { isEmptyParagraph } from '../blockMap'
 
-const KEY = new PluginKey<Set<PMNode>>('sourceOnly')
+const KEY = new PluginKey<Set<PMNode> | null>('sourceOnly')
 
 /** Meta of a transaction that loads new text from disk, locked blocks and all. */
 export const SOURCE_ONLY_RELOAD = 'sourceOnlyReload'
@@ -18,7 +18,7 @@ interface Range {
   to: number
 }
 
-function lockedIn(doc: PMNode, locked: Set<PMNode> | undefined): Range[] {
+function lockedIn(doc: PMNode, locked: Set<PMNode> | null | undefined): Range[] {
   const found: Range[] = []
   if (!locked?.size) return found
   doc.descendants((node, pos) => {
@@ -91,14 +91,22 @@ function replacesDocument(tr: Transaction): boolean {
   )
 }
 
-/** Locks these blocks of the editor's document, replacing any locked before. */
-export function lockBlocks(editor: Editor, blocks: Set<PMNode>): void {
+/**
+ * Locks these blocks of the editor's document, replacing any locked before.
+ * With null the whole document is locked: nothing in it can change.
+ */
+export function lockBlocks(editor: Editor, blocks: Set<PMNode> | null): void {
   editor.view.dispatch(editor.state.tr.setMeta(KEY, blocks).setMeta('addToHistory', false))
 }
 
 /** Whether any locked block lies at least partly between `from` and `to`. */
 export function touchesLocked(state: EditorState, from = 0, to = state.doc.content.size): boolean {
+  if (isDocumentLocked(state)) return true
   return lockedIn(state.doc, KEY.getState(state)).some((block) => block.from < to && block.to > from)
+}
+
+export function isDocumentLocked(state: EditorState): boolean {
+  return KEY.getState(state) === null
 }
 
 export const SourceOnly = Extension.create({
@@ -106,20 +114,23 @@ export const SourceOnly = Extension.create({
 
   addProseMirrorPlugins() {
     return [
-      new Plugin<Set<PMNode>>({
+      new Plugin<Set<PMNode> | null>({
         key: KEY,
         state: {
           init: () => new Set(),
           apply(tr, locked) {
-            const set = tr.getMeta(KEY) as Set<PMNode> | undefined
-            if (set) return set
-            return tr.docChanged && locked.size ? follow(tr, locked) : locked
+            const set = tr.getMeta(KEY) as Set<PMNode> | null | undefined
+            if (set !== undefined) return set
+            return tr.docChanged && locked?.size ? follow(tr, locked) : locked
           },
         },
         filterTransaction(tr, state) {
           const locked = KEY.getState(state)
+          // What a plugin appends to a reload belongs to it.
+          if ((tr.getMeta('appendedTransaction') ?? tr).getMeta(SOURCE_ONLY_RELOAD)) return true
+          if (locked === null) return !tr.docChanged
           // Undo and redo only take back what was allowed.
-          if (!locked?.size || tr.getMeta(SOURCE_ONLY_RELOAD) || isHistoryTransaction(tr)) return true
+          if (!locked?.size || isHistoryTransaction(tr)) return true
           if (replacesDocument(tr)) return !touchesLocked(state)
           return tr.steps.every((step, i) => {
             const doc = tr.docs[i] as PMNode

@@ -48,10 +48,14 @@ export function noteSaving(loaded: string) {
       reported = text
       return text
     },
-    /** Locks the blocks of the freshly loaded note that the editor cannot write back. */
+    /**
+     * Locks what the editor cannot write back of the freshly loaded note: single
+     * blocks, or all of it where they cannot be matched to the source.
+     */
     lock(editor: Editor) {
       // ponytail: reads the whole note's blocks when it opens; defer it if large notes open slowly.
-      lockBlocks(editor, saverFor(editor).sourceOnly())
+      const { mapped, sourceOnly } = saverFor(editor)
+      lockBlocks(editor, mapped ? sourceOnly() : null)
     },
     /** Whether the whole note may be rewritten from the editor; says so if not. */
     allowRewrite(editor: Editor): boolean {

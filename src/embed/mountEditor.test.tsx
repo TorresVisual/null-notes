@@ -91,6 +91,36 @@ describe('mountEditor', () => {
     expect(element.querySelector('.ProseMirror')?.textContent).not.toContain('More')
   })
 
+  // One HTML wrapper around more blocks than the saver searches stays unmatched.
+  const UNMATCHED = `<div class="x">\n\n${'p\n\n'.repeat(101)}</div>\n`
+
+  it('shows a note it cannot save as read-only, and says why', async () => {
+    const { element, editor, host } = await mount(UNMATCHED)
+    const before = editor.getText()
+
+    append(editor, 'More')
+
+    expect(editor.getText()).toBe(before)
+    expect(element.querySelector('.ProseMirror')?.getAttribute('contenteditable')).toBe('false')
+    expect(element.querySelector('.conflict-bar[role="status"]')?.textContent).toContain('Source')
+    expect(host.onChange).not.toHaveBeenCalled()
+  })
+
+  it('takes text saved from the source, and is editable again once it can be saved', async () => {
+    const { element, editor, embedded, host } = await mount(UNMATCHED)
+
+    await act(async () => embedded.update({ content: UNMATCHED.replace('p', 'from source') }))
+
+    expect(editor.getText()).toContain('from source')
+    expect(editor.isEditable).toBe(false)
+
+    await act(async () => embedded.update({ content: NOTE }))
+    append(editor, 'More')
+
+    expect(element.querySelector('.conflict-bar[role="status"]')).toBeNull()
+    expect(host.onChange.mock.lastCall?.[0]).toContain('More')
+  })
+
   it('reads an embedded note through the host, and again when the host says it changed', async () => {
     const openNote = vi.fn().mockResolvedValue('First version')
     const { element, embedded } = await mount('![[Other]]\n', fakeHost({ open_note: openNote }), { notes: [OTHER] })

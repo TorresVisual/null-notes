@@ -280,14 +280,18 @@ describe('NoteEditor saving', () => {
     expect(message).toHaveBeenCalledTimes(1)
   })
 
-  it('writes nothing and says so once for a note it cannot save block by block', () => {
+  it('takes no typing and no Format Note for a note it cannot save block by block', () => {
     vi.mocked(message).mockClear()
     // An HTML wrapper around more blocks than the saver searches stays unmatched.
-    const { onChange, type } = open(`<div class="x">\n\n${'p\n\n'.repeat(101)}</div>\n`)
+    const { editor, onChange, type } = open(`<div class="x">\n\n${'p\n\n'.repeat(101)}</div>\n`)
+    const before = editor.getText()
 
     type('!')
-    type('?')
+    editor.view.dom.focus()
+    window.dispatchEvent(new Event('command:format-note'))
+    window.dispatchEvent(new Event('command:format-note'))
 
+    expect(editor.getText()).toBe(before)
     expect(onChange).not.toHaveBeenCalled()
     expect(message).toHaveBeenCalledTimes(1)
     expect(vi.mocked(message).mock.lastCall?.[0]).toContain('Source')

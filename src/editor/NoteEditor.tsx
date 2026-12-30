@@ -1,11 +1,11 @@
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, useEditorState, EditorContent } from '@tiptap/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Editor, Range } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { confirm, message } from '@tauri-apps/plugin-dialog'
 import { extensionsFor } from './extensions'
-import { SOURCE_ONLY_RELOAD } from './extensions/SourceOnly'
+import { isDocumentLocked, SOURCE_ONLY_RELOAD } from './extensions/SourceOnly'
 import { rememberPosition, recallPosition } from '../lib/notePositions'
 import { takePendingHighlight } from '../lib/pendingHighlight'
 import { highlightHeading, highlightImage, highlightPdfPage, highlightSearchMatch } from './extensions/SearchJumpHighlight'
@@ -106,7 +106,8 @@ export function NoteEditor({
 
   useKeepCaretVisible(editor)
   useKeyboardInset()
-  const { readOnly, startEditing, stopEditing } = useMobileEditMode(editor, notePath)
+  const unsaveable = useEditorState({ editor, selector: ({ editor }) => !!editor && isDocumentLocked(editor.state) })
+  const { readOnly, startEditing, stopEditing } = useMobileEditMode(editor, notePath, !!unsaveable)
 
   useEffect(() => {
     if (!editor) return
@@ -296,7 +297,15 @@ export function NoteEditor({
 
   return (
     <div className="note-editor-wrap">
-      {!readOnly && <EditorToolbar editor={editor} notePath={notePath} />}
+      {unsaveable && (
+        <div className="conflict-bar is-warning" role="status">
+          <span>
+            Read-only: the rich editor can&apos;t save this note without changing text you didn&apos;t edit. Use the Source button
+            to edit it.
+          </span>
+        </div>
+      )}
+      {!readOnly && !unsaveable && <EditorToolbar editor={editor} notePath={notePath} />}
       <EditorContent
         editor={editor}
         className="note-editor"
@@ -309,8 +318,8 @@ export function NoteEditor({
           } as CSSProperties
         }
       />
-      {isMobile() && <MobileEditToggle readOnly={readOnly} onEdit={startEditing} onDone={stopEditing} />}
-      {editor && <BlockHandle editor={editor} />}
+      {isMobile() && !unsaveable && <MobileEditToggle readOnly={readOnly} onEdit={startEditing} onDone={stopEditing} />}
+      {editor && !unsaveable && <BlockHandle editor={editor} />}
       {editor && (
         <EditorStatusBar
           editor={editor}
