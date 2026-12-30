@@ -194,6 +194,21 @@ describe('NoteEditor saving', () => {
     return { editor, onChange, type, receive: (text: string) => rerender(element(text)) }
   }
 
+  it('does not reapply the editor options while typing', async () => {
+    const onChange = vi.fn<(markdown: string) => void>()
+    const { editor, type, receive } = open(NOTE, onChange)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const setOptions = vi.spyOn(editor, 'setOptions')
+
+    type('x')
+    await waitFor(() => expect(onChange).toHaveBeenCalled())
+    // The host hands the saved text back, as the app does.
+    receive(onChange.mock.lastCall?.[0] ?? '')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(setOptions).not.toHaveBeenCalled()
+  })
+
   it('writes nothing when a note is opened and visited by the caret', () => {
     const { editor, onChange } = open('a > b [docs](https://example.com)\nwrapped\n\n```\ncode\n```\n')
 

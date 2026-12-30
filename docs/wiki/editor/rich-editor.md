@@ -28,6 +28,7 @@ The embed build swaps app modules for stand-ins; see `CLAUDE.md` for `npm run ch
 - A new node that renders non-prose text goes into `NON_PROSE_NODES` ([spellcheck](spellcheck.md)).
 - A programmatic `setContent` is not a user edit: it is flagged so it is not saved back.
 - `editorProps` attributes are re-applied on every state update; change them with `setOptions`, never by hand on the DOM.
+- The options `NoteEditor` passes to `useEditor` keep their identity across renders: a changed one redraws the whole view, which on every keystroke makes a large note lag.
 
 ## Why
 

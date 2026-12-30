@@ -1,5 +1,5 @@
 import { useEditor, EditorContent } from '@tiptap/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Editor, Range } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
@@ -86,10 +86,19 @@ export function NoteEditor({
   const [spellMenu, setSpellMenu] = useState<SpellMenuTarget | null>(null)
   const { saving, reportEdit } = useNoteSaving(content, onChange)
 
+  // useEditor reapplies any option whose identity changed, which redraws the
+  // whole view: fresh objects here would do that on every keystroke. The note
+  // path and later content reach the editor through the effects below.
+  const [extensions] = useState(() => extensionsFor(notePath, { history }))
+  const [initialContent] = useState(content)
+  // A new language must change the option: ProseMirror re-applies
+  // editorProps.attributes to the DOM, undoing an attribute set by hand.
+  const editorProps = useMemo(() => buildEditorProps(spellcheckLanguage), [spellcheckLanguage])
+
   const editor = useEditor({
-    extensions: extensionsFor(notePath, { history }),
-    content,
-    editorProps: buildEditorProps(spellcheckLanguage),
+    extensions,
+    content: initialContent,
+    editorProps,
     onUpdate({ editor }) {
       if (!isProgrammaticUpdate.current) reportEdit(editor)
     },
@@ -98,14 +107,6 @@ export function NoteEditor({
   useKeepCaretVisible(editor)
   useKeyboardInset()
   const { readOnly, startEditing, stopEditing } = useMobileEditMode(editor, notePath)
-
-  // ProseMirror re-applies editorProps.attributes to the DOM on every state
-  // update, so setting the attribute by hand would be undone on the next
-  // keystroke — the option itself has to change. setOptions rather than
-  // useEditor deps, which would rebuild the editor and drop the cursor.
-  useEffect(() => {
-    editor?.setOptions({ editorProps: buildEditorProps(spellcheckLanguage) })
-  }, [editor, spellcheckLanguage])
 
   useEffect(() => {
     if (!editor) return
