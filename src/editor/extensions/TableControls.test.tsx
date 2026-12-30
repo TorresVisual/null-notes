@@ -237,6 +237,36 @@ describe('table grip menus', () => {
   })
 })
 
+describe('controls of an unchanged table', () => {
+  const controlsOf = (e: Editor) => Array.from(e.view.dom.querySelectorAll('.table-controls'))
+
+  it('are not rebuilt by typing in a paragraph', () => {
+    const e = mount(`<p>intro</p>${TABLE_HTML}<p>between</p>${TABLE_HTML}`)
+    const before = controlsOf(e)
+    expect(before.length).toBe(2)
+    e.commands.insertContentAt(1, 'x')
+    const after = controlsOf(e)
+    expect(after[0]).toBe(before[0])
+    expect(after[1]).toBe(before[1])
+  })
+
+  it('are rebuilt for the table that was edited, and no other', () => {
+    const e = mount(`${TABLE_HTML}<p>between</p>${TABLE_HTML}`)
+    const before = controlsOf(e)
+    click('.table-append-row', e)
+    const after = controlsOf(e)
+    expect(after[0]).not.toBe(before[0])
+    expect(after[1]).toBe(before[1])
+  })
+
+  it('still act on their own table after text above it moved it', () => {
+    const e = mount(`<p>intro</p>${TABLE_HTML}`)
+    e.commands.insertContentAt(1, 'much longer ')
+    colMenuAction(1, 'delete', e)
+    expect(rowTexts(findTable(e).child(0))).toEqual(['A', 'C'])
+  })
+})
+
 function colMenuAction(col: number, action: string, e: Editor): void {
   openMenu(`.table-col-menu[data-col-index="${col}"]`, e)
   click(`.table-col-menu[data-col-index="${col}"] [data-action="${action}"]`, e)

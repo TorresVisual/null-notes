@@ -21,6 +21,7 @@ Row and column operations are single transactions, so one undo restores them. So
 - A `|` inside a cell's maths is written as `\vert`. `\|` was rejected: the inline-maths parser reads raw source before escapes, so it came back as `‖`.
 - The header row is mandatory in GFM, so there is no header toggle.
 - Keep the overlay design; do not rewrite controls as a React node view.
+- A table's controls are rebuilt only when its node changes, because rebuilding forces a layout per table. So a handler reads the table's position when it runs, never at build time.
 
 ## Why
 

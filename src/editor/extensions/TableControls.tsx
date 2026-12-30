@@ -219,7 +219,7 @@ function buildColumnMenu(
   editor: Editor,
   wrapper: HTMLElement,
   controls: HTMLElement,
-  tablePos: number,
+  getPos: () => number,
   table: PMNode,
   col: number,
 ): HTMLDetailsElement {
@@ -238,25 +238,25 @@ function buildColumnMenu(
   panel.className = 'context-menu table-menu-panel'
   panel.appendChild(
     menuItem('Insert left', 'insert-left', ICON_PLUS, () => {
-      runAtCell(editor, cellPos(tablePos, table, 0, col), (c) => c.addColumnBefore())
+      runAtCell(editor, cellPos(getPos(), table, 0, col), (c) => c.addColumnBefore())
     }),
   )
   panel.appendChild(
     menuItem('Insert right', 'insert-right', ICON_PLUS, () => {
-      runAtCell(editor, cellPos(tablePos, table, 0, col), (c) => c.addColumnAfter())
+      runAtCell(editor, cellPos(getPos(), table, 0, col), (c) => c.addColumnAfter())
     }),
   )
   panel.appendChild(
-    menuItem('Move left', 'move-left', ICON_ARROW_LEFT, () => moveColumn(editor, tablePos, table, col, col - 1), {
+    menuItem('Move left', 'move-left', ICON_ARROW_LEFT, () => moveColumn(editor, getPos(), table, col, col - 1), {
       disabled: col === 0,
     }),
   )
   panel.appendChild(
-    menuItem('Move right', 'move-right', ICON_ARROW_RIGHT, () => moveColumn(editor, tablePos, table, col, col + 1), {
+    menuItem('Move right', 'move-right', ICON_ARROW_RIGHT, () => moveColumn(editor, getPos(), table, col, col + 1), {
       disabled: col === (table.firstChild?.childCount ?? 0) - 1,
     }),
   )
-  panel.appendChild(menuItem('Duplicate', 'duplicate', ICON_COPY, () => duplicateColumn(editor, tablePos, table, col)))
+  panel.appendChild(menuItem('Duplicate', 'duplicate', ICON_COPY, () => duplicateColumn(editor, getPos(), table, col)))
   panel.appendChild(document.createElement('hr'))
   // An explicit left is stored as no alignment: it renders identically and
   // keeps the saved delimiter row a plain `---`.
@@ -265,7 +265,7 @@ function buildColumnMenu(
       `Align ${choice}`,
       `align-${choice}`,
       ICON_ALIGN[choice],
-      () => setColumnAlign(editor, tablePos, table, col, choice === 'left' ? null : choice),
+      () => setColumnAlign(editor, getPos(), table, col, choice === 'left' ? null : choice),
     )
     const active = (align ?? 'left') === choice
     item.classList.toggle('active', active)
@@ -273,10 +273,10 @@ function buildColumnMenu(
     panel.appendChild(item)
   }
   panel.appendChild(
-    menuItem('Sort ascending', 'sort-asc', ICON_SORT_ASC, () => sortByColumn(editor, tablePos, table, col, 'asc')),
+    menuItem('Sort ascending', 'sort-asc', ICON_SORT_ASC, () => sortByColumn(editor, getPos(), table, col, 'asc')),
   )
   panel.appendChild(
-    menuItem('Sort descending', 'sort-desc', ICON_SORT_DESC, () => sortByColumn(editor, tablePos, table, col, 'desc')),
+    menuItem('Sort descending', 'sort-desc', ICON_SORT_DESC, () => sortByColumn(editor, getPos(), table, col, 'desc')),
   )
   panel.appendChild(document.createElement('hr'))
   panel.appendChild(
@@ -285,7 +285,7 @@ function buildColumnMenu(
       'delete',
       ICON_TRASH,
       () => {
-        runAtCell(editor, cellPos(tablePos, table, 0, col), (c) => c.deleteColumn())
+        runAtCell(editor, cellPos(getPos(), table, 0, col), (c) => c.deleteColumn())
       },
       { danger: true },
     ),
@@ -299,7 +299,7 @@ function buildColumnMenu(
     wrapper,
     controls,
     minGap: 0,
-    onDrop: (target) => moveColumn(editor, tablePos, table, col, target),
+    onDrop: (target) => moveColumn(editor, getPos(), table, col, target),
   })
 
   const owner = `col-${col}`
@@ -320,7 +320,7 @@ function buildRowMenu(
   editor: Editor,
   wrapper: HTMLElement,
   controls: HTMLElement,
-  tablePos: number,
+  getPos: () => number,
   table: PMNode,
   row: number,
 ): HTMLDetailsElement {
@@ -337,27 +337,27 @@ function buildRowMenu(
   panel.className = 'context-menu table-menu-panel'
   panel.appendChild(
     menuItem('Insert above', 'insert-above', ICON_PLUS, () => {
-      if (row === 0) insertRowAboveHeader(editor, tablePos, table)
-      else runAtCell(editor, cellPos(tablePos, table, row, 0), (c) => c.addRowBefore())
+      if (row === 0) insertRowAboveHeader(editor, getPos(), table)
+      else runAtCell(editor, cellPos(getPos(), table, row, 0), (c) => c.addRowBefore())
     }),
   )
   panel.appendChild(
     menuItem('Insert below', 'insert-below', ICON_PLUS, () => {
-      runAtCell(editor, cellPos(tablePos, table, row, 0), (c) => c.addRowAfter())
+      runAtCell(editor, cellPos(getPos(), table, row, 0), (c) => c.addRowAfter())
     }),
   )
   if (row > 0) {
     panel.appendChild(
-      menuItem('Move up', 'move-up', ICON_ARROW_UP, () => moveRow(editor, tablePos, table, row, row - 1), {
+      menuItem('Move up', 'move-up', ICON_ARROW_UP, () => moveRow(editor, getPos(), table, row, row - 1), {
         disabled: row === 1,
       }),
     )
     panel.appendChild(
-      menuItem('Move down', 'move-down', ICON_ARROW_DOWN, () => moveRow(editor, tablePos, table, row, row + 1), {
+      menuItem('Move down', 'move-down', ICON_ARROW_DOWN, () => moveRow(editor, getPos(), table, row, row + 1), {
         disabled: row === table.childCount - 1,
       }),
     )
-    panel.appendChild(menuItem('Duplicate', 'duplicate', ICON_COPY, () => duplicateRow(editor, tablePos, table, row)))
+    panel.appendChild(menuItem('Duplicate', 'duplicate', ICON_COPY, () => duplicateRow(editor, getPos(), table, row)))
   }
   panel.appendChild(document.createElement('hr'))
   panel.appendChild(
@@ -366,8 +366,8 @@ function buildRowMenu(
       'delete',
       ICON_TRASH,
       () => {
-        if (row === 0 && deleteHeaderRow(editor, tablePos, table)) return
-        runAtCell(editor, cellPos(tablePos, table, row, 0), (c) => c.deleteRow())
+        if (row === 0 && deleteHeaderRow(editor, getPos(), table)) return
+        runAtCell(editor, cellPos(getPos(), table, row, 0), (c) => c.deleteRow())
       },
       { danger: true },
     ),
@@ -382,7 +382,7 @@ function buildRowMenu(
       wrapper,
       controls,
       minGap: 1,
-      onDrop: (target) => moveRow(editor, tablePos, table, row, target),
+      onDrop: (target) => moveRow(editor, getPos(), table, row, target),
     })
   }
 
@@ -430,7 +430,7 @@ function positionGrips(wrapper: HTMLElement, controls: HTMLElement): void {
   })
 }
 
-function buildControls(editor: Editor, wrapper: HTMLElement, tablePos: number, table: PMNode): void {
+function buildControls(editor: Editor, wrapper: HTMLElement, getPos: () => number, table: PMNode): void {
   wrapper.querySelector(':scope > .table-controls')?.remove()
 
   const rows = table.childCount
@@ -442,20 +442,20 @@ function buildControls(editor: Editor, wrapper: HTMLElement, tablePos: number, t
   controls.contentEditable = 'false'
 
   for (let col = 0; col < cols; col++) {
-    controls.appendChild(buildColumnMenu(editor, wrapper, controls, tablePos, table, col))
+    controls.appendChild(buildColumnMenu(editor, wrapper, controls, getPos, table, col))
   }
   controls.appendChild(
     iconButton('table-append-col', 'Add column', ICON_PLUS, () => {
-      runAtCell(editor, cellPos(tablePos, table, 0, cols - 1), (c) => c.addColumnAfter())
+      runAtCell(editor, cellPos(getPos(), table, 0, cols - 1), (c) => c.addColumnAfter())
     }),
   )
 
   for (let row = 0; row < rows; row++) {
-    controls.appendChild(buildRowMenu(editor, wrapper, controls, tablePos, table, row))
+    controls.appendChild(buildRowMenu(editor, wrapper, controls, getPos, table, row))
   }
   controls.appendChild(
     iconButton('table-append-row', 'Add row', ICON_PLUS, () => {
-      runAtCell(editor, cellPos(tablePos, table, rows - 1, 0), (c) => c.addRowAfter())
+      runAtCell(editor, cellPos(getPos(), table, rows - 1, 0), (c) => c.addRowAfter())
     }),
   )
 
@@ -463,21 +463,30 @@ function buildControls(editor: Editor, wrapper: HTMLElement, tablePos: number, t
   positionGrips(wrapper, controls)
 }
 
-function renderAllTableControls(editor: Editor, view: EditorView): void {
-  const tables = findTables(view.state.doc)
-  const wrappersInUse = new Set<HTMLElement>()
+interface Built {
+  node: PMNode
+  pos: number
+  controls: Element | null
+}
 
-  for (const { pos, node } of tables) {
+// Rebuilding forces a layout per table, too slow to repeat for every table on
+// every keystroke, so a wrapper keeps its controls until its table node changes.
+// The handlers read `pos` from the entry, because edits above a table move it.
+function renderTableControls(editor: Editor, view: EditorView, built: WeakMap<Element, Built>, onBuild: (wrapper: HTMLElement) => void): void {
+  for (const { pos, node } of findTables(view.state.doc)) {
     const dom = view.nodeDOM(pos)
     if (!(dom instanceof HTMLElement)) continue
-    wrappersInUse.add(dom)
-    buildControls(editor, dom, pos, node)
+    const last = built.get(dom)
+    if (last?.node === node && last.controls?.parentElement === dom) {
+      last.pos = pos
+      continue
+    }
+    const entry: Built = { node, pos, controls: null }
+    buildControls(editor, dom, () => entry.pos, node)
+    entry.controls = dom.querySelector(':scope > .table-controls')
+    built.set(dom, entry)
+    onBuild(dom)
   }
-
-  // A table that just got deleted leaves its old wrapper's controls behind
-  // until the next full render replaces the DOM node entirely — nothing to
-  // clean up here since ProseMirror discards the whole wrapper in that case.
-  void wrappersInUse
 }
 
 export const TableControls = Extension.create({
@@ -489,9 +498,24 @@ export const TableControls = Extension.create({
     return [
       new Plugin({
         view(editorView) {
-          renderAllTableControls(editor, editorView)
-          const onResize = () => renderAllTableControls(editor, editorView)
-          window.addEventListener('resize', onResize)
+          const built = new WeakMap<Element, Built>()
+          // A table can change size with no document change (window or pane
+          // width, an image loading in a cell), which moves its grips.
+          const sizes =
+            typeof ResizeObserver === 'undefined'
+              ? null
+              : new ResizeObserver((entries) => {
+                  for (const { target } of entries) {
+                    const wrapper = target.parentElement
+                    const controls = wrapper?.querySelector(':scope > .table-controls')
+                    if (wrapper && controls instanceof HTMLElement) positionGrips(wrapper, controls)
+                  }
+                })
+          const observeSize = (wrapper: HTMLElement) => {
+            const table = wrapper.querySelector(':scope > table')
+            if (table) sizes?.observe(table)
+          }
+          renderTableControls(editor, editorView, built, observeSize)
 
           // Closes any open grip menu when the user clicks outside it.
           // Capture phase so this runs before a menu item's own mousedown
@@ -536,11 +560,11 @@ export const TableControls = Extension.create({
           return {
             update(view, prevState) {
               if (!view.state.doc.eq(prevState.doc)) {
-                renderAllTableControls(editor, view)
+                renderTableControls(editor, view, built, observeSize)
               }
             },
             destroy() {
-              window.removeEventListener('resize', onResize)
+              sizes?.disconnect()
               document.removeEventListener('mousedown', onOutsideClick, true)
               editorView.dom.removeEventListener('mouseover', onOver)
               editorView.dom.removeEventListener('mouseout', onLeave)
