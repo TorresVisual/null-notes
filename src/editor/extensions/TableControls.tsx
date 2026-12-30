@@ -505,8 +505,9 @@ export const TableControls = Extension.create({
             typeof ResizeObserver === 'undefined'
               ? null
               : new ResizeObserver((entries) => {
-                  for (const { target } of entries) {
-                    const wrapper = target.closest('.tableWrapper')
+                  // One entry per cell: place each table's grips once.
+                  const wrappers = new Set(entries.map(({ target }) => target.closest('.tableWrapper')))
+                  for (const wrapper of wrappers) {
                     const controls = wrapper?.querySelector(':scope > .table-controls')
                     if (wrapper instanceof HTMLElement && controls instanceof HTMLElement) positionGrips(wrapper, controls)
                   }
