@@ -138,13 +138,17 @@ function matchUnits(ctx: Context, before: Unit[], after: Unit[]): (number | unde
   const same = (i: number, j: number) => sameUnit(ctx, before[i] as Unit, after[j])
   let head = 0
   while (head < shortest && same(head, head)) head++
+  // The editor keeps an empty paragraph after a list or table, which the source
+  // does not have. Left in, it would end the unchanged end before it began.
+  let end = after.length
+  while (before.length && end > head && isEmptyParagraph((after[end - 1] as Unit).node) && !same(before.length - 1, end - 1)) end--
   let tail = 0
-  while (tail < shortest - head && same(before.length - 1 - tail, after.length - 1 - tail)) tail++
-  const middle = matchMiddle(ctx, before.slice(head, before.length - tail), after.slice(head, after.length - tail))
+  while (tail < Math.min(before.length, end) - head && same(before.length - 1 - tail, end - 1 - tail)) tail++
+  const middle = matchMiddle(ctx, before.slice(head, before.length - tail), after.slice(head, end - tail))
   return [
     ...range(0, head),
     ...Array.from(middle, (j) => (j === undefined ? undefined : j + head)),
-    ...range(after.length - tail, after.length),
+    ...range(end - tail, end),
   ]
 }
 

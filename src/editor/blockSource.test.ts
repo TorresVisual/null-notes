@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Node as PMNode } from '@tiptap/pm/model'
 import { childrenOf } from './blockMap'
 import { openNote, type OpenNote } from './blockSourceHarness'
@@ -174,6 +174,47 @@ function moveBefore(note: OpenNote, text: string, target: string, type = 'paragr
   const tr = note.editor.state.tr.delete(moved.pos, moved.pos + moved.node.nodeSize)
   note.editor.view.dispatch(tr.insert(tr.mapping.map(to), moved.node))
 }
+
+describe('saving where there was no block', () => {
+  it('saves a second empty paragraph in an empty note', () => {
+    const note = load('')
+    note.editor.commands.splitBlock()
+    expect(note.save()).not.toBeNull()
+  })
+
+  it('saves a list typed into a note that only has frontmatter', () => {
+    const note = load('---\nt: 1\n---\n')
+    note.editor.commands.setContent('- milk')
+    expect(note.save()).toContain('- milk')
+  })
+
+  it('saves text typed into an empty list item', () => {
+    const note = load('- one\n-\n- two\n')
+    let at = -1
+    note.editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'paragraph' && node.content.size === 0 && at < 0) at = pos + 1
+    })
+    expect(at).toBeGreaterThanOrEqual(0)
+    note.editor.view.dispatch(note.editor.state.tr.insertText('new', at))
+    expect(note.save()).toBe('- one\n- new\n- two\n')
+  })
+})
+
+describe('a note ending in a list', () => {
+  // The editor keeps an empty paragraph after it that the source does not have.
+  it('compares each block about once per save, not every pair', () => {
+    const source = `edit me\n\n${Array.from({ length: 100 }, (_, i) => `para ${i}\n\n`).join('')}- last\n`
+    const note = load(source)
+    type(note, 'edit me')
+    // Every comparison of two blocks looks one up in the set of read nodes.
+    const lookups = vi.spyOn(Set.prototype, 'has')
+    const saved = note.save()
+    const compared = lookups.mock.calls.length
+    lookups.mockRestore()
+    expect(saved).toBe(source.replace('edit me', 'edit me!'))
+    expect(compared).toBeLessThan(2000)
+  })
+})
 
 describe('Enter in a list', () => {
   it('adds one item with the marker of the others and leaves them as written', () => {
