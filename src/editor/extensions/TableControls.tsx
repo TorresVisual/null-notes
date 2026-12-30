@@ -506,14 +506,16 @@ export const TableControls = Extension.create({
               ? null
               : new ResizeObserver((entries) => {
                   for (const { target } of entries) {
-                    const wrapper = target.parentElement
+                    const wrapper = target.closest('.tableWrapper')
                     const controls = wrapper?.querySelector(':scope > .table-controls')
-                    if (wrapper && controls instanceof HTMLElement) positionGrips(wrapper, controls)
+                    if (wrapper instanceof HTMLElement && controls instanceof HTMLElement) positionGrips(wrapper, controls)
                   }
                 })
           const observeSize = (wrapper: HTMLElement) => {
-            const table = wrapper.querySelector(':scope > table')
-            if (table) sizes?.observe(table)
+            // Cells too: columns can shift while the table keeps its size. The
+            // grips follow the first row's widths and each row's height.
+            const measured = ':scope > table, :scope > table > tbody > tr:first-child > *, :scope > table > tbody > tr > :first-child'
+            wrapper.querySelectorAll(measured).forEach((el) => sizes?.observe(el))
           }
           renderTableControls(editor, editorView, built, observeSize)
 
