@@ -38,7 +38,7 @@ describe('SrState node (P9-3)', () => {
     const e = mount(md)
     const el = e.view.dom.querySelector('[data-type="sr-state"]')
     expect(el).toBeTruthy()
-    expect(getComputedStyle(el as Element).display).toBe('none')
+    expect((el as HTMLElement).style.display).toBe('none')
   })
 
   it('round-trips a 5-field schedule comment with a trailing grade unchanged', () => {

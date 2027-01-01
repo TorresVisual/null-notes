@@ -9,6 +9,8 @@ function open(natural: [number, number] = [1600, 1200], stage: [number, number] 
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(stage[1])
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(natural[0])
   vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(natural[1])
+  // jsdom rejects capturing the pointers of synthetic events.
+  vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {})
   const onClose = vi.fn()
   render(<ImageLightbox src="a.png" alt="diagram" onClose={onClose} />)
   const image = screen.getByRole('img', { name: 'diagram' }) as HTMLImageElement
@@ -19,7 +21,8 @@ function open(natural: [number, number] = [1600, 1200], stage: [number, number] 
 
 // Where the image sits on the stage, and how many screen pixels one of its own covers.
 function placed(image: HTMLImageElement, naturalWidth = 1600) {
-  const [, x, y] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(image.style.transform) ?? []
+  // A zero second value is left out of the serialised style.
+  const [, x, y = '0'] = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\)/.exec(image.style.transform) ?? []
   const width = parseFloat(image.style.width)
   return { x: Number(x), y: Number(y), width, scale: width / naturalWidth }
 }
