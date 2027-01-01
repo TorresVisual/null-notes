@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 let mermaidReady: Promise<typeof import('mermaid').default> | null = null
 function loadMermaid() {
   mermaidReady ??= import('mermaid').then(({ default: mermaid }) => {
-    mermaid.initialize({ startOnLoad: false, theme: 'default', look: 'classic', layout: 'dagre' })
+    mermaid.initialize({ startOnLoad: false, theme: 'classic', layout: 'dagre', flowchart: { curve: 'basis' } })
     return mermaid
   })
   return mermaidReady
