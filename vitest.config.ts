@@ -28,7 +28,7 @@ export default defineConfig({
         },
       },
       // Runs a real bundle in Node, so it takes none of the DOM setup above.
-      { test: { name: 'embed-graph', include: ['src/embed/graph.test.ts'] } },
+      { extends: false, test: { name: 'embed-graph', include: ['src/embed/graph.test.ts'] } },
     ],
     coverage: {
       provider: 'v8',
