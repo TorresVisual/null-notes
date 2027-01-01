@@ -156,7 +156,7 @@ look at it or describe what's in it.
   `openWorkspaceAt(path, { remember: false })` in `Layout.tsx`.
 - `maxInstances`/`maxInstancesPerCapability` are pinned to `1` — one
   Tauri window at a time, no parallel specs.
-- `@wdio/tauri-service`'s official driver has occasional per-command
+- `@wdio/tauri-service`'s external driver has occasional per-command
   timing flakiness here unrelated to app behavior — `mochaOpts.retries`
   in `wdio.conf.ts` absorbs a one-off. A test failing *consistently*
   (including on retry) is a real bug, not driver noise.

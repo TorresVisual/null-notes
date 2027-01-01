@@ -1,12 +1,11 @@
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Options } from '@wdio/types'
 import { fixtureWorkspace } from './fixtureWorkspace.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const appBinaryPath = resolve(here, '../src-tauri/target/debug/null-notes.exe')
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
   runner: 'local',
   specs: ['./specs/**/*.e2e.ts'],
   maxInstances: 1,
@@ -18,7 +17,7 @@ export const config: Options.Testrunner = {
       {
         appBinaryPath,
         appArgs: [`--workspace=${fixtureWorkspace}`],
-        driverProvider: 'official',
+        driverProvider: 'external',
         autoInstallTauriDriver: true,
         autoDownloadEdgeDriver: true,
         // This suite never uses Tauri command mocking; skipping the service's
@@ -38,7 +37,7 @@ export const config: Options.Testrunner = {
         application: appBinaryPath,
         args: [`--workspace=${fixtureWorkspace}`],
       },
-    },
+    } as WebdriverIO.Capabilities,
   ],
 
   logLevel: 'info',
@@ -51,7 +50,7 @@ export const config: Options.Testrunner = {
   mochaOpts: {
     ui: 'bdd',
     timeout: 60000,
-    // @wdio/tauri-service's official driverProvider has occasional per-command
+    // @wdio/tauri-service's external driverProvider has occasional per-command
     // timing flakiness in this environment (~1 in 8 runs observed) unrelated
     // to app behavior. One retry absorbs that without masking a real failure
     // — a genuinely broken feature fails on the retry too.

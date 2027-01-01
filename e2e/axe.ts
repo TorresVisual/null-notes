@@ -13,19 +13,13 @@ export interface AxeViolation {
 // unaffected by the app's CSP.
 export async function seriousViolations(selector?: string): Promise<AxeViolation[]> {
   await browser.execute(axe.source)
-  return browser.executeAsync(
-    (sel: string | null, done: (v: AxeViolation[]) => void) => {
-      const lib = (window as unknown as { axe: typeof axe }).axe
-      lib.run(sel ? { include: [sel] } : document).then((r) =>
-        done(
-          r.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map((v) => ({ id: v.id, impact: String(v.impact), nodes: v.nodes.map((n) => n.target.join(' ')) })),
-        ),
-      )
-    },
-    selector ?? null,
-  )
+  return browser.execute(async (sel: string | null): Promise<AxeViolation[]> => {
+    const lib = (window as unknown as { axe: typeof axe }).axe
+    const r = await lib.run(sel ? { include: [sel] } : document)
+    return r.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => ({ id: v.id, impact: String(v.impact), nodes: v.nodes.map((n) => n.target.join(' ')) }))
+  }, selector ?? null)
 }
 
 // Fails on any serious/critical rule not in `known`. `known` is the committed

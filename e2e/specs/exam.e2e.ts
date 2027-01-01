@@ -56,7 +56,10 @@ async function waitFor(selector: string) {
   await browser.waitUntil(() => exists(selector), { timeout: 10000, timeoutMsg: `no ${selector}` })
 }
 
-describe('mock exam', () => {
+describe('mock exam', function () {
+  // Each element command waits about 5 s in tauri-service for a Tauri plugin the app does not ship.
+  this.timeout(240_000)
+
   it('builds an exam, sits it, hides the solution until submit and logs the own grade as an exam attempt and opens the report', async () => {
     const courseDir = join(fixtureWorkspace, 'Exam Course')
     rmSync(courseDir, { recursive: true, force: true })

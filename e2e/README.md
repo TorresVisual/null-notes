@@ -38,7 +38,7 @@ Baselines are per display setup (Windows, WebView2, 100% scale, ≤1% pixels
 differ): regenerate with `UPDATE_BASELINE=1` after an intended visual change.
 Not in the CI smoke set.
 
-`@wdio/tauri-service`'s official driver has occasional per-command timing
+`@wdio/tauri-service`'s external driver has occasional per-command timing
 flakiness in this environment unrelated to app behavior (see
 `mochaOpts.retries` in `wdio.conf.ts`). A test failing once and passing on
 retry is that; a test failing consistently is a real bug.
