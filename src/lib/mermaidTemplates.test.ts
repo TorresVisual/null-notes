@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import mermaid from 'mermaid'
 import { MERMAID_TEMPLATES } from './mermaidTemplates'
 
-mermaid.initialize({ startOnLoad: false, theme: 'default' })
+mermaid.initialize({ startOnLoad: false, theme: 'default', look: 'classic', layout: 'dagre' })
 
 // A standing regression guard for the whole table, not just whichever
 // template was last hand-checked — the same posture `mathSnippets.test.ts`
