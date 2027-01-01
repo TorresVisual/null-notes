@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { roundTrip } from './roundTripHarness'
 
 const CORPUS_DIR = process.env.NULL_NOTES_MD_CORPUS
@@ -78,7 +78,7 @@ const document = fc
   .map((blocks) => blocks.join('\n\n'))
 
 describe('generated documents', () => {
-  it('parse → serialize is stable after one save', () => {
-    fc.assert(fc.property(document, expectStable), { numRuns: 50 })
+  it('parse → serialize is stable after one save', async () => {
+    await fc.assert(fc.property(document, expectStable), { numRuns: 50 })
   }, 60_000)
 })
