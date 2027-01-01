@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { ArrowLeft, MoreHorizontal, X } from 'lucide-react'
 import { LoadingStatus } from './LoadingStatus'
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
@@ -117,7 +117,8 @@ export function ReviewSession({ onClose, mode = { kind: 'due' }, onSwitchCategor
   // Resets per-card UI state whenever the front card changes — including
   // right after grading, since a new due-queue fetch always produces a new
   // `current` object even if the same note comes up again.
-  useEffect(() => {
+  // Before paint: a pick made on the new card must not be cleared afterwards.
+  useLayoutEffect(() => {
     setPicked(new Set())
     setMcResult(null)
   }, [current?.notePath, current?.position])
