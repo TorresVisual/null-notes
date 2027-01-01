@@ -87,15 +87,33 @@ export function linesOf(markdown: string): string[] {
   return markdown.split(/(?<=\n)|(?<=\r)(?!\n)/).filter(Boolean)
 }
 
+const snapshots = new WeakMap<Editor, Editor>()
+
+/**
+ * The editor as tiptap-markdown needs it, with each extension's fields read once.
+ * TipTap builds `storage` and `options` anew on every read, and the library reads
+ * them for every extension on every parse and serialise.
+ */
+function snapshotOf(editor: Editor): Editor {
+  let snapshot = snapshots.get(editor)
+  if (!snapshot) {
+    const extensions = editor.extensionManager.extensions.map(({ name, type, options, storage }) => ({ name, type, options, storage }))
+    snapshot = Object.create(editor, { extensionManager: { value: { extensions } } }) as Editor
+    snapshots.set(editor, snapshot)
+  }
+  return snapshot
+}
+
 export function serializeNodes(editor: Editor, nodes: PMNode[]): string {
-  return markdownStorage(editor).serializer.serialize(Fragment.fromArray(nodes))
+  const Serializer = markdownStorage(editor).serializer.constructor as new (editor: Editor) => MarkdownStorage['serializer']
+  return new Serializer(snapshotOf(editor)).serialize(Fragment.fromArray(nodes))
 }
 
 export function parseMarkdown(editor: Editor, markdown: string) {
   const storage = markdownStorage(editor)
   // A parser of its own: tiptap-markdown re-registers every custom rule on each
   // parse, so reusing one parser stacks them without limit.
-  const parser = new storage.parser.constructor(editor, storage.options)
+  const parser = new storage.parser.constructor(snapshotOf(editor), storage.options)
   const nodes = childrenOf(createDocument(parser.parse(markdown), editor.schema, editor.options.parseOptions))
   return {
     nodes: nodes.length === 1 && isEmptyParagraph(nodes[0]) ? [] : nodes,

@@ -26,6 +26,7 @@ The save itself, atomic write and the watcher live in [save path](../storage/ind
 - A command that rewrites blocks calls `refuseRewrite` first ([source-only blocks](source-only-blocks.md)).
 - Empty paragraphs read identically, so identity checks treat them separately (`isEmptyParagraph`).
 - Building the saver reads the whole note, so it is created at first use.
+- `blockMap.ts` reads each extension's Markdown rules once per editor (`snapshotOf`), because TipTap rebuilds `storage` and `options` on every access and the saver parses block by block. A rule therefore cannot depend on options changed after the editor was created.
 
 ## Why
 
