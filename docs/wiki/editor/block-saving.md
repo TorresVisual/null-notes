@@ -9,6 +9,7 @@ Editing one paragraph changes only that paragraph in the `.md` file. Everything 
 - [noteSaving.ts](../../../src/editor/noteSaving.ts): the one path from an edit to the new note text; `refuseRewrite`.
 - [blockSource.ts](../../../src/editor/blockSource.ts): `blockSaver` keeps each block's source and re-serialises changed ones.
 - [blockMap.ts](../../../src/editor/blockMap.ts): reads the source into top-level blocks and single list items.
+- [useNoteSaving.ts](../../../src/hooks/useNoteSaving.ts): `lock` shows a large note before its blocks are read.
 - [blockSourceHarness.ts](../../../src/editor/blockSourceHarness.ts): test helper.
 
 ## How it works
@@ -25,7 +26,7 @@ The save itself, atomic write and the watcher live in [save path](../storage/ind
 - A note whose blocks cannot all be matched to the source is read-only in the rich editor: `lockBlocks(editor, null)` refuses every change but a reload, and a bar says to use the Source view.
 - A command that rewrites blocks calls `refuseRewrite` first ([source-only blocks](source-only-blocks.md)).
 - Empty paragraphs read identically, so identity checks treat them separately (`isEmptyParagraph`).
-- Building the saver reads the whole note, so it is created at first use.
+- Building the saver reads the whole note. A note over 50,000 characters is shown first and read in a task of its own (`useNoteSaving` `lock`); until then `holdBlocks` refuses every change. Put new text in the editor only together with `lock`.
 - `blockMap.ts` reads each extension's Markdown rules once per editor (`snapshotOf`), because TipTap rebuilds `storage` and `options` on every access and the saver parses block by block. A rule therefore cannot depend on options changed after the editor was created.
 
 ## Why
@@ -34,4 +35,4 @@ Round-tripping the whole document through ProseMirror silently reformatted notes
 
 ## Tests
 
-[blockSource.test.ts](../../../src/editor/blockSource.test.ts), [blockSource.corpus.test.ts](../../../src/editor/blockSource.corpus.test.ts) (set `NULL_NOTES_MD_CORPUS=<dir>` for a corpus check), [markdownIdempotence.test.ts](../../../src/editor/extensions/markdownIdempotence.test.ts). Run: `npm test`.
+[blockSource.test.ts](../../../src/editor/blockSource.test.ts), [blockSource.corpus.test.ts](../../../src/editor/blockSource.corpus.test.ts) (set `NULL_NOTES_MD_CORPUS=<dir>` for a corpus check), [deferredLock.test.tsx](../../../src/editor/deferredLock.test.tsx), [markdownIdempotence.test.ts](../../../src/editor/extensions/markdownIdempotence.test.ts). Run: `npm test`.

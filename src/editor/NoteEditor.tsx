@@ -84,7 +84,7 @@ export function NoteEditor({
   const spellcheckWords = useSettingsStore((s) => s.settings.spellcheckWords)
   const language = normaliseLanguage(spellcheckLanguage) ?? 'en'
   const [spellMenu, setSpellMenu] = useState<SpellMenuTarget | null>(null)
-  const { saving, reportEdit } = useNoteSaving(content, onChange)
+  const { saving, reportEdit, lock } = useNoteSaving(content, onChange)
 
   // useEditor reapplies any option whose identity changed, which redraws the
   // whole view: fresh objects here would do that on every keystroke. The note
@@ -141,14 +141,14 @@ export function NoteEditor({
       withInitFlag.isEditorContentInitialized = wasInitialized
       isProgrammaticUpdate.current = false
       saving.load(content)
-      saving.lock(editor)
+      lock(editor, content)
     }
-  }, [content, editor, notePath, saving])
+  }, [content, editor, notePath, saving, lock])
 
   // Declared after the content effect: the note it was created with is in place.
   useEffect(() => {
-    if (editor) saving.lock(editor)
-  }, [editor, saving])
+    if (editor) lock(editor, initialContent)
+  }, [editor, lock, initialContent])
 
   useEffect(() => {
     if (!editor) return

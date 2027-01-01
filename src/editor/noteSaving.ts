@@ -1,17 +1,19 @@
 import type { Editor } from '@tiptap/core'
 import { message } from '@tauri-apps/plugin-dialog'
 import { blockSaver, type BlockSaver } from './blockSource'
-import { lockBlocks, touchesLocked } from './extensions/SourceOnly'
+import { isHeld, lockBlocks, touchesLocked } from './extensions/SourceOnly'
 
 const UNSAVEABLE =
   "This note can't be saved from the rich editor without changing text you didn't edit, so your changes here are not saved. Use the Source button to edit it instead."
 const NOT_REWRITABLE =
   'This holds blocks the rich editor would lose content from, so it cannot be rewritten here. Nothing was changed.'
 
+const STILL_READING = 'This note is still being read. Try again in a moment.'
+
 /** Whether rewriting `from` to `to` from the editor would lose content; says so if it would. */
 export function refuseRewrite(editor: Editor, from?: number, to?: number): boolean {
   if (!touchesLocked(editor.state, from, to)) return false
-  void message(NOT_REWRITABLE)
+  void message(isHeld(editor.state) ? STILL_READING : NOT_REWRITABLE)
   return true
 }
 
@@ -53,12 +55,13 @@ export function noteSaving(loaded: string) {
      * blocks, or all of it where they cannot be matched to the source.
      */
     lock(editor: Editor) {
-      // ponytail: reads the whole note's blocks when it opens; defer it if large notes open slowly.
       const { mapped, sourceOnly } = saverFor(editor)
       lockBlocks(editor, mapped ? sourceOnly() : null)
     },
     /** Whether the whole note may be rewritten from the editor; says so if not. */
     allowRewrite(editor: Editor): boolean {
+      // Before saverFor, which reads the whole note.
+      if (isHeld(editor.state)) return !refuseRewrite(editor)
       const { mapped } = saverFor(editor)
       if (!mapped) warn()
       return mapped && !refuseRewrite(editor)

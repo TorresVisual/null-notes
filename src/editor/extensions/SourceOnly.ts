@@ -8,7 +8,10 @@ import { ReplaceAroundStep, ReplaceStep, type Step } from '@tiptap/pm/transform'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { isEmptyParagraph } from '../blockMap'
 
-const KEY = new PluginKey<Set<PMNode> | null>('sourceOnly')
+/** The locked blocks; null for all of it, 'pending' while they are not yet known. */
+type Locked = Set<PMNode> | null | 'pending'
+
+const KEY = new PluginKey<Locked>('sourceOnly')
 
 /** Meta of a transaction that loads new text from disk, locked blocks and all. */
 export const SOURCE_ONLY_RELOAD = 'sourceOnlyReload'
@@ -18,9 +21,9 @@ interface Range {
   to: number
 }
 
-function lockedIn(doc: PMNode, locked: Set<PMNode> | null | undefined): Range[] {
+function lockedIn(doc: PMNode, locked: Locked | undefined): Range[] {
   const found: Range[] = []
-  if (!locked?.size) return found
+  if (locked === 'pending' || !locked?.size) return found
   doc.descendants((node, pos) => {
     if (node.isInline || !locked.has(node)) return true
     found.push({ from: pos, to: pos + node.nodeSize })
@@ -99,9 +102,19 @@ export function lockBlocks(editor: Editor, blocks: Set<PMNode> | null): void {
   editor.view.dispatch(editor.state.tr.setMeta(KEY, blocks).setMeta('addToHistory', false))
 }
 
+/** Refuses every change until `lockBlocks` says which blocks are locked. */
+export function holdBlocks(editor: Editor): void {
+  editor.view.dispatch(editor.state.tr.setMeta(KEY, 'pending').setMeta('addToHistory', false))
+}
+
+/** Whether the locked blocks are still unknown, and so nothing can change yet. */
+export function isHeld(state: EditorState): boolean {
+  return KEY.getState(state) === 'pending'
+}
+
 /** Whether any locked block lies at least partly between `from` and `to`. */
 export function touchesLocked(state: EditorState, from = 0, to = state.doc.content.size): boolean {
-  if (isDocumentLocked(state)) return true
+  if (isDocumentLocked(state) || isHeld(state)) return true
   return lockedIn(state.doc, KEY.getState(state)).some((block) => block.from < to && block.to > from)
 }
 
@@ -114,21 +127,21 @@ export const SourceOnly = Extension.create({
 
   addProseMirrorPlugins() {
     return [
-      new Plugin<Set<PMNode> | null>({
+      new Plugin<Locked>({
         key: KEY,
         state: {
           init: () => new Set(),
           apply(tr, locked) {
-            const set = tr.getMeta(KEY) as Set<PMNode> | null | undefined
+            const set = tr.getMeta(KEY) as Locked | undefined
             if (set !== undefined) return set
-            return tr.docChanged && locked?.size ? follow(tr, locked) : locked
+            return tr.docChanged && locked !== 'pending' && locked?.size ? follow(tr, locked) : locked
           },
         },
         filterTransaction(tr, state) {
           const locked = KEY.getState(state)
           // What a plugin appends to a reload belongs to it.
           if ((tr.getMeta('appendedTransaction') ?? tr).getMeta(SOURCE_ONLY_RELOAD)) return true
-          if (locked === null) return !tr.docChanged
+          if (locked === null || locked === 'pending') return !tr.docChanged
           // Undo and redo only take back what was allowed.
           if (!locked?.size || isHistoryTransaction(tr)) return true
           if (replacesDocument(tr)) return !touchesLocked(state)

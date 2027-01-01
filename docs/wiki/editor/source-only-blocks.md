@@ -12,7 +12,7 @@ Some Markdown the rich editor cannot rewrite without losing something. Those blo
 
 ## How it works
 
-After a note loads, the block saver reports the blocks whose re-serialisation would differ from their source. `lockBlocks` stores them in plugin state as a set of nodes. A transaction that would change a locked node is filtered out. `follow` keeps the set correct as the document changes: a locked block rebuilt in place by Enter at its end, or pasted whole, stays locked; text that merely looks like one does not.
+While a large note waits for its blocks to be read, `holdBlocks` refuses every change but a reload ([block saving](block-saving.md)). After a note loads, the block saver reports the blocks whose re-serialisation would differ from their source. `lockBlocks` stores them in plugin state as a set of nodes. A transaction that would change a locked node is filtered out. `follow` keeps the set correct as the document changes: a locked block rebuilt in place by Enter at its end, or pasted whole, stays locked; text that merely looks like one does not.
 
 ## Invariants and gotchas
 
