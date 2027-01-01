@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  applyEdgeChanges,
-  applyNodeChanges,
   type Connection,
-  type EdgeChange,
+  type EdgeChangeset,
   type NodeChange,
+  type NodeChangeset,
   type OnNodeDrag,
 } from '@xyflow/react'
 import {
@@ -60,8 +59,8 @@ export function useCanvasFlow(canvas: Canvas, onChange: (next: Canvas) => void, 
   )
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<FlowNode>[]) => {
-      const applied = applyNodeChanges(changes, nodesRef.current)
+    (changes: NodeChangeset<FlowNode>) => {
+      const applied = changes.applyTo(nodesRef.current)
       nodesRef.current = applied
       setNodes(applied)
 
@@ -71,7 +70,7 @@ export function useCanvasFlow(canvas: Canvas, onChange: (next: Canvas) => void, 
         if (c.type === 'position' && c.dragging === false) settledMoves.add(c.id)
         if (c.type === 'dimensions' && c.resizing === false) settledResizes.add(c.id)
       }
-      const edits: NodeChange[] = changes.filter((c) => c.type === 'remove')
+      const edits: NodeChange[] = changes.getByType('remove')
       for (const n of applied) {
         if (settledMoves.has(n.id) || settledResizes.has(n.id)) {
           edits.push({ type: 'position', id: n.id, position: n.position })
@@ -88,11 +87,11 @@ export function useCanvasFlow(canvas: Canvas, onChange: (next: Canvas) => void, 
   )
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<FlowEdge>[]) => {
-      const applied = applyEdgeChanges(changes, edgesRef.current)
+    (changes: EdgeChangeset<FlowEdge>) => {
+      const applied = changes.applyTo(edgesRef.current)
       edgesRef.current = applied
       setEdges(applied)
-      const removals = changes.filter((c) => c.type === 'remove')
+      const removals = changes.getByType('remove')
       if (removals.length > 0) commit((current) => applyEdgeFlowChanges(current, removals))
     },
     [commit],

@@ -1,3 +1,5 @@
+/* React Flow ships its styles in @layer xyflow; it has to beat the reset in base. */
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

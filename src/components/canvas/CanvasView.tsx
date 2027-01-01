@@ -24,7 +24,7 @@ import { canvasNodeTypes } from './canvasNodes'
 import { CanvasToolbar } from './CanvasToolbar'
 import { PassLegend } from './PassLegend'
 
-const FIT_PADDING = 0.15
+const FIT_PADDING = '6.5%'
 const FIT_DURATION_MS = 200
 const PULSE_MS = 1500
 const ARRIVAL_FIT_DELAY_MS = 80
@@ -202,7 +202,7 @@ export function CanvasView(props: CanvasViewProps) {
           defaultViewport={viewport.initial}
           fitView={!viewport.initial}
           onMoveEnd={viewport.onMoveEnd}
-          colorMode="dark"
+          forceColorMode="dark"
         >
           <Background />
           <Controls showInteractive={false} showFitView={false} />
